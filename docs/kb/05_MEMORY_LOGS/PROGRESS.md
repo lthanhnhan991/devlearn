@@ -21,7 +21,7 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P02 | [[plan-phase-02-course-catalog]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (P02 gốc + P02b topics + fix runtime) — test thực tế thành công |
 | P03 | [[plan-phase-03-learning-progress]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện — Tech Lead test thực tế thành công |
 | P04 | [[plan-phase-04-admin-content]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A02, A03, A09, Preview, Cloudinary, Repo/Service) — Tech Lead test thực tế thành công |
-| P05 | [[plan-phase-05-exam-student]] | ⬜ | ⬜ | ⬜ | |
+| P05 | [[plan-phase-05-exam-student]] | ✅ | ✅ | ⬜ | Đã xong UI & BE (C06, C09, Xem lại đáp án, modules/exams & attempts, seed mẫu); chờ Tech Lead test |
 | P06 | [[plan-phase-06-exam-admin-stats]] | ⬜ | ⬜ | ⬜ | |
 | P07 | [[plan-phase-07-rag-service]] | — | ⬜ | ⬜ | không có UI; spike Gemini trước |
 | P08 | [[plan-phase-08-ai-chat-and-docs]] | ⬜ | ⬜ | ⬜ | |
@@ -36,6 +36,19 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-01 · Hoàn thành Bước 1 & Bước 2 Phase 05 — Làm bài kiểm tra & Kết quả (SV) · Agent
+- **Tác vụ**: Triển khai trọn vẹn Phase 05 (C06 Làm bài kiểm tra, C09 Kết quả kiểm tra của tôi, Xem lại đáp án `/my-results/[attemptId]`, backend `modules/exams` & `modules/attempts`, cập nhật seed mẫu).
+- **Đã làm**:
+  - **DTO & Seed**: Tạo `backend/src/types/dto/exam.ts` (+ bản đồng bộ `frontend/src/types/dto/exam.ts`), bổ sung mã lỗi `EXAM_NOT_OPEN` và export `scoring.ts` trong `types/index.ts`. Bổ sung đề Module 2 Python, đề cuối khóa SQL và lượt làm mẫu (`6/10 -> 8/10`, `4/10`, `7/10`) cho SV `na` trong `backend/prisma/seed.ts`.
+  - **Frontend UI & HTTP**:
+    - `services/http/exam.http.ts` + re-export tại `services/index.ts`.
+    - `features/exam/useExamTimer.ts`: đếm ngược theo `Date.now()`, cảnh báo 1 phút cuối, tự động nộp khi hết giờ.
+    - C06 `/exams/[examId]`: bám sát `CLIENT · 06 Làm bài kiểm tra.png` (header + đồng hồ, câu hỏi + OptionRadio A–D, Câu trước/tiếp/Nộp bài có xác nhận khi còn câu trống, `beforeunload`, Danh sách câu, thẻ Kết quả sau khi nộp với Xem lại đáp án & Làm lại).
+    - C09 `/my-results` & `/my-results/[attemptId]`: bám sát `CLIENT · 09 Kết quả kiểm tra của tôi.png` và tái dùng `AttemptReview` (G-07). Gắn link điều hướng từ `LessonSidebar` và `LearningSummaryCard`.
+  - **Backend phân tầng**:
+    - `modules/exams/` (`exams.repository.ts`, `exams.service.ts`, `exams.controller.ts`, `exams.routes.ts`): hàm repo riêng tuyệt đối không select `isCorrect`.
+    - `modules/attempts/` (`attempts.repository.ts`, `attempts.service.ts`, `attempts.controller.ts`, `attempts.routes.ts`): chấm điểm trong transaction với `computeScore`/`isPassed`, retry tối đa 3 lần khi đụng unique `attempt_no`, nhóm kết quả theo `bestScore` và xem lại lượt làm của chính mình.
 
 ### 2026-11-25 · Chốt sổ Phase 04 (Quản lý khóa học & Soạn nội dung) · Agent
 - **Tác vụ**: Ghi nhận hoàn thành kiểm thử tay toàn diện Phase 04 theo xác nhận của Tech Lead, cập nhật đồng bộ `plan-phase-04-admin-content.md`, `PROGRESS.md`, `FILE_MAPPING.md` và `FILE_MAPPING_ADMIN.md`.

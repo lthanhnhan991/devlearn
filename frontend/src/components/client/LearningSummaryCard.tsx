@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import type { LearningSummaryDto } from '@/types';
 
 export interface LearningSummaryCardProps {
@@ -34,6 +35,15 @@ export function LearningSummaryCard({ summary }: LearningSummaryCardProps) {
           <span className="text-sm text-slate-600">Điểm kiểm tra trung bình</span>
           <strong className="text-base font-bold text-slate-800">{avgScore}</strong>
         </div>
+      </div>
+
+      <div className="pt-1 border-t border-slate-100">
+        <Link
+          href="/my-results"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-client-primary hover:underline"
+        >
+          Xem kết quả kiểm tra của tôi →
+        </Link>
       </div>
     </div>
   );

@@ -9,3 +9,5 @@ export * from './dto/admin-topic';
 export * from './dto/admin-course';
 export * from './dto/admin-content';
 export * from './dto/learning';
+export * from './dto/exam';
+export * from './scoring';

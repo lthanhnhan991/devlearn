@@ -132,7 +132,10 @@ export function LessonSidebar({
 
                   {/* Module Exam (Gap G-08) */}
                   {m.exam ? (
-                    <div className="mx-4 my-2 p-2.5 rounded-lg border border-amber-200 bg-amber-50/60 text-xs">
+                    <Link
+                      href={`/exams/${m.exam.id}`}
+                      className="block mx-4 my-2 p-2.5 rounded-lg border border-amber-200 bg-amber-50/60 hover:bg-amber-100/70 text-xs transition-colors"
+                    >
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-amber-900 flex items-center gap-1.5">
                           <span>📝</span> {m.exam.title}
@@ -142,7 +145,7 @@ export function LessonSidebar({
                       <p className="text-[11px] text-amber-700 mt-1">
                         {m.exam.questionCount} câu hỏi trắc nghiệm · Đạt: {m.exam.passScore}/10
                       </p>
-                    </div>
+                    </Link>
                   ) : null}
                 </div>
               )}
@@ -153,7 +156,10 @@ export function LessonSidebar({
         {/* Final Exam */}
         {structure.finalExam ? (
           <div className="p-4">
-            <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50/60 text-xs">
+            <Link
+              href={`/exams/${structure.finalExam.id}`}
+              className="block p-3 rounded-lg border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100/70 text-xs transition-colors"
+            >
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-emerald-900 flex items-center gap-1.5">
                   <span>🏆</span> {structure.finalExam.title}
@@ -163,7 +169,7 @@ export function LessonSidebar({
               <p className="text-[11px] text-emerald-700 mt-1">
                 {structure.finalExam.questionCount} câu hỏi · Đạt: {structure.finalExam.passScore}/10
               </p>
-            </div>
+            </Link>
           </div>
         ) : null}
       </div>

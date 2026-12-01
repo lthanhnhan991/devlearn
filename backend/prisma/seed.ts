@@ -273,13 +273,15 @@ async function main() {
           });
         }
 
-        // Module 1 exam for Python
-        if (c.id === SEED_IDS.coursePython && mIdx === 0) {
+        // Module 1 & Module 2 exams for Python
+        if (c.id === SEED_IDS.coursePython && (mIdx === 0 || mIdx === 1)) {
+          const examTitle =
+            mIdx === 0 ? 'Kiểm tra Module 1' : 'Kiểm tra Module 2';
           const exam = await prisma.exam.create({
             data: {
               courseId: course.id,
               moduleId: mod.id,
-              title: 'Kiểm tra Module 1: Căn bản Python',
+              title: examTitle,
               durationMinutes: 15,
               passScore: 5,
               status: ExamStatus.OPEN,
@@ -290,20 +292,64 @@ async function main() {
             const question = await prisma.question.create({
               data: {
                 examId: exam.id,
-                content: `Câu hỏi ${qIdx + 1}: Trong Python, kiểu dữ liệu nào dùng để lưu trữ danh sách có thể thay đổi?`,
+                content:
+                  mIdx === 0
+                    ? `Câu hỏi ${qIdx + 1}: Trong Python, kiểu dữ liệu nào dùng để lưu trữ danh sách có thể thay đổi?`
+                    : `Câu hỏi ${qIdx + 1}: Trong Python, từ khóa nào dùng để định nghĩa một hàm?`,
                 position: qIdx,
               },
             });
 
             await prisma.option.createMany({
-              data: [
-                { questionId: question.id, content: 'list', isCorrect: true, position: 0 },
-                { questionId: question.id, content: 'tuple', isCorrect: false, position: 1 },
-                { questionId: question.id, content: 'string', isCorrect: false, position: 2 },
-                { questionId: question.id, content: 'frozenset', isCorrect: false, position: 3 },
-              ],
+              data:
+                mIdx === 0
+                  ? [
+                      { questionId: question.id, content: 'list', isCorrect: true, position: 0 },
+                      { questionId: question.id, content: 'tuple', isCorrect: false, position: 1 },
+                      { questionId: question.id, content: 'string', isCorrect: false, position: 2 },
+                      { questionId: question.id, content: 'frozenset', isCorrect: false, position: 3 },
+                    ]
+                  : [
+                      { questionId: question.id, content: 'def', isCorrect: true, position: 0 },
+                      { questionId: question.id, content: 'function', isCorrect: false, position: 1 },
+                      { questionId: question.id, content: 'func', isCorrect: false, position: 2 },
+                      { questionId: question.id, content: 'lambda', isCorrect: false, position: 3 },
+                    ],
             });
           }
+        }
+      }
+
+      // Final exam for SQL course
+      if (c.id === SEED_IDS.courseSql) {
+        const finalExam = await prisma.exam.create({
+          data: {
+            courseId: course.id,
+            moduleId: null,
+            title: 'Kiểm tra cuối khóa',
+            durationMinutes: 20,
+            passScore: 5,
+            status: ExamStatus.OPEN,
+          },
+        });
+
+        for (let qIdx = 0; qIdx < 10; qIdx++) {
+          const question = await prisma.question.create({
+            data: {
+              examId: finalExam.id,
+              content: `Câu hỏi ${qIdx + 1}: Trong SQL, câu lệnh nào dùng để truy vấn dữ liệu từ bảng?`,
+              position: qIdx,
+            },
+          });
+
+          await prisma.option.createMany({
+            data: [
+              { questionId: question.id, content: 'SELECT', isCorrect: true, position: 0 },
+              { questionId: question.id, content: 'INSERT', isCorrect: false, position: 1 },
+              { questionId: question.id, content: 'UPDATE', isCorrect: false, position: 2 },
+              { questionId: question.id, content: 'DELETE', isCorrect: false, position: 3 },
+            ],
+          });
         }
       }
     }
@@ -406,7 +452,90 @@ async function main() {
     });
   }
 
-  console.log('Seed completed successfully for Phase 02!');
+  // 4. Sample Exam Attempts for student Na (Phase 05: 6/10 -> 8/10; 4/10; 7/10)
+  const seedAttemptWithAnswers = async (
+    examId: string,
+    attemptNo: number,
+    correctCount: number,
+    submittedAt: Date,
+  ) => {
+    const existing = await prisma.attempt.findUnique({
+      where: {
+        examId_studentId_attemptNo: {
+          examId,
+          studentId: studentNa.id,
+          attemptNo,
+        },
+      },
+    });
+    if (existing) return;
+
+    const questions = await prisma.question.findMany({
+      where: { examId },
+      orderBy: { position: 'asc' },
+      include: { options: { orderBy: { position: 'asc' } } },
+    });
+
+    if (questions.length === 0) return;
+
+    const totalQuestions = questions.length;
+    const score = Math.round((correctCount / totalQuestions) * 10 * 100) / 100;
+
+    const attempt = await prisma.attempt.create({
+      data: {
+        examId,
+        studentId: studentNa.id,
+        attemptNo,
+        correctCount,
+        totalQuestions,
+        score,
+        submittedAt,
+      },
+    });
+
+    const answersData: { attemptId: string; questionId: string; optionId: string }[] = [];
+    for (let idx = 0; idx < questions.length; idx++) {
+      const q = questions[idx]!;
+      const shouldBeCorrect = idx < correctCount;
+      const chosenOption = shouldBeCorrect
+        ? q.options.find((o) => o.isCorrect) ?? q.options[0]
+        : q.options.find((o) => !o.isCorrect) ?? q.options[0];
+      if (chosenOption) {
+        answersData.push({
+          attemptId: attempt.id,
+          questionId: q.id,
+          optionId: chosenOption.id,
+        });
+      }
+    }
+
+    if (answersData.length > 0) {
+      await prisma.answer.createMany({ data: answersData });
+    }
+  };
+
+  const pythonExams = await prisma.exam.findMany({
+    where: { courseId: SEED_IDS.coursePython },
+    include: { module: { select: { position: true } } },
+  });
+  const pyMod1Exam = pythonExams.find((e) => e.module?.position === 0);
+  const pyMod2Exam = pythonExams.find((e) => e.module?.position === 1);
+  const sqlFinalExam = await prisma.exam.findFirst({
+    where: { courseId: SEED_IDS.courseSql, moduleId: null },
+  });
+
+  if (pyMod1Exam) {
+    await seedAttemptWithAnswers(pyMod1Exam.id, 1, 6, new Date('2026-11-10T02:00:00.000Z'));
+    await seedAttemptWithAnswers(pyMod1Exam.id, 2, 8, new Date('2026-11-15T08:30:00.000Z'));
+  }
+  if (pyMod2Exam) {
+    await seedAttemptWithAnswers(pyMod2Exam.id, 1, 4, new Date('2026-11-16T09:15:00.000Z'));
+  }
+  if (sqlFinalExam) {
+    await seedAttemptWithAnswers(sqlFinalExam.id, 1, 7, new Date('2026-11-18T14:20:00.000Z'));
+  }
+
+  console.log('Seed completed successfully for Phase 05!');
 }
 
 main()
