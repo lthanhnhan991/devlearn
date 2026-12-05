@@ -6,7 +6,7 @@ status: living
 tags: [progress, log, memory]
 related: [agent-rules, FILE_MAPPING, FILE_MAPPING_ADMIN, plan-00-overview, OPEN_QUESTIONS]
 source: "Nhật ký"
-updated: 2026-11-15
+updated: 2026-12-05
 ---
 # PROGRESS
 
@@ -21,11 +21,14 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P02 | [[plan-phase-02-course-catalog]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (P02 gốc + P02b topics + fix runtime) — test thực tế thành công |
 | P03 | [[plan-phase-03-learning-progress]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện — Tech Lead test thực tế thành công |
 | P04 | [[plan-phase-04-admin-content]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A02, A03, A09, Preview, Cloudinary, Repo/Service) — Tech Lead test thực tế thành công |
-| P05 | [[plan-phase-05-exam-student]] | ✅ | ✅ | ⬜ | Đã xong UI & BE (C06, C09, Xem lại đáp án, modules/exams & attempts, seed mẫu); chờ Tech Lead test |
+| P05 | [[plan-phase-05-exam-student]] | ✅ | ✅ | ✅ | Đã xong UI & BE (C06, C09, Xem lại đáp án, modules/exams & attempts, seed mẫu); **Tech Lead xác nhận đã test xong (2026-12-05)** |
+| P05b | [[plan-phase-05b-admin-ui-sync]] | ⬜ | ⬜ | ⬜ | **Mới 2026-12-05**: sidebar theo vai trò, migration `p05b_user_activity`; Khối B (chủ đề A09–A12) chờ Q-19…Q-22 |
 | P06 | [[plan-phase-06-exam-admin-stats]] | ⬜ | ⬜ | ⬜ | |
+| P06b | [[plan-phase-06b-admin-course-detail]] | ⬜ | ⬜ | ⬜ | **Mới**: A13 Chi tiết khóa, A14 SV của khóa, CSV bảng điểm |
 | P07 | [[plan-phase-07-rag-service]] | — | ⬜ | ⬜ | không có UI; spike Gemini trước |
 | P08 | [[plan-phase-08-ai-chat-and-docs]] | ⬜ | ⬜ | ⬜ | |
-| P09 | [[plan-phase-09-admin-dashboard-users]] | ⬜ | ⬜ | ⬜ | |
+| P09 | [[plan-phase-09-admin-dashboard-users]] | ⬜ | ⬜ | ⬜ | Đổi phạm vi: Dashboard + **Nhân sự** (A06) + đặt lại mật khẩu |
+| P09b | [[plan-phase-09b-admin-students]] | ⬜ | ⬜ | ⬜ | **Mới**: A15 Quản lý SV, A16 Hồ sơ, hồ sơ phạm vi khóa |
 | P10 | [[plan-phase-10-hardening-release]] | — | — | ⬜ | |
 
 Ký hiệu: ⬜ chưa · 🟡 đang làm · ✅ xong · ⛔ bị chặn (ghi lý do ở Ghi chú).
@@ -36,6 +39,13 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-05 · KB · SA — Đồng bộ KB với mockup mới ADMIN·02/06/13–16 (+ ghi nhận lệch ở ADMIN·09–12); tạm dừng code sau P05
+- **Tác vụ**: Đối chiếu `docs/design` (27 ảnh) với KB; bổ sung đặc tả, API, schema, phân quyền, lộ trình. **Không xóa/sửa log P00–P05**; chỉ cập nhật trạng thái P05 → ✅ Đã test (theo xác nhận của Tech Lead) và FILE_MAPPING (CL-10/11, IN-01…04, IN-06 → ✅).
+- **Thêm mới**: `concept-course-student-monitoring`, `concept-student-management`, `api-admin-course-students`, `api-admin-students`, `database-migration-user-activity`, `adr-019/020/021` (đều `proposed`), `plan-phase-05b/06b/09b`.
+- **Cập nhật**: `ui-screens-admin` (A00–A16, sidebar theo vai trò), `concept-roles-permissions`, `concept-admin-users-dashboard`, `concept-exam-statistics`, `concept-auth`, `concept-enrollment-progress`, `concept-topics`/`api-admin-topics` (khối "đề xuất chờ xác nhận"), `api-contracts`, `api-admin-users-dashboard`, `api-admin-courses`, `database-prisma-schema`, `database-erd`, `database-seed-data`, `architecture-frontend`, `architecture-repo-structure`, `ui-design-system`, `adr-013`, `delta-vs-thesis`, `glossary`, `OPEN_QUESTIONS` (Q-18…Q-28), `FILE_MAPPING(_ADMIN)`, `plan-00-overview`, `plan-phase-05/06/09/10`, `00_INDEX`, `README`.
+- **Phát hiện**: (1) mockup A12 cho GV chỉ xem chủ đề, A10 cho sửa slug, A11 cho chuyển-khóa-rồi-xóa — lệch KB/code P04 đã test ⇒ Q-19…Q-22, chưa đổi code; (2) A16 lộ điểm cao nhất theo bài cho Admin ⇒ ADR-019/Q-18; (3) `PROGRESS.md` vượt 300 dòng từ trước (kb_lint báo) — chưa tách để giữ nguyên lịch sử.
+- **Tiếp theo**: Tech Lead xác nhận Q-18…Q-28; rồi P05b → P06 → P06b → P07 → P08 → P09 → P09b → P10 ([[plan-00-overview]]).
 
 ### 2026-12-01 · Hoàn thành Bước 1 & Bước 2 Phase 05 — Làm bài kiểm tra & Kết quả (SV) · Agent
 - **Tác vụ**: Triển khai trọn vẹn Phase 05 (C06 Làm bài kiểm tra, C09 Kết quả kiểm tra của tôi, Xem lại đáp án `/my-results/[attemptId]`, backend `modules/exams` & `modules/attempts`, cập nhật seed mẫu).

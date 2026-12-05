@@ -4,9 +4,9 @@ title: Dữ liệu seed & ID cố định (nguồn dữ liệu mẫu duy nhất)
 type: database
 status: stable
 tags: [seed, sample-data]
-related: [adr-018-dynamic-topics, concept-topics, database-migration-topics, workflow-solo-dev, adr-017-solo-dev-workflow, database-erd, plan-phase-00-foundation]
+related: [plan-phase-06b-admin-course-detail, plan-phase-09-admin-dashboard-users, plan-phase-09b-admin-students, adr-018-dynamic-topics, concept-topics, database-migration-topics, workflow-solo-dev, adr-017-solo-dev-workflow, database-erd, plan-phase-00-foundation]
 source: "Thiết kế của Tech Lead; tên khóa học lấy từ file UI"
-updated: 2026-11-21
+updated: 2026-12-05
 ---
 # Dữ liệu seed
 
@@ -86,5 +86,7 @@ updated: 2026-11-21
 | P05 | lượt làm bài của `na` |
 | P06 | lượt làm của ~10 SV (có câu bỏ trống) cho thống kê |
 | P08 | tài liệu AI (READY / PROCESSING / FAILED) + lịch sử hỏi AI |
-| P09 | thêm người dùng mẫu |
+| P06b | khóa Python có đủ 4 `LearningStatus` (1 hoàn thành, 2 đang học, 1 không hoạt động — hành động cuối ~20 ngày trước, 1 chưa bắt đầu); mốc thời gian **tương đối so với `now`** |
+| P09 | nhân sự mẫu: `teacher3@edu.vn` (TEACHER, chưa phụ trách khóa), `teacher.locked@edu.vn` (TEACHER, `LOCKED`); `last_login_at` đa dạng (có `NULL`) |
+| P09b | SV chưa đăng ký khóa nào; SV hoạt động trong/ngoài 30 ngày; thêm SV `LOCKED` thứ hai nếu cần |
 Lệnh chạy do Tech Lead: `cd backend && npm run db:seed` / `npm run db:reset` ([[architecture-deployment-env]]).

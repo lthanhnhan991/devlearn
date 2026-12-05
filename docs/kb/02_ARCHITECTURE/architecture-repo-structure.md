@@ -4,7 +4,7 @@ title: Cấu trúc thư mục dự án (3 dự án độc lập) & quy ước
 type: architecture
 status: stable
 tags: [repo, structure, naming, npm, types]
-related: [adr-016-manual-type-sync, architecture-backend-layers, architecture-frontend, architecture-rag-service, architecture-deployment-env, coding-standards]
+related: [plan-phase-09b-admin-students, plan-phase-06b-admin-course-detail, plan-phase-09-admin-dashboard-users, adr-016-manual-type-sync, architecture-backend-layers, architecture-frontend, architecture-rag-service, architecture-deployment-env, coding-standards]
 source: "Thiết kế Tech Lead, cập nhật theo ADR-016"
 updated: 2026-11-21
 ---
@@ -41,13 +41,13 @@ devlearn/
 ├── sync-types.sh                # copy backend/src/types → frontend/src/types
 └── .gitignore
 ```
-Mỗi module backend: `auth · users · public · courses · modules · lessons · enrollments · progress · exams · attempts · exam-stats · ai-chat · ai-documents · dashboard · internal`. **Chỉ `*.repository.ts` được import Prisma** ([[architecture-backend-layers]]).
+Mỗi module backend: `auth · users · staff · students · public · courses · course-students · modules · lessons · enrollments · progress · exams · attempts · exam-stats · ai-chat · ai-documents · dashboard · internal` (`staff`, `students`, `course-students` thêm 2026-12-05 — [[plan-phase-09-admin-dashboard-users]], [[plan-phase-09b-admin-students]], [[plan-phase-06b-admin-course-detail]]). **Chỉ `*.repository.ts` được import Prisma** ([[architecture-backend-layers]]).
 
 ## Kiểu dùng chung: `backend/src/types/`
 ```
 backend/src/types/
 ├─ index.ts            # re-export
-├─ dto/*.ts            # Zod schema + kiểu suy ra (z.infer): common, auth, catalog, topic, learning, exam, ai, admin-*, dashboard
+├─ dto/*.ts            # Zod schema + kiểu suy ra (z.infer): common, auth, catalog, topic, learning, exam, ai, admin-*, admin-course-detail, admin-student, dashboard
 ├─ constants.ts        # mã level, giới hạn upload (100 MB / 10 MB), regex màu + khóa icon chủ đề
 ├─ labels.ts           # nhãn tiếng Việt cho enum (Đạt, Bản nháp…)
 ├─ errors.ts           # union mã lỗi (VALIDATION_ERROR, NOT_ENROLLED…)

@@ -6,11 +6,12 @@ status: living
 tags: [plan, exam, attempts, scoring]
 related: [plan-00-overview, workflow-solo-dev, concept-exam-lifecycle, concept-exam-scoring-attempts, api-exam-student, ui-screens-client, adr-011-exam-retake-best-score, database-erd]
 source: "UC05, UC06, UC16; UI C06, C09"
-updated: 2026-12-01
+updated: 2026-12-05
 ---
 # Phase 05 — Exam (SV)
 
 > **Trạng thái**: 🛠 **Đã xong Bước 1 (UI & Wire) + Bước 2 (Backend & Seed)** — Chờ Tech Lead chạy `db:seed`, `typecheck` và test tay Bước 3.
+> **Cập nhật 2026-12-05**: ✅ Tech Lead xác nhận **Phase 05 đã hoàn thành và kiểm thử xong** (ghi nhận khi đồng bộ KB với mockup mới). Các ô checklist bên dưới giữ nguyên như lúc lập kế hoạch; dòng "Chờ Tech Lead…" ở trên là lịch sử.
 
 **Phạm vi**: C06 làm bài, C09 kết quả + xem lại (G-07). **Phụ thuộc**: P03, P04 (đề lấy từ seed — GV tạo đề ở P06). **FILE_MAPPING**: CL-10, CL-11. **Cỡ**: M.
 

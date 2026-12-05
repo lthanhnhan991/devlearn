@@ -4,13 +4,15 @@ title: Thống kê bài kiểm tra (F3.5, UC12)
 type: concept
 status: stable
 tags: [exam, statistics, teacher, f3]
-related: [concept-exam-scoring-attempts, adr-013-exam-stats-owner-only, api-admin-exam-stats, concept-roles-permissions, plan-phase-06-exam-admin-stats]
+related: [adr-019-tiered-student-result-visibility, concept-course-student-monitoring, concept-exam-scoring-attempts, adr-013-exam-stats-owner-only, api-admin-exam-stats, concept-roles-permissions, plan-phase-06-exam-admin-stats]
 source: "Đồ án §2.2.5.2, §2.2.5.3, UC12; UI ADMIN 07/08"
-updated: 2026-11-15
+updated: 2026-12-05
 ---
 # Thống kê bài kiểm tra
 
 ## Quyền
+> **Cập nhật 2026-12-05**: quy tắc dưới đây áp cho **tầng 2 (thống kê theo bài) và tầng 3 (từng câu)**. *Tóm tắt điểm theo sinh viên* ở A13/A14/A16 mở cho Admin theo [[adr-019-tiered-student-result-visibility]] (xem [[concept-course-student-monitoring]]).
+
 **Owner-only**: chỉ người có `courses.teacher_id = caller.id` của khóa chứa bài kiểm tra. Người khác (kể cả Admin không phải chủ khóa) → `403 FORBIDDEN`. Đối chiếu ở **backend** ([[adr-013-exam-stats-owner-only]]).
 
 ## Bốn chỉ số (thẻ trên cùng ADMIN·07)

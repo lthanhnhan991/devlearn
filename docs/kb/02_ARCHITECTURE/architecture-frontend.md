@@ -4,9 +4,9 @@ title: Frontend — Next.js App Router, state, guard, services
 type: architecture
 status: stable
 tags: [frontend, nextjs, tailwind, state, guard]
-related: [adr-001-nextjs-app-router, adr-017-solo-dev-workflow, coding-standards-frontend, ui-design-system, ui-screens-client, ui-screens-admin, workflow-solo-dev]
+related: [plan-phase-05b-admin-ui-sync, adr-001-nextjs-app-router, adr-017-solo-dev-workflow, coding-standards-frontend, ui-design-system, ui-screens-client, ui-screens-admin, workflow-solo-dev]
 source: "Đồ án §2.2.5.1"
-updated: 2026-11-21
+updated: 2026-12-05
 ---
 # Frontend
 
@@ -23,7 +23,7 @@ updated: 2026-11-21
 | `(learn)` | header riêng (logo + tên khóa + tiến độ + Thoát) | `StudentGuard` | `/learn/[courseId]`, `/learn/[courseId]/lessons/[lessonId]`, `/exams/[examId]` |
 | `(auth)` | split-screen xanh | khách | `/login` (`?tab=register`, `?next=`) |
 | `admin/login` | nền navy | khách | `/admin/login` |
-| `admin/(panel)` | `AdminShell` (Sidebar + Topbar) | `StaffGuard` | `/admin`, `/admin/courses`, `/admin/lessons`, `/admin/exams`, `/admin/exam-stats`, `/admin/ai-documents`, `/admin/users` (`AdminOnlyGuard`) |
+| `admin/(panel)` | `AdminShell` (Sidebar + Topbar) | `StaffGuard` | `/admin`, `/admin/courses`, `/admin/courses/[courseId]` (+ `/students`, `/content`, `/exams`, `/ai-documents`), `/admin/lessons`, `/admin/exams`, `/admin/exam-stats`, `/admin/topics`, `/admin/ai-documents`, `/admin/staff`, `/admin/students`, `/admin/students/[studentId]` (ba route cuối: `AdminOnlyGuard`; hồ sơ SV phạm vi khóa dành cho TEACHER chủ khóa đi qua `?courseId=`) |
 
 Chọn ngữ cảnh khóa ở admin bằng query: `?courseId=…` (và `&examId=…`). Chi tiết từng màn: [[ui-screens-client]], [[ui-screens-admin]].
 

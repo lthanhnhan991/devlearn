@@ -4,9 +4,9 @@ title: Lệch so với Đồ án — mâu thuẫn, bổ sung schema, giả đị
 type: index
 status: living
 tags: [delta, conflicts, assumptions, ui-gaps]
-related: [adr-018-dynamic-topics, concept-topics, 00_INDEX, OPEN_QUESTIONS, database-erd, ui-screens-client, ui-screens-admin, adr-010-unify-documents-into-ai-documents, adr-011-exam-retake-best-score, adr-013-exam-stats-owner-only]
-source: "Đối chiếu Đồ án (3 chương) × 19 màn UI × 10 sơ đồ drawio"
-updated: 2026-11-21
+related: [adr-019-tiered-student-result-visibility, adr-020-split-staff-students-reset-password, adr-021-derived-learning-activity, adr-018-dynamic-topics, concept-topics, 00_INDEX, OPEN_QUESTIONS, database-erd, ui-screens-client, ui-screens-admin, adr-010-unify-documents-into-ai-documents, adr-011-exam-retake-best-score, adr-013-exam-stats-owner-only]
+source: "Đối chiếu Đồ án (3 chương) × 27 ảnh thiết kế UI × 10 sơ đồ drawio; cập nhật 2026-12-05"
+updated: 2026-12-05
 ---
 # Lệch so với Đồ án
 
@@ -24,6 +24,13 @@ updated: 2026-11-21
 | C-07 | UI A02 để "SQL cơ bản" là *Bản nháp* nhưng C08 SV đang học 70% khóa đó | Chỉ là dữ liệu minh họa; seed dùng PUBLISHED ([[database-seed-data]]) |
 | C-08 | Sidebar ADMIN khác nhau giữa các màn (một số có "Thống kê bài kiểm tra", một số không) | Một sidebar thống nhất ([[ui-screens-admin]]) |
 | C-09 | KB trước coi chủ đề là 4 mã cố định (`courses.topic`) ↔ Đồ án bản `_1` §3.1 có bảng `topics` + `courses.topic_id` | Theo Đồ án: **bảng `topics` động** ([[adr-018-dynamic-topics]]) |
+| C-10 | A06 cũ "Người dùng" (cả SV, thêm SV có MSSV) ↔ mockup mới "Nhân sự" + A15/A16 "Sinh viên" | Tách `/admin/staff` và `/admin/students…`; Admin không tạo SV ([[adr-020-split-staff-students-reset-password]]) |
+| C-11 | ADR-013 owner-only ↔ A14/A16 cho Admin xem điểm theo SV | Phân tầng quyền ([[adr-019-tiered-student-result-visibility]]) — chờ Q-18 |
+| C-12 | Q-16/U-18 (GV quản lý chủ đề) ↔ mockup A12 (GV chỉ xem) | Q-19 — đề xuất theo thiết kế; chưa đổi code |
+| C-13 | ADR-018/U-19 slug bất biến ↔ drawer A10 cho sửa slug | Q-20 — mặc định giữ bất biến |
+| C-14 | KB: xóa chủ đề đang dùng ⇒ `409 TOPIC_IN_USE` ↔ A11 "chuyển khóa sang chủ đề khác rồi xóa" | Q-21 — mặc định giữ 409 |
+| C-15 | Sidebar Teacher (có *Thống kê bài kiểm tra*) ↔ sidebar Admin mới (không có; thêm nhóm NGƯỜI DÙNG) | Sidebar theo vai trò ([[ui-screens-admin]]; Q-25) |
+| C-16 | A13 hiển thị trạng thái *module* (Đã xuất bản/Bản nháp) nhưng bảng `modules` không có cột này | Suy ra từ bài học đã xuất bản (U-25, Q-28) |
 
 ## 2. Bổ sung schema so với Đồ án (D)
 | ID | Thay đổi | Lý do |
@@ -38,6 +45,10 @@ updated: 2026-11-21
 | D-08 | `level` lưu **mã** (VarChar) | Đồng bộ nhãn ở một nơi (`labels.ts`); **chủ đề không còn là mã** — xem D-09/D-10 |
 | D-09 | `topics.color`, `topics.icon` | Metadata hiển thị (màu thẻ/tile, icon); Đồ án chỉ có `name, slug, description, is_active, display_order` |
 | D-10 | `topics.name` unique; `slug` varchar(100) unique; CHECK `color` dạng `#RRGGBB`; FK `courses.topic_id` **Restrict** | Chống trùng và chống mất dữ liệu khi xóa chủ đề |
+
+| D-11 | `users.last_login_at` (nullable) | "Đăng nhập gần nhất" ở A06/A15/A16 ([[database-migration-user-activity]]) |
+| D-12 | `users.password_changed_at` (nullable) | Vô hiệu JWT cũ sau khi Admin đặt lại mật khẩu |
+| D-13 | `INDEX users(role)` | Lọc nhân sự/sinh viên |
 
 ## 3. Giả định khi Đồ án không nêu (U)
 | ID | Giả định |
@@ -61,6 +72,15 @@ updated: 2026-11-21
 | U-17 | Chủ đề `is_active=false`: chỉ ẩn khỏi tile/bộ lọc; **khóa thuộc chủ đề đó vẫn hiển thị** (Q-17) |
 | U-18 | Quản lý chủ đề: GV + Admin thêm/sửa/sắp xếp/bật-tắt; **xóa chỉ Admin** và chỉ khi không còn khóa nào dùng (Q-16) |
 | U-19 | `slug` chủ đề bất biến sau khi tạo; tile Trang chủ chỉ hiện chủ đề có khóa `PUBLISHED`, tối đa 8 |
+| U-20 | "Hoạt động" = hành động học tập (hoàn thành bài, nộp bài kiểm tra, hỏi AI); không tính đăng nhập/ngày đăng ký ([[adr-021-derived-learning-activity]]) |
+| U-21 | `Không hoạt động` = hành động cuối > 14 ngày (`INACTIVE_DAYS`); `Chưa bắt đầu` = chưa có hành động nào; `Hoàn thành` ưu tiên cao nhất |
+| U-22 | KPI A15 "Hoạt động 30 ngày qua" dùng cùng định nghĩa hành động, cửa sổ 30 ngày |
+| U-23 | Điểm TB của khóa (A13) = trung bình điểm cao nhất của mọi cặp (SV, bài); điểm TB của SV (A14/A16) = trung bình điểm cao nhất mỗi bài đã nộp |
+| U-24 | Đặt lại mật khẩu = mật khẩu tạm sinh ngẫu nhiên hiện một lần; không email; không buộc đổi; vô hiệu phiên cũ |
+| U-25 | Trạng thái module suy ra: `PUBLISHED` nếu ≥ 1 bài đã xuất bản |
+| U-26 | CSV: UTF-8 BOM, áp dụng bộ lọc đang chọn, một cột mỗi bài kiểm tra (chỉ ở bảng điểm theo khóa), chống formula injection, không email ở CSV theo khóa |
+| U-27 | GV chỉ xem hồ sơ SV **phạm vi khóa mình** (ẩn email, tài khoản, khóa khác) |
+| U-28 | Admin không tạo sinh viên; SV tự đăng ký |
 
 ## 4. Khoảng trống thiết kế UI (G)
 Dev dựng theo mô tả dưới, bám [[ui-design-system]]; Tech Lead chốt khi dùng thử ở phase tương ứng.
@@ -83,3 +103,11 @@ Dev dựng theo mô tả dưới, bám [[ui-design-system]]; Tech Lead chốt kh
 | G-15 | CLIENT | Menu avatar (đăng xuất, kết quả) | Dropdown từ avatar "NA" |
 | G-16 | C05 | Trình xem **PDF** | `<iframe>`/viewer; cảnh báo nếu không tải được |
 | G-17 | A09 (mới) | Màn **Quản lý chủ đề** chưa có thiết kế | Bảng + modal như mô tả ở [[ui-screens-admin]] A09; thêm mục "Chủ đề" ở sidebar |
+| G-18 | A13 tab *Nội dung* | Chưa có thiết kế | Cấu trúc chỉ đọc (tái dùng `/structure`) + nút Soạn bài học |
+| G-19 | A06/A15/A16 | Modal kết quả đặt lại mật khẩu | `TempPasswordModal`: mật khẩu tạm một lần + Sao chép + cảnh báo |
+| G-20 | A06 / A13 tab *Bài kiểm tra*, *Tài liệu AI* | Modal thêm nhân sự; nội dung hai tab | Modal: Họ tên, Email, Mật khẩu tạm, Vai trò Teacher/Admin; hai tab = danh sách gọn + link sang A04/A05 |
+| G-21 | A01–A16 | Sidebar khác nhau theo vai trò | Cấu hình theo vai trò ([[ui-screens-admin]]) |
+| G-22 | A13–A16 | Trạng thái loading/empty/error/forbidden | Như G-10 |
+| G-23 | A13 | *Xem ở client* khi khóa `DRAFT` | Vô hiệu + tooltip "Khóa chưa xuất bản" |
+| G-24 | A06 vs A15/A16 | Nhãn "Khóa" vs "Bị khóa" cho `LOCKED` | Theo từng mockup; thống nhất nhãn khi Tech Lead chốt |
+| G-25 | A16 | Link xem chi tiết bài làm cho chủ khóa | Cột/link **Xem chi tiết** → A08 khi `canReviewAttempts` |

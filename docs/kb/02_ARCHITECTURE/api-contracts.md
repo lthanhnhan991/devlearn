@@ -4,9 +4,9 @@ title: API Contracts — Quy ước chung, mã lỗi, DTO dùng chung, chỉ m�
 type: api
 status: stable
 tags: [api, contract, rest, dto, errors]
-related: [adr-018-dynamic-topics, concept-topics, api-admin-topics, api-auth, api-catalog, api-learning, api-exam-student, api-ai-chat, api-admin-courses, api-admin-content, api-admin-exams, api-admin-exam-stats, api-admin-ai-docs, api-admin-users-dashboard, api-internal-rag, error-handling-conventions, adr-016-manual-type-sync]
+related: [api-admin-course-students, api-admin-students, adr-020-split-staff-students-reset-password, adr-018-dynamic-topics, concept-topics, api-admin-topics, api-auth, api-catalog, api-learning, api-exam-student, api-ai-chat, api-admin-courses, api-admin-content, api-admin-exams, api-admin-exam-stats, api-admin-ai-docs, api-admin-users-dashboard, api-internal-rag, error-handling-conventions, adr-016-manual-type-sync]
 source: "Thiết kế của Tech Lead; nghiệp vụ từ Đồ án §2.3, §3.2"
-updated: 2026-11-21
+updated: 2026-12-05
 ---
 # API Contracts (hub)
 
@@ -26,6 +26,7 @@ updated: 2026-11-21
 | Chuỗi rỗng | Trim; trường tùy chọn bỏ trống ⇒ không gửi |
 | Idempotency | `PUT`, `DELETE`, `POST …/complete` idempotent |
 | Giới hạn tốc độ | Ghi riêng ở từng endpoint; vượt ⇒ `429 RATE_LIMITED` + header `Retry-After` |
+| Ngoại lệ envelope | Endpoint **xuất CSV** (`…/export`) trả `text/csv; charset=utf-8` (UTF-8 BOM, `Content-Disposition: attachment`, `Cache-Control: no-store`), không bọc `{data}`; lỗi vẫn là envelope JSON |
 
 ## 2. Mã lỗi
 | HTTP | `error.code` | Ý nghĩa |
@@ -48,7 +49,8 @@ updated: 2026-11-21
 | 409 | `EXAM_EMPTY`, `EXAM_NOT_EDITABLE`, `EXAM_HAS_ATTEMPTS`, `EXAM_DUPLICATE` | ràng buộc bài kiểm tra |
 | 409 | `NO_READY_DOCUMENTS` | khóa chưa có tài liệu AI sẵn sàng |
 | 409 | `DOCUMENT_BUSY` | tài liệu AI đang xử lý, chưa nạp lại được (xóa vẫn được phép) |
-| 409 | `CANNOT_MODIFY_SELF` | Admin tự sửa mình |
+| 409 | `CANNOT_MODIFY_SELF` | Admin tự khóa / hạ vai trò / đặt lại mật khẩu chính mình |
+| 409 | `ROLE_CHANGE_NOT_ALLOWED` | đổi vai trò tài khoản `STUDENT` hoặc sang `STUDENT` ([[api-admin-users-dashboard]]) |
 | 413 | `FILE_TOO_LARGE` | quá 100 MB (video) / 10 MB (PDF) |
 | 415 | `UNSUPPORTED_FILE_TYPE` | sai MIME/magic bytes |
 | 429 | `RATE_LIMITED` | quá hạn mức |
@@ -121,12 +123,15 @@ Nhãn tiếng Việt của enum: `backend/src/types/labels.ts` ([[ui-design-syst
 | 10 endpoint | `/admin/courses/:id/exams`, exams, questions, status | 🧑‍🏫 | [[api-admin-exams]] |
 | 3 endpoint | `/admin/exam-stats/…` | 🧑‍🏫 (owner) | [[api-admin-exam-stats]] |
 | 4 endpoint | `/admin/ai-documents…` | 🧑‍🏫 | [[api-admin-ai-docs]] |
-| 3 endpoint | `/admin/users…` | 👑 | [[api-admin-users-dashboard]] |
+| 2 endpoint | `GET/POST /admin/staff` (Nhân sự — A06) | 👑 | [[api-admin-users-dashboard]] |
+| 2 endpoint | `PATCH /admin/users/:id`, `POST /admin/users/:id/reset-password` | 👑 | [[api-admin-users-dashboard]] |
+| 5 endpoint | `/admin/students` (summary, list, export, `:id`) + hồ sơ phạm vi khóa | 👑 (hồ sơ phạm vi khóa: 🧑‍🏫 owner) | [[api-admin-students]] |
+| 3 endpoint | `/admin/courses/:id/overview`, `…/students`, `…/students/export` | 🧑‍🏫 (owner / Admin) | [[api-admin-course-students]] |
 | 1 endpoint | `GET /admin/dashboard` | 🧑‍🏫 | [[api-admin-users-dashboard]] |
 | I1–I5 | RAG nội bộ + callback | key nội bộ | [[api-internal-rag]] |
 
 ## 5. Quy tắc bất biến
-1. Không trả `passwordHash`, `Option.isCorrect` (khi SV đang làm bài), `filePublicId`.
+1. Không trả `passwordHash`, `Option.isCorrect` (khi SV đang làm bài), `filePublicId`; `temporaryPassword` **chỉ** ở phản hồi `reset-password` (kèm `Cache-Control: no-store`, không log).
 2. Danh sách luôn là **mảng trong `data`** (kèm `meta` khi có phân trang), không bao giờ trả mảng trần.
-3. Trường nullable trả `null`, không bỏ vắng.
+3. Trường nullable trả `null`, không bỏ vắng. Hồ sơ SV phạm vi khóa trả `null` cho trường ngoài phạm vi ([[api-admin-students]]).
 4. Thêm trường mới = tương thích ngược; đổi/xóa trường = bump `/api/v2` hoặc thỏa thuận ghi ở [[PROGRESS]].

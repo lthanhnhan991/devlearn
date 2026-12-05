@@ -6,7 +6,7 @@ status: stable
 tags: [glossary, terms]
 related: [00_INDEX, concept-project-overview, concept-rag-overview, workflow-solo-dev]
 source: "Đồ án + KB"
-updated: 2026-11-21
+updated: 2026-12-05
 ---
 # Thuật ngữ
 
@@ -38,3 +38,9 @@ updated: 2026-11-21
 | **ADR** | Architecture Decision Record — thư mục `03_DECISIONS` |
 | **DoD** | Definition of Done ([[definition-of-done]]) |
 | **Seed-ids** | UUID cố định dùng cho seed DB ([[database-seed-data]]) |
+| **Nhân sự (Staff)** | Tài khoản `TEACHER`/`ADMIN`; quản lý ở A06 ([[concept-admin-users-dashboard]]) |
+| **Hành động học tập** | Hoàn thành bài · nộp bài kiểm tra · hỏi AI; nền của "hoạt động gần nhất" ([[adr-021-derived-learning-activity]]) |
+| **LearningStatus** | Hoàn thành · Đang học · Không hoạt động (> 14 ngày) · Chưa bắt đầu ([[concept-course-student-monitoring]]) |
+| **Hồ sơ phạm vi khóa** | Hồ sơ SV chỉ gồm dữ liệu của một khóa, dành cho GV chủ khóa (`scope = COURSE`) ([[concept-student-management]]) |
+| **Mật khẩu tạm** | Mật khẩu ngẫu nhiên server sinh khi Admin đặt lại; hiện một lần ([[adr-020-split-staff-students-reset-password]]) |
+| **Tầng kết quả** | 1 tóm tắt theo SV · 2 thống kê theo bài · 3 từng câu ([[adr-019-tiered-student-result-visibility]]) |

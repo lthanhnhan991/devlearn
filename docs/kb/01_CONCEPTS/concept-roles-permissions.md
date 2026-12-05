@@ -4,9 +4,9 @@ title: Vai trò & Ma trận phân quyền (RBAC)
 type: concept
 status: stable
 tags: [rbac, authorization, ownership]
-related: [concept-topics, concept-auth, adr-009-separate-admin-login-portal, adr-013-exam-stats-owner-only, architecture-backend-layers]
-source: "Đồ án §1.3.2, §2.2.5.2, §2.3.3; UI ADMIN 01/06/07"
-updated: 2026-11-21
+related: [concept-topics, concept-auth, adr-019-tiered-student-result-visibility, adr-020-split-staff-students-reset-password, concept-course-student-monitoring, concept-student-management, adr-009-separate-admin-login-portal, adr-013-exam-stats-owner-only, architecture-backend-layers]
+source: "Đồ án §1.3.2, §2.2.5.2, §2.3.3; UI ADMIN 01/06/07/12–16"
+updated: 2026-12-05
 ---
 # Vai trò & Phân quyền
 
@@ -27,7 +27,11 @@ Ký hiệu: ✅ được · ❌ cấm · 👤 chỉ chủ sở hữu (`courses.t
 | Quản lý tài liệu AI (tải, nạp lại, xóa) | ❌ | ❌ | 👤 | 🌐 |
 | **Thống kê bài kiểm tra** (danh sách SV, chi tiết bài làm) | ❌ | ❌ | 👤 | 👤 (chỉ khi chính Admin là chủ khóa) |
 | Dashboard | ❌ | ❌ | 👤 (số liệu khóa của mình) | 🌐 |
-| Quản lý người dùng (UC13) | ❌ | ❌ | ❌ | ✅ |
+| Quản lý nhân sự (A06): thêm, đổi vai trò, khóa/mở khóa, đặt lại mật khẩu | ❌ | ❌ | ❌ | ✅ |
+| Quản lý sinh viên (A15): danh sách, KPI, khóa/mở khóa, đặt lại mật khẩu, xuất CSV; hồ sơ đầy đủ (A16) | ❌ | ❌ | ❌ | ✅ |
+| Chi tiết khóa (A13), SV đã đăng ký + xuất bảng điểm CSV (A14) | ❌ | ❌ | 👤 | 🌐 |
+| Hồ sơ SV **phạm vi khóa** (chỉ dữ liệu khóa đó, ẩn email/tài khoản) | ❌ | ❌ | 👤 | 🌐 |
+| Chủ đề: **thêm/sửa/sắp xếp/bật-tắt** — *đề xuất theo mockup A12, chờ Q-19* (hiện đang triển khai: ✅ cho TEACHER) | ❌ | ❌ | chỉ xem (đề xuất) | ✅ |
 
 > "—" = người dùng nhân viên không dùng khu CLIENT; client guard chuyển họ về `/admin` ([[adr-009-separate-admin-login-portal]]).
 
@@ -38,6 +42,8 @@ Ký hiệu: ✅ được · ❌ cấm · 👤 chỉ chủ sở hữu (`courses.t
 4. SV chỉ thấy khóa `PUBLISHED`, bài học `is_published = true`, bài kiểm tra `OPEN|CLOSED` (không thấy `DRAFT`).
 5. Truy cập nội dung bài học / đề thi / AI yêu cầu **đã ghi danh** khóa (`403 NOT_ENROLLED`).
 6. Admin **không được tự khóa / tự hạ vai trò chính mình** (tránh mất quyền quản trị).
+7. **Phân tầng xem kết quả** ([[adr-019-tiered-student-result-visibility]]): tầng 1 *tóm tắt theo SV* (tiến độ, điểm TB, điểm cao nhất, số lần nộp) — owner 👤 / Admin 🌐; tầng 2 *thống kê theo bài* (A07) và tầng 3 *từng câu* (A08) — **owner-only, kể cả Admin**. Hồ sơ phạm vi khóa chỉ trả dữ liệu của khóa mà GV phụ trách.
+8. Admin không đặt lại mật khẩu của **chính mình**; mật khẩu tạm chỉ hiện một lần cho Admin ([[adr-020-split-staff-students-reset-password]]).
 
 ## Cài đặt (backend)
 Middleware theo thứ tự: `authenticate` → `requireRole(...roles)` → `loadCourseAndAssertOwner` (khi cần) → controller. Xem [[architecture-backend-layers]].
@@ -49,5 +55,5 @@ router.get('/exam-stats/exams/:examId', authenticate, requireRole('TEACHER','ADM
 ```
 
 ## Hiển thị UI theo vai trò
-- Sidebar Admin: mục **Người dùng** chỉ render khi `role === 'ADMIN'`; còn lại cả hai vai trò thấy cùng menu. Chi tiết: [[ui-screens-admin]].
+- Sidebar theo vai trò (cập nhật 2026-12-05): nhóm **NGƯỜI DÙNG** (*Sinh viên*, *Nhân sự*) chỉ ADMIN; mục **Thống kê bài kiểm tra** chỉ TEACHER (Admin vào A07 qua A04/A13 khi là chủ khóa — Q-25); TEACHER thấy **Chủ đề** ở chế độ chỉ xem nếu Q-19 được duyệt. Chi tiết: [[ui-screens-admin]].
 - Header admin hiển thị `Vai trò: <Role>` + email.

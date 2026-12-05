@@ -4,9 +4,9 @@ title: Ghi danh & Tiến độ học tập
 type: concept
 status: stable
 tags: [enrollment, progress, f2]
-related: [concept-course-structure, api-catalog, api-learning, concept-admin-users-dashboard, plan-phase-03-learning-progress]
+related: [concept-course-student-monitoring, concept-course-structure, api-catalog, api-learning, concept-admin-users-dashboard, plan-phase-03-learning-progress]
 source: "Đồ án §2.3.1.3, UC04; UI CLIENT 04/05/08"
-updated: 2026-11-15
+updated: 2026-12-05
 ---
 # Ghi danh & Tiến độ
 
@@ -46,3 +46,6 @@ Mỗi module hiển thị `completedCount/totalCount bài` (ví dụ "Module 1 �
 
 ## Số liệu tổng hợp liên quan
 `completionRate` (trang chủ & Dashboard) = `enrollments có completed_at` ÷ `tổng enrollments` × 100 — xem [[concept-admin-users-dashboard]].
+
+## Trạng thái học tập phía quản trị
+`LearningStatus` (Hoàn thành · Đang học · Không hoạt động · Chưa bắt đầu), `lastActivityAt` và ngưỡng 14 ngày được định nghĩa ở [[concept-course-student-monitoring]] (dùng cho A13–A16). Công thức `progressPercent` ở trên là nguồn duy nhất.

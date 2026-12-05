@@ -4,9 +4,9 @@ title: Prisma schema (1/2) — enum, người dùng, khóa học, tiến độ
 type: database
 status: stable
 tags: [prisma, schema, postgres]
-related: [adr-018-dynamic-topics, database-migration-topics, database-erd, database-prisma-schema-exam-ai, delta-vs-thesis]
+related: [database-migration-user-activity, adr-020-split-staff-students-reset-password, adr-018-dynamic-topics, database-migration-topics, database-erd, database-prisma-schema-exam-ai, delta-vs-thesis]
 source: "Đồ án §3.1.2 (mức luận lý + vật lý)"
-updated: 2026-11-21
+updated: 2026-12-05
 ---
 # Prisma schema — phần 1/2
 
@@ -20,6 +20,7 @@ updated: 2026-11-21
 | `LessonProgress` | P03 | ⬜ |
 | enum `ExamStatus` | P02 | ✅ Đã áp dụng |
 | enum `DocStatus` | P04 | ⬜ |
+| `User.lastLoginAt`, `User.passwordChangedAt`, `@@index([role])` | P05b | ⬜ chờ migration `p05b_user_activity` ([[database-migration-user-activity]]) |
 
 ```prisma
 generator client {
@@ -49,6 +50,8 @@ model User {
   role         Role       @default(STUDENT)
   status       UserStatus @default(ACTIVE)
   createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastLoginAt       DateTime? @map("last_login_at")       @db.Timestamptz(6)   // + P05b: A06/A15/A16
+  passwordChangedAt DateTime? @map("password_changed_at") @db.Timestamptz(6)   // + P05b: vô hiệu JWT cũ sau đặt lại mật khẩu
 
   coursesTaught  Course[]         @relation("CourseTeacher")
   enrollments    Enrollment[]
@@ -57,6 +60,7 @@ model User {
   aiDocuments    AiDocument[]
   aiMessages     AiMessage[]
 
+  @@index([role])                                                              // + P05b
   @@map("users")
 }
 

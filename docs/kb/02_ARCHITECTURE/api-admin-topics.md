@@ -4,9 +4,9 @@ title: API — Admin: Quản lý chủ đề (topics)
 type: api
 status: stable
 tags: [api, admin, topics]
-related: [api-contracts, api-catalog, api-admin-courses, concept-topics, adr-018-dynamic-topics, concept-roles-permissions, plan-phase-04-admin-content, ui-screens-admin]
+related: [plan-phase-05b-admin-ui-sync, api-contracts, api-catalog, api-admin-courses, concept-topics, adr-018-dynamic-topics, concept-roles-permissions, plan-phase-04-admin-content, ui-screens-admin]
 source: "Yêu cầu Tech Lead; ADR-018"
-updated: 2026-11-21
+updated: 2026-12-05
 ---
 # API — Admin / Topics
 
@@ -52,3 +52,6 @@ Phải **đủ và đúng** tập id của mọi chủ đề (kể cả ẩn), k
 
 ## Mã lỗi (bổ sung vào [[api-contracts]])
 `TOPIC_NAME_TAKEN`, `TOPIC_SLUG_TAKEN`, `TOPIC_IN_USE`, `TOPIC_INACTIVE` (409).
+
+## ⚠️ Thay đổi đề xuất theo mockup ADMIN·09–12 (2026-12-05) — chờ Tech Lead xác nhận
+Nội dung bên trên là **hành vi đang triển khai (P04, đã test)**. Mockup mới lệch ở: (1) GV **chỉ xem** chủ đề, chỉ Admin thêm/sửa/xóa/bật-tắt (A12) — Q-19; (2) form dạng **drawer**, slug có thể sửa kèm cảnh báo (A10) — Q-20; (3) xóa chủ đề đang dùng bằng **chuyển khóa sang chủ đề khác** (A11) — Q-21; (4) form thêm "Thứ tự hiển thị", mô tả ≤ 300 ký tự (A10) — Q-22. Kế hoạch: Khối B của [[plan-phase-05b-admin-ui-sync]]. Không đổi code cho tới khi chốt.

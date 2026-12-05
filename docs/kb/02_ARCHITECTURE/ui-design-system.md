@@ -6,7 +6,7 @@ status: stable
 tags: [ui, tailwind, tokens, components]
 related: [concept-topics, ui-screens-client, ui-screens-admin, coding-standards-frontend, architecture-frontend]
 source: "Design_ui_devlearn (19 màn hình); màu lấy mẫu từ ảnh"
-updated: 2026-11-21
+updated: 2026-12-05
 ---
 # Design system
 
@@ -42,7 +42,7 @@ Hai "giao diện" khác nhau nhưng dùng chung kiểu chữ: **CLIENT** (xanh l
 |---|---|
 | `ui/` (nguyên tử) | `Button`, `Input`, `Select`, `Checkbox`, `Radio`, `Tabs`, `Badge`, `StatusChip`, `ProgressBar`, `Modal`, `ConfirmDialog`, `Toast`, `Skeleton`, `EmptyState`, `ErrorState`, `Pagination`, `DataTable`, `FileDropzone` |
 | `client/` | `ClientShell`, `Navbar`, `CourseCard`, `CourseFilterSidebar`, `StatStrip`, `TopicTile`, `ModuleAccordion`, `EnrollPanel`, `CourseInfoCard`, `LessonSidebar`, `LessonViewer` (video/PDF), `LearnHeader`, `ExamHeader`+`ExamTimer`, `QuestionNavigator`, `OptionRadio`, `ChatPanel`, `MessageBubble`, `SourceLine`, `MyCourseRow`, `LearningSummaryCard`, `ResultsTable` |
-| `admin/` | `AdminShell`, `AdminSidebar`, `AdminTopbar`, `InfoBanner`, `StatCard`, `BarChart` (CSS/SVG thuần, không thêm thư viện), `ActivityTable`, `CourseTable`, `StructureTree`, `LessonForm`, `ExamList`, `QuestionEditor`, `ExamStatsHeader`, `StudentResultTable`, `AttemptReview`, `AiDocumentTable`, `UserTable`, `TopicTable`, `TopicFormModal` |
+| `admin/` | `AdminShell`, `AdminSidebar`, `AdminTopbar`, `InfoBanner`, `StatCard`, `BarChart` (CSS/SVG thuần, không thêm thư viện), `ActivityTable`, `CourseTable`, `StructureTree`, `LessonForm`, `ExamList`, `QuestionEditor`, `ExamStatsHeader`, `StudentResultTable`, `AttemptReview`, `AiDocumentTable`, `StaffTable`, `StudentTable`, `StudentProgressTable`, `CourseDetailShell`, `ProgressDistribution`, `ActivityTimeline`, `ResetPasswordDialog`, `TempPasswordModal`, `TopicTable`, `TopicFormModal` (→ drawer, Q-22) |
 | `shared/` | `Logo`, `RoleGuard`, `StatusLabel` (map enum → nhãn+màu từ `@/types/labels`) |
 
 ## Nhãn trạng thái (một nguồn: `backend/src/types/labels.ts`, FE: `@/types/labels`)
@@ -51,7 +51,8 @@ Hai "giao diện" khác nhau nhưng dùng chung kiểu chữ: **CLIENT** (xanh l
 | `CourseStatus` | DRAFT "Bản nháp" · PUBLISHED "Đã xuất bản" |
 | `ExamStatus` | DRAFT "Nháp" · OPEN "Đang mở" · CLOSED "Đã đóng" |
 | `DocStatus` | PENDING/PROCESSING "Đang xử lý" · READY "Đã nạp" · FAILED "Lỗi" |
-| `UserStatus` | ACTIVE "Hoạt động" · LOCKED "Khóa" |
+| `UserStatus` | ACTIVE "Hoạt động" · LOCKED "Khóa" (A06) / "Bị khóa" (A15, A16 — theo mockup, G-24) |
+| `LearningStatus` | COMPLETED "Hoàn thành" (xanh) · IN_PROGRESS "Đang học" (xanh dương nhạt) · INACTIVE "Không hoạt động" (vàng) · NOT_STARTED "Chưa bắt đầu" (xám) |
 | Kết quả | passed "Đạt" · !passed "Chưa đạt" |
 | `Level` | BEGINNER "Nhập môn" · INTERMEDIATE "Trung cấp" · ADVANCED "Nâng cao" |
 | Chủ đề | **không có nhãn cố định** — tên/màu lấy từ bảng `topics` qua API ([[concept-topics]]) |

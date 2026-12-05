@@ -4,9 +4,9 @@ title: Chủ đề khóa học động (topics)
 type: concept
 status: stable
 tags: [topics, catalog, admin, category]
-related: [adr-018-dynamic-topics, concept-course-structure, api-catalog, api-admin-topics, api-admin-courses, database-erd, database-migration-topics, concept-roles-permissions, ui-screens-client, ui-screens-admin]
+related: [plan-phase-05b-admin-ui-sync, adr-018-dynamic-topics, concept-course-structure, api-catalog, api-admin-topics, api-admin-courses, database-erd, database-migration-topics, concept-roles-permissions, ui-screens-client, ui-screens-admin]
 source: "Đồ án bản _1 §3.1 (topics); ADR-018"
-updated: 2026-11-21
+updated: 2026-12-05
 ---
 # Chủ đề khóa học (Topics)
 
@@ -54,3 +54,6 @@ Chủ đề là **dữ liệu dùng chung**, không có "chủ sở hữu" (GV n
 ## Dữ liệu mẫu & migration
 4 chủ đề hoạt động + 1 chủ đề ẩn mẫu: [[database-seed-data]]. Chuyển từ `courses.topic` cũ: [[database-migration-topics]].
 Hợp đồng API: công khai [[api-catalog]]; quản trị [[api-admin-topics]]; gán cho khóa [[api-admin-courses]].
+
+## ⚠️ Thay đổi đề xuất theo mockup ADMIN·09–12 (2026-12-05) — chờ Tech Lead xác nhận
+Nội dung bên trên là **hành vi đang triển khai (P04, đã test)**. Mockup mới lệch ở: (1) GV **chỉ xem** chủ đề, chỉ Admin thêm/sửa/xóa/bật-tắt (A12) — Q-19; (2) form dạng **drawer**, slug có thể sửa kèm cảnh báo (A10) — Q-20; (3) xóa chủ đề đang dùng bằng **chuyển khóa sang chủ đề khác** (A11) — Q-21; (4) form thêm "Thứ tự hiển thị", mô tả ≤ 300 ký tự (A10) — Q-22. Kế hoạch: Khối B của [[plan-phase-05b-admin-ui-sync]]. Không đổi code cho tới khi chốt.

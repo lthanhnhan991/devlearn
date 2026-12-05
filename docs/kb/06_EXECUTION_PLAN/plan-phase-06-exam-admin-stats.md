@@ -4,9 +4,9 @@ title: Phase 06 — Admin: bài kiểm tra, câu hỏi & thống kê (UC10, UC12
 type: plan
 status: living
 tags: [plan, admin, exam, statistics]
-related: [plan-00-overview, workflow-solo-dev, concept-exam-lifecycle, concept-exam-statistics, api-admin-exams, api-admin-exam-stats, adr-013-exam-stats-owner-only, ui-screens-admin]
+related: [plan-00-overview, plan-phase-06b-admin-course-detail, adr-019-tiered-student-result-visibility, workflow-solo-dev, concept-exam-lifecycle, concept-exam-statistics, api-admin-exams, api-admin-exam-stats, adr-013-exam-stats-owner-only, ui-screens-admin]
 source: "UC10, UC12; UI A04, A07, A08"
-updated: 2026-11-15
+updated: 2026-12-05
 ---
 # Phase 06 — Admin: Exams & Stats
 
@@ -38,3 +38,8 @@ updated: 2026-11-15
 
 ## Rủi ro
 Thống kê chậm khi nhiều lượt ⇒ index `attempts(exam_id)`; phân trang bảng SV.
+
+## Ghi chú cập nhật 2026-12-05 (đồng bộ mockup mới)
+- Phase này **giữ nguyên** hợp đồng và quy tắc **owner-only** (A07/A08, ADR-013). Mockup mới cho Admin xem *tóm tắt theo SV* ở A13/A14/A16 — làm ở [[plan-phase-06b-admin-course-detail]] / [[plan-phase-09b-admin-students]] theo [[adr-019-tiered-student-result-visibility]]; không ảnh hưởng `exam-stats`.
+- Sidebar: mục **Thống kê bài kiểm tra** chỉ hiện với **TEACHER** (mockup ADMIN·07 là vai trò Teacher; các mockup vai trò Admin không có mục này). Admin là chủ khóa vào A07 qua nút **Xem thống kê** (A04) — Q-25. Bật cờ `enabled` của mục này (P05b-5) khi xong A07.
+- P06b phụ thuộc phase này (tab *Bài kiểm tra* của trang chi tiết khóa dùng `GET /admin/courses/:id/exams`).

@@ -4,9 +4,9 @@ title: Database — ERD, ràng buộc, chỉ mục
 type: database
 status: stable
 tags: [database, erd, postgres, prisma, indexes]
-related: [adr-018-dynamic-topics, concept-topics, database-migration-topics, database-prisma-schema, database-prisma-schema-exam-ai, database-seed-data, delta-vs-thesis, adr-004-postgres-prisma, adr-010-unify-documents-into-ai-documents]
+related: [database-migration-user-activity, adr-021-derived-learning-activity, adr-018-dynamic-topics, concept-topics, database-migration-topics, database-prisma-schema, database-prisma-schema-exam-ai, database-seed-data, delta-vs-thesis, adr-004-postgres-prisma, adr-010-unify-documents-into-ai-documents]
 source: "Đồ án §3.1 (mức ý niệm, luận lý, vật lý), drawio H3-1"
-updated: 2026-11-21
+updated: 2026-12-05
 ---
 # Database
 
@@ -46,6 +46,7 @@ erDiagram
 | P01 | enum `Role`, `UserStatus`; model `User` (chỉ cột scalar) | — | ✅ Đã áp dụng |
 | P02 | enum `CourseStatus`, `ContentType`, `ExamStatus`; `Course`, `Module`, `Lesson`, `Enrollment`, `Exam`, `Question`, `Option` | `User.coursesTaught`, `User.enrollments` | ✅ Đã áp dụng (`p02_catalog`; `courses.topic` cố định — được thay ở P02b) |
 | P02b | model `Topic`; **đổi** `Course.topic` (String) → `Course.topicId` + quan hệ `Restrict` | `Topic.courses` ↔ `Course.topic` (không đổi `User`) | ⬜ Chờ migration `p02b_topics` |
+| P05b | *(không model mới)* thêm cột `users.last_login_at`, `users.password_changed_at` + chỉ mục `users(role)` | — | ⬜ Chờ migration `p05b_user_activity` ([[database-migration-user-activity]]) |
 | P03 | `LessonProgress` | `User.lessonProgress`, `Lesson.progress` | ⬜ |
 | P04 | enum `DocStatus`; `AiDocument` | `User.aiDocuments`, `Course.aiDocuments`, `Lesson.aiDocument` | ⬜ |
 | P05 | `Attempt`, `Answer` | `User.attempts`, `Exam.attempts`, `Question.answers`, `Option.answers` | ⬜ |
@@ -57,7 +58,7 @@ erDiagram
 ## 15 bảng
 | Bảng | Khóa chính | Ghi chú |
 |---|---|---|
-| `users` | `id uuid` | `email` unique (lưu lowercase); `student_code` unique, nullable |
+| `users` | `id uuid` | `email` unique (lưu lowercase); `student_code` unique, nullable; **+** `last_login_at`, `password_changed_at` (P05b) |
 | `topics` | `id` | **+** `color`, `icon`; `name` và `slug` unique; `is_active`, `display_order` (ADR-018) |
 | `courses` | `id` | FK `teacher_id → users`; FK `topic_id → topics` (**Restrict**, NOT NULL) |
 | `modules` | `id` | FK `course_id` (cascade) |
@@ -78,7 +79,7 @@ Mọi thay đổi so với Đồ án đánh dấu **+** được lý giải ở 
 ## Chỉ mục (tối thiểu)
 | Bảng | Chỉ mục |
 |---|---|
-| `users` | `email` (unique), `student_code` (unique) |
+| `users` | `email` (unique), `student_code` (unique), `role` (P05b) |
 | `topics` | `name` (unique), `slug` (unique), `(is_active, display_order)` |
 | `courses` | `teacher_id`, `(status)`, `topic_id` |
 | `modules` | `(course_id, position)` |
@@ -111,3 +112,4 @@ CREATE UNIQUE INDEX options_one_correct_per_question ON options (question_id) WH
 
 ## Truy vấn tổng hợp quan trọng
 Xem [[concept-exam-statistics]] (thống kê bài), [[concept-enrollment-progress]] (tiến độ), [[concept-admin-users-dashboard]] (dashboard).
+- Chỉ số "hoạt động", `LearningStatus`, dòng thời gian hồ sơ SV: [[concept-course-student-monitoring]] và [[adr-021-derived-learning-activity]] — **suy ra** từ `lesson_progress`, `attempts`, `ai_messages`, `enrollments`; không có bảng sự kiện.

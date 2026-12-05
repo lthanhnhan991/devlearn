@@ -4,9 +4,9 @@ title: FILE_MAPPING — ADMIN (Giảng viên/Quản trị)
 type: log
 status: living
 tags: [mapping, traceability, admin]
-related: [FILE_MAPPING, PROGRESS, ui-screens-admin, agent-rules, api-contracts, adr-016-manual-type-sync]
+related: [plan-phase-05b-admin-ui-sync, plan-phase-06b-admin-course-detail, plan-phase-09b-admin-students, FILE_MAPPING, PROGRESS, ui-screens-admin, agent-rules, api-contracts, adr-016-manual-type-sync]
 source: "Tổng hợp từ ui-screens-admin + api-admin-*"
-updated: 2026-11-15
+updated: 2026-12-05
 ---
 # FILE_MAPPING — ADMIN
 
@@ -31,11 +31,20 @@ Quy ước trạng thái: `⬜ TODO` → `🎨 UI+Wire` → `🛠 BE done` → `
 | AD-08 | Thống kê bài kiểm tra (UC12) | A07 | `…/exam-stats/page.tsx` | `ExamStatsHeader`, `StudentResultTable` | `admin-stats.service.ts` | `GET /admin/exam-stats/exams/:id` | `A:modules/exam-stats/` | Attempt, Enrollment | P06 | ⬜ TODO |
 | AD-09 | Chi tiết bài làm SV (UC12) | A08 | `…/exam-stats/[examId]/students/[studentId]/page.tsx` | `AttemptReview`, `AttemptSelect` | `admin-stats.service.ts` | `GET …/students/:sid/attempts`, `GET …/attempts/:id` | `A:modules/exam-stats/` | Attempt, Answer | P06 | ⬜ TODO |
 | AD-10 | Tài liệu AI (UC11, UC15) | A05 | `…/ai-documents/page.tsx` | `AiDocumentTable`, `FileDropzone`, `CourseSelect` | `admin-ai-docs.service.ts` | `GET/POST /admin/ai-documents`, `POST …/reingest`, `DELETE …` | `A:modules/ai-documents/` | AiDocument | P08 | ⬜ TODO |
-| AD-11 | Người dùng & phân quyền (UC13) | A06 | `…/users/page.tsx` | `UserTable`, `UserFormModal` | `admin-user.service.ts` | `GET/POST /admin/users`, `PATCH /admin/users/:id` | `A:modules/users/` | User | P09 | ⬜ TODO |
+| AD-11 | **Nhân sự** (UC13) — *đổi từ "Người dùng" 2026-12-05* | A06 | `…/(panel)/staff/page.tsx` | `StaffTable`, `StaffFormModal`, `ConfirmDialog` | `admin-staff.service.ts` | `GET/POST /admin/staff`, `PATCH /admin/users/:id` | `A:modules/staff/`, `users/` | User, Course | P09 | ⬜ TODO |
 | AD-12 | AdminShell + sidebar + guards | A01–A08 | `…/(panel)/layout.tsx` | `AdminShell`, `AdminSidebar`, `AdminTopbar`, `InfoBanner` | — | `GET /auth/me` | — | — | P01 | ✅ Tested |
 | AD-13 | Quản lý chủ đề (thêm/sửa/sắp xếp/bật-tắt; [[adr-018-dynamic-topics]]) | A09 | `…/(panel)/topics/page.tsx` | `TopicTable`, `TopicFormModal`, `ConfirmDialog` | `admin-topic.service.ts` | `GET/POST /admin/topics`, `PATCH /admin/topics/:id`, `PUT /admin/topics/order`, `DELETE /admin/topics/:id` | `A:modules/topics/` | Topic | P04 (P02b) | ✅ Tested |
+| AD-14 | Chi tiết khóa — Tổng quan (UC08) | A13 | `…/(panel)/courses/[courseId]/page.tsx` (+ `layout.tsx` tabs) | `CourseDetailShell`, `StatCard`, `ProgressDistribution` | `admin-course-detail.http.ts` | `GET /admin/courses/:id/overview` | `A:modules/course-students/` | Enrollment, LessonProgress, Attempt | P06b | ⬜ TODO |
+| AD-15 | Sinh viên của khóa + xuất bảng điểm CSV | A14 | `…/courses/[courseId]/students/page.tsx` | `StudentProgressTable`, `Pagination` | `admin-course-detail.http.ts` | `GET /admin/courses/:id/students`, `…/students/export` | `A:modules/course-students/`, `lib/csv.ts` | Enrollment, LessonProgress, Attempt, AiMessage | P06b | ⬜ TODO |
+| AD-16 | Quản lý sinh viên + KPI + xuất CSV | A15 | `…/(panel)/students/page.tsx` | `StudentTable`, `StatCard` | `admin-student.http.ts` | `GET /admin/students[/summary\|/export]` | `A:modules/students/` | User, Enrollment | P09b | ⬜ TODO |
+| AD-17 | Hồ sơ & thống kê học tập SV (+ phạm vi khóa) | A16 | `…/students/[studentId]/page.tsx` | `ActivityTimeline`, `StatCard` | `admin-student.http.ts` | `GET /admin/students/:id`, `GET /admin/courses/:id/students/:sid` | `A:modules/students/` | User, Enrollment, Attempt, AiMessage | P09b | ⬜ TODO |
+| AD-18 | Đặt lại mật khẩu (Nhân sự & Sinh viên) | A06, A15, A16 | (dialog dùng chung) | `ResetPasswordDialog`, `TempPasswordModal` | `admin-staff.http.ts` | `POST /admin/users/:id/reset-password` | `A:modules/users/` | User | P09 | ⬜ TODO |
+| AD-19 | Đồng bộ nền tảng Admin: sidebar theo vai trò, nút *Chi tiết* ở A02, migration `p05b_user_activity` (+ Khối B chủ đề A09–A12 chờ Q-19…Q-22) | A02, A09–A12 | `features/admin/nav.ts`, `…/courses/page.tsx` | `AdminSidebar`, `CourseTable` | — | — | `A:modules/auth/` (`last_login_at`, `password_changed_at`) | User | P05b | ⬜ TODO |
+
 
 ## Ghi chú
+- AD-12 (AdminShell/sidebar) và AD-13 (chủ đề) đã ✅ Tested theo thiết kế cũ; điều chỉnh theo mockup mới nằm ở AD-19 / P05b.
+- Nhân sự/Sinh viên: nhóm sidebar **NGƯỜI DÙNG** chỉ ADMIN; route cũ `/admin/users` **không còn dùng** (chưa từng được triển khai).
 - Thống kê (AD-08/09) **owner-only** — test 403 bắt buộc ([[adr-013-exam-stats-owner-only]]).
 - AD-05 với PDF tạo `ai_document` tự động ([[adr-010-unify-documents-into-ai-documents]]) — kiểm cùng AD-10.
 - Các **gap thiết kế** của từng màn: [[delta-vs-thesis]] §4.
