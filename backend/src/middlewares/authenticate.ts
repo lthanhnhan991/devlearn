@@ -50,6 +50,19 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
       );
     }
 
+    // Vô hiệu hóa token cũ được ký trước thời điểm đặt lại mật khẩu
+    if (
+      user.passwordChangedAt &&
+      payload.iat !== undefined &&
+      payload.iat < Math.floor(user.passwordChangedAt.getTime() / 1000)
+    ) {
+      throw new AppError(
+        ERROR_CODES.UNAUTHENTICATED,
+        401,
+        'Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.',
+      );
+    }
+
     req.user = {
       id: user.id,
       role: user.role as Role,

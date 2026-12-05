@@ -26,3 +26,9 @@ export type ExamStatus = (typeof EXAM_STATUSES)[number];
 
 export const DOC_STATUSES = ['PENDING', 'PROCESSING', 'READY', 'FAILED'] as const;
 export type DocStatus = (typeof DOC_STATUSES)[number];
+
+export const INACTIVE_DAYS = 14;
+export const ACTIVE_WINDOW_DAYS = 30;
+
+export const LEARNING_STATUSES = ['COMPLETED', 'IN_PROGRESS', 'INACTIVE', 'NOT_STARTED'] as const;
+export type LearningStatus = (typeof LEARNING_STATUSES)[number];

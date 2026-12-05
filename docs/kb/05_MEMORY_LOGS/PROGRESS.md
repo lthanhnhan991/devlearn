@@ -22,7 +22,7 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P03 | [[plan-phase-03-learning-progress]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện — Tech Lead test thực tế thành công |
 | P04 | [[plan-phase-04-admin-content]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A02, A03, A09, Preview, Cloudinary, Repo/Service) — Tech Lead test thực tế thành công |
 | P05 | [[plan-phase-05-exam-student]] | ✅ | ✅ | ✅ | Đã xong UI & BE (C06, C09, Xem lại đáp án, modules/exams & attempts, seed mẫu); **Tech Lead xác nhận đã test xong (2026-12-05)** |
-| P05b | [[plan-phase-05b-admin-ui-sync]] | ⬜ | ⬜ | ⬜ | **Mới 2026-12-05**: sidebar theo vai trò, migration `p05b_user_activity`; Khối B (chủ đề A09–A12) chờ Q-19…Q-22 |
+| P05b | [[plan-phase-05b-admin-ui-sync]] | ✅ | ✅ | ✅ | Khối A hoàn tất & Tech Lead đã test xong (migration `p05b_user_activity`, `last_login_at`, sidebar theo vai trò, nút Chi tiết A02); Khối B chờ theo Q-19…Q-22 |
 | P06 | [[plan-phase-06-exam-admin-stats]] | ⬜ | ⬜ | ⬜ | |
 | P06b | [[plan-phase-06b-admin-course-detail]] | ⬜ | ⬜ | ⬜ | **Mới**: A13 Chi tiết khóa, A14 SV của khóa, CSV bảng điểm |
 | P07 | [[plan-phase-07-rag-service]] | — | ⬜ | ⬜ | không có UI; spike Gemini trước |
@@ -39,6 +39,20 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-05 · Chốt sổ Phase 05 & Phase 05b (Khối A) sau kiểm thử tay · Agent
+- **Tác vụ**: Ghi nhận hoàn tất kiểm thử tay toàn bộ **Phase 05** và **Phase 05b (Khối A)** theo xác nhận của Tech Lead; đồng bộ trạng thái trên `plan-phase-05-exam-student.md`, `plan-phase-05b-admin-ui-sync.md`, `PROGRESS.md`, `FILE_MAPPING.md` và `FILE_MAPPING_ADMIN.md`.
+- **Đã hoàn tất**:
+  - **Phase 05**: Đã kiểm thử thực tế luồng làm bài kiểm tra (không lộ `isCorrect`), nộp bài, chấm điểm, làm lại, xem kết quả cao nhất và xem lại từng câu; đã đánh dấu `[x]` toàn bộ checklist.
+  - **Phase 05b (Khối A)**: Đã chạy migration `p05b_user_activity`, kiểm thử ghi `last_login_at`, kiểm tra `password_changed_at`, sidebar phân quyền theo vai trò và nút **Chi tiết** từ A02 sang `/admin/courses/[courseId]`, kèm `graphify update .`. Khối B (chủ đề `A10–A12`) giữ nguyên trạng thái chờ triển khai theo `Q-19`–`Q-22`.
+- **Trạng thái**: Sẵn sàng bước sang phase tiếp theo (**Phase 06**).
+
+### 2026-12-05 · Hoàn thành Phase 05b (Khối A) — Đồng bộ nền tảng Admin & migration hoạt động người dùng · Agent
+- **Tác vụ**: Triển khai Khối A của `plan-phase-05b-admin-ui-sync.md` theo các quyết định Q-18…Q-28 đã chốt.
+- **Đã làm**:
+  - **Hằng số & Nhãn**: Thêm `INACTIVE_DAYS = 14`, `ACTIVE_WINDOW_DAYS = 30`, `LEARNING_STATUSES` trong `constants.ts` và `learningStatus` trong `labels.ts` (đồng bộ backend & frontend).
+  - **Schema & Auth**: Thêm `lastLoginAt`, `passwordChangedAt` và `@@index([role])` vào `User` trong `schema.prisma`; cập nhật `auth.repository.ts`/`auth.service.ts` để ghi `last_login_at` khi đăng nhập ở cả cổng CLIENT và ADMIN (bắt lỗi an toàn); cập nhật `authenticate.ts` vô hiệu hóa JWT có `iat` trước `password_changed_at`.
+  - **Admin Sidebar & A02/A13**: Tạo `frontend/src/features/admin/nav.ts` phân tách menu theo vai trò (`TEACHER` vs `ADMIN`) và cờ `enabled` (ẩn link chưa triển khai); cập nhật `AdminShell.tsx` và `AdminOnlyGuard`; bổ sung link **Chi tiết** trên bảng khóa học A02 dẫn tới route khung `/admin/courses/[courseId]` sẵn sàng cho P06b.
 
 ### 2026-12-05 · KB · SA — Đồng bộ KB với mockup mới ADMIN·02/06/13–16 (+ ghi nhận lệch ở ADMIN·09–12); tạm dừng code sau P05
 - **Tác vụ**: Đối chiếu `docs/design` (27 ảnh) với KB; bổ sung đặc tả, API, schema, phân quyền, lộ trình. **Không xóa/sửa log P00–P05**; chỉ cập nhật trạng thái P05 → ✅ Đã test (theo xác nhận của Tech Lead) và FILE_MAPPING (CL-10/11, IN-01…04, IN-06 → ✅).

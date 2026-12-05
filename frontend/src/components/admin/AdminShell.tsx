@@ -5,47 +5,12 @@ import { usePathname, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Logo } from '@/components/shared/Logo';
 import { useAuth } from '@/features/auth/auth-context';
+import { getAdminNavGroups } from '@/features/admin/nav';
 import { cn } from '@/lib/cn';
 
 export interface AdminShellProps {
   children: ReactNode;
 }
-
-interface NavItem {
-  href: string;
-  label: string;
-  adminOnly?: boolean;
-}
-
-interface NavGroup {
-  title: string;
-  items: readonly NavItem[];
-}
-
-const NAV_GROUPS: readonly NavGroup[] = [
-  {
-    title: 'TỔNG QUAN',
-    items: [{ href: '/admin', label: 'Dashboard' }],
-  },
-  {
-    title: 'NỘI DUNG',
-    items: [
-      { href: '/admin/courses', label: 'Khóa học' },
-      { href: '/admin/topics', label: 'Chủ đề' },
-      { href: '/admin/lessons', label: 'Bài học' },
-      { href: '/admin/exams', label: 'Bài kiểm tra' },
-      { href: '/admin/exam-stats', label: 'Thống kê bài kiểm tra' },
-    ],
-  },
-  {
-    title: 'TRỢ LÝ AI',
-    items: [{ href: '/admin/ai-documents', label: 'Tài liệu AI' }],
-  },
-  {
-    title: 'HỆ THỐNG',
-    items: [{ href: '/admin/users', label: 'Người dùng', adminOnly: true }],
-  },
-];
 
 export function AdminShell({ children }: AdminShellProps) {
   const pathname = usePathname();
@@ -79,9 +44,12 @@ export function AdminShell({ children }: AdminShellProps) {
     if (pathname.startsWith('/admin/exams')) return 'Bài kiểm tra';
     if (pathname.startsWith('/admin/exam-stats')) return 'Thống kê bài kiểm tra';
     if (pathname.startsWith('/admin/ai-documents')) return 'Tài liệu AI';
-    if (pathname.startsWith('/admin/users')) return 'Người dùng';
+    if (pathname.startsWith('/admin/students')) return 'Người dùng › Sinh viên';
+    if (pathname.startsWith('/admin/staff')) return 'Người dùng › Nhân sự';
     return 'Dashboard';
   })();
+
+  const navGroups = getAdminNavGroups(user?.role);
 
   return (
     <div className="flex min-h-screen bg-admin-bg font-sans">
@@ -100,40 +68,33 @@ export function AdminShell({ children }: AdminShellProps) {
 
         {/* Navigation */}
         <nav className="flex-1 space-y-6 overflow-y-auto px-4 py-6" aria-label="Điều hướng quản trị">
-          {NAV_GROUPS.map((group) => {
-            const visibleItems = group.items.filter(
-              (item) => !item.adminOnly || user?.role === 'ADMIN',
-            );
-            if (visibleItems.length === 0) return null;
-
-            return (
-              <div key={group.title} className="space-y-1">
-                <p className="px-3 text-xs font-bold tracking-wider text-slate-400">
-                  {group.title}
-                </p>
-                {visibleItems.map((item) => {
-                  const active =
-                    item.href === '/admin'
-                      ? pathname === '/admin'
-                      : pathname.startsWith(item.href);
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={cn(
-                        'flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                        active
-                          ? 'bg-admin-primary text-white font-semibold'
-                          : 'text-slate-300 hover:bg-slate-800 hover:text-white',
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
-              </div>
-            );
-          })}
+          {navGroups.map((group) => (
+            <div key={group.title} className="space-y-1">
+              <p className="px-3 text-xs font-bold tracking-wider text-slate-400">
+                {group.title}
+              </p>
+              {group.items.map((item) => {
+                const active =
+                  item.href === '/admin'
+                    ? pathname === '/admin'
+                    : pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      'flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                      active
+                        ? 'bg-admin-primary text-white font-semibold'
+                        : 'text-slate-300 hover:bg-slate-800 hover:text-white',
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         {/* Sidebar Footer */}

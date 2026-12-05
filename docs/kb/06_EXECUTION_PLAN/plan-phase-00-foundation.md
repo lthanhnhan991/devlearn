@@ -56,7 +56,7 @@ Cấu trúc đích: [[architecture-repo-structure]]. Biến môi trường & Pos
 - [x] P00-BE19 Helper `rate-limit`
 
 ### A5. Spike rủi ro (30–60 phút mỗi cái; script dùng một lần, **không commit**)
-- [] P00-BE20 **Cloudinary**: upload 1 PDF + 1 video nhỏ (`npx tsx scripts/spike-cloudinary.ts`); mở URL ở cửa sổ ẩn danh; tải bằng `curl` không cookie ⇒ ghi kết quả vào [[OPEN_QUESTIONS]] Q-09 ([[concept-file-storage]])
+- [x] P00-BE20 **Cloudinary**: upload 1 PDF + 1 video nhỏ (`npx tsx scripts/spike-cloudinary.ts`); mở URL ở cửa sổ ẩn danh; tải bằng `curl` không cookie ⇒ ghi kết quả vào [[OPEN_QUESTIONS]] Q-09 ([[concept-file-storage]])
 - [] P00-BE21 **Gemini**: tra tài liệu Google để chọn tên model embedding + Flash hiện hành, thử 1 embedding + 1 generate bằng `curl` ⇒ ghi Q-10 ([[adr-006-gemini-embedding-and-llm]])
 
 ## Nhóm B — Setup Frontend (`frontend/`, npm)

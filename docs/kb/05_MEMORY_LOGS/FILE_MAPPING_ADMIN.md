@@ -39,7 +39,7 @@ Quy ước trạng thái: `⬜ TODO` → `🎨 UI+Wire` → `🛠 BE done` → `
 | AD-16 | Quản lý sinh viên + KPI + xuất CSV | A15 | `…/(panel)/students/page.tsx` | `StudentTable`, `StatCard` | `admin-student.http.ts` | `GET /admin/students[/summary\|/export]` | `A:modules/students/` | User, Enrollment | P09b | ⬜ TODO |
 | AD-17 | Hồ sơ & thống kê học tập SV (+ phạm vi khóa) | A16 | `…/students/[studentId]/page.tsx` | `ActivityTimeline`, `StatCard` | `admin-student.http.ts` | `GET /admin/students/:id`, `GET /admin/courses/:id/students/:sid` | `A:modules/students/` | User, Enrollment, Attempt, AiMessage | P09b | ⬜ TODO |
 | AD-18 | Đặt lại mật khẩu (Nhân sự & Sinh viên) | A06, A15, A16 | (dialog dùng chung) | `ResetPasswordDialog`, `TempPasswordModal` | `admin-staff.http.ts` | `POST /admin/users/:id/reset-password` | `A:modules/users/` | User | P09 | ⬜ TODO |
-| AD-19 | Đồng bộ nền tảng Admin: sidebar theo vai trò, nút *Chi tiết* ở A02, migration `p05b_user_activity` (+ Khối B chủ đề A09–A12 chờ Q-19…Q-22) | A02, A09–A12 | `features/admin/nav.ts`, `…/courses/page.tsx` | `AdminSidebar`, `CourseTable` | — | — | `A:modules/auth/` (`last_login_at`, `password_changed_at`) | User | P05b | ⬜ TODO |
+| AD-19 | Đồng bộ nền tảng Admin: sidebar theo vai trò, nút *Chi tiết* ở A02, migration `p05b_user_activity` (+ Khối B chủ đề A09–A12 chờ Q-19…Q-22) | A02, A09–A12 | `features/admin/nav.ts`, `…/courses/page.tsx` | `AdminSidebar`, `CourseTable` | — | — | `A:modules/auth/` (`last_login_at`, `password_changed_at`) | User | P05b | ✅ Đã test |
 
 
 ## Ghi chú

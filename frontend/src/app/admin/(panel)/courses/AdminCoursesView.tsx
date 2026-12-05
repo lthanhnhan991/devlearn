@@ -426,6 +426,13 @@ export function AdminCoursesView() {
                             Soạn bài
                           </Link>
 
+                          <Link
+                            href={`/admin/courses/${course.id}`}
+                            className="font-medium text-admin-primary hover:underline px-1 py-1"
+                          >
+                            Chi tiết
+                          </Link>
+                          <span className="text-slate-300">·</span>
                           <button
                             type="button"
                             onClick={() => handleOpenEdit(course)}

@@ -41,6 +41,13 @@ export class AuthRepository {
       },
     });
   }
+
+  async updateLastLoginAt(userId: string, lastLoginAt: Date): Promise<void> {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { lastLoginAt },
+    });
+  }
 }
 
 export const authRepository = new AuthRepository();

@@ -14,4 +14,10 @@ export const LABELS = {
     OPEN: 'Đang mở',
     CLOSED: 'Đã đóng',
   },
+  learningStatus: {
+    COMPLETED: 'Hoàn thành',
+    IN_PROGRESS: 'Đang học',
+    INACTIVE: 'Không hoạt động',
+    NOT_STARTED: 'Chưa bắt đầu',
+  },
 } as const;

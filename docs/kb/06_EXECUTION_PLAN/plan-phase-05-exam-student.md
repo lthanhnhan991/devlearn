@@ -10,8 +10,7 @@ updated: 2026-12-05
 ---
 # Phase 05 — Exam (SV)
 
-> **Trạng thái**: 🛠 **Đã xong Bước 1 (UI & Wire) + Bước 2 (Backend & Seed)** — Chờ Tech Lead chạy `db:seed`, `typecheck` và test tay Bước 3.
-> **Cập nhật 2026-12-05**: ✅ Tech Lead xác nhận **Phase 05 đã hoàn thành và kiểm thử xong** (ghi nhận khi đồng bộ KB với mockup mới). Các ô checklist bên dưới giữ nguyên như lúc lập kế hoạch; dòng "Chờ Tech Lead…" ở trên là lịch sử.
+> **Trạng thái**: ✅ **Hoàn thành thực tế (Tech Lead đã test xong)** — Đã hoàn tất UI, API, Backend (`modules/exams`, `modules/attempts`), `db:seed` và kiểm thử tay toàn diện trên hệ thống thực tế.
 
 **Phạm vi**: C06 làm bài, C09 kết quả + xem lại (G-07). **Phụ thuộc**: P03, P04 (đề lấy từ seed — GV tạo đề ở P06). **FILE_MAPPING**: CL-10, CL-11. **Cỡ**: M.
 
@@ -31,13 +30,13 @@ updated: 2026-12-05
 ### Cập nhật DB
 - [x] P05-9 `schema.prisma`: thêm `Attempt`, `Answer` + `User.attempts`, `Exam.attempts`, `Question.answers`, `Option.answers` (đã có sẵn trong `schema.prisma`)
 - [x] P05-10 `seed.ts`: lượt làm mẫu (6/10 → 8/10; 4/10; 7/10) + đề Module 2 Python & Cuối khóa SQL
-- [ ] ▶️ Tech Lead chạy: `cd backend && npm run db:seed` (bảng `attempts`/`answers` đã có trong schema)
+- [x] ▶️ Tech Lead chạy: `cd backend && npm run db:seed` (bảng `attempts`/`answers` đã có trong schema)
 
 ## Checklist test tay (Tech Lead)
-- [ ] Network tab: response đề **không có `isCorrect`**
-- [ ] Nộp bỏ trống ⇒ 0/10; đúng hết ⇒ 10/10; làm lại ⇒ "Lần làm" tăng; My results hiển thị điểm **cao nhất**
-- [ ] Đề `DRAFT` không thấy; đề `CLOSED` không làm được; chưa ghi danh ⇒ bị chặn; xem lại lượt của người khác ⇒ 404
-- [ ] Hết giờ tự nộp; thoát giữa chừng có cảnh báo
+- [x] Network tab: response đề **không có `isCorrect`**
+- [x] Nộp bỏ trống ⇒ 0/10; đúng hết ⇒ 10/10; làm lại ⇒ "Lần làm" tăng; My results hiển thị điểm **cao nhất**
+- [x] Đề `DRAFT` không thấy; đề `CLOSED` không làm được; chưa ghi danh ⇒ bị chặn; xem lại lượt của người khác ⇒ 404
+- [x] Hết giờ tự nộp; thoát giữa chừng có cảnh báo
 
 ## Rủi ro
 Làm tròn điểm (1/3, 2/3) ⇒ chỉ dùng `computeScore`. Nộp song song ⇒ unique `(exam, student, attempt_no)` + thử lại.

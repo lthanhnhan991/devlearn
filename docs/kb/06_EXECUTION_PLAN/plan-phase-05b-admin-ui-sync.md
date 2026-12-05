@@ -10,23 +10,23 @@ updated: 2026-12-05
 ---
 # Phase 05b — Đồng bộ nền tảng Admin
 
-> **Trạng thái**: ⬜ chưa bắt đầu. **Làm ngay sau P05, trước P06.** Phase nhỏ, mở đường cho P06b/P09/P09b. Cỡ **S** (Khối A) + **S** (Khối B, có điều kiện).
+> **Trạng thái**: ✅ **Khối A đã hoàn thành & kiểm thử xong (Tech Lead xác nhận)** — Đã chạy migration `p05b_user_activity`, cập nhật `last_login_at`/`password_changed_at`, sidebar theo vai trò và nút **Chi tiết** A02 → `/admin/courses/[courseId]`. **Khối B (chủ đề A10–A12)** giữ nguyên trạng thái chờ triển khai theo quyết định `Q-19`–`Q-22`.
 
 **Phạm vi**: (A) hạ tầng dùng chung: hằng số/nhãn, migration `p05b_user_activity`, ghi `last_login_at`, vô hiệu phiên theo `password_changed_at`, sidebar & điều hướng theo vai trò; (B) căn lại màn **Chủ đề** (A09–A12) theo thiết kế mới — **chỉ làm sau khi Tech Lead xác nhận Q-19…Q-22**. **Phụ thuộc**: P04, P05. **FILE_MAPPING**: AD-12 (sửa), AD-13 (sửa), AD-19. Không đổi hành vi của P00–P05 đã test, trừ Khối B.
 
 ## Khối A — Làm ngay
 ### DTO / hằng số
-- [ ] P05b-1 `backend/src/types/constants.ts`: `INACTIVE_DAYS = 14`, `ACTIVE_WINDOW_DAYS = 30`; `types/labels.ts`: `LearningStatus` (COMPLETED "Hoàn thành" · IN_PROGRESS "Đang học" · INACTIVE "Không hoạt động" · NOT_STARTED "Chưa bắt đầu") → `./sync-types.sh` ([[concept-course-student-monitoring]] §2)
+- [x] P05b-1 `backend/src/types/constants.ts`: `INACTIVE_DAYS = 14`, `ACTIVE_WINDOW_DAYS = 30`; `types/labels.ts`: `LearningStatus` (COMPLETED "Hoàn thành" · IN_PROGRESS "Đang học" · INACTIVE "Không hoạt động" · NOT_STARTED "Chưa bắt đầu") → `./sync-types.sh` ([[concept-course-student-monitoring]] §2)
 ### DB
-- [ ] P05b-2 `schema.prisma` model `User`: thêm `lastLoginAt`, `passwordChangedAt`, `@@index([role])` ([[database-migration-user-activity]])
-- [ ] ▶️ Tech Lead chạy: `cd backend && npm run prisma:migrate -- --name p05b_user_activity`
+- [x] P05b-2 `schema.prisma` model `User`: thêm `lastLoginAt`, `passwordChangedAt`, `@@index([role])` ([[database-migration-user-activity]])
+- [x] ▶️ Tech Lead chạy: `cd backend && npm run prisma:migrate -- --name p05b_user_activity`
 ### Backend
-- [ ] P05b-3 `modules/auth`: đăng nhập thành công (**cả** `/auth/login` và `/auth/admin/login`) ⇒ cập nhật `last_login_at = now()`; lỗi ghi không chặn đăng nhập ([[concept-auth]])
-- [ ] P05b-4 `authenticate`: chọn thêm `passwordChangedAt`; nếu có và `payload.iat < floor(passwordChangedAt/1000)` ⇒ `401 UNAUTHENTICATED`. Hiện chưa có luồng đặt `password_changed_at` (đến P09) nên chưa đổi hành vi
+- [x] P05b-3 `modules/auth`: đăng nhập thành công (**cả** `/auth/login` và `/auth/admin/login`) ⇒ cập nhật `last_login_at = now()`; lỗi ghi không chặn đăng nhập ([[concept-auth]])
+- [x] P05b-4 `authenticate`: chọn thêm `passwordChangedAt`; nếu có và `payload.iat < floor(passwordChangedAt/1000)` ⇒ `401 UNAUTHENTICATED`. Hiện chưa có luồng đặt `password_changed_at` (đến P09) nên chưa đổi hành vi
 ### UI
-- [ ] P05b-5 Tách cấu hình sidebar thành dữ liệu theo vai trò (`features/admin/nav.ts`) đúng [[ui-screens-admin]] "Sidebar theo vai trò" (G-21). Mỗi mục có cờ `enabled` — **chỉ bật khi trang đích đã có** (tránh link chết): `Thống kê bài kiểm tra` (P06, chỉ TEACHER), `Sinh viên`/`Nhân sự` (P09/P09b, chỉ ADMIN)
-- [ ] P05b-6 A02 `CourseTable`: thêm link **Chi tiết** trước **Sửa · Xóa** (→ `/admin/courses/[courseId]`); cờ `enabled` bật ở P06b ([[concept-course-student-monitoring]])
-- [ ] P05b-7 Cập nhật `AdminOnlyGuard` dùng cho nhóm NGƯỜI DÙNG (không đổi hành vi cũ)
+- [x] P05b-5 Tách cấu hình sidebar thành dữ liệu theo vai trò (`features/admin/nav.ts`) đúng [[ui-screens-admin]] "Sidebar theo vai trò" (G-21). Mỗi mục có cờ `enabled` — **chỉ bật khi trang đích đã có** (tránh link chết): `Thống kê bài kiểm tra` (P06, chỉ TEACHER), `Sinh viên`/`Nhân sự` (P09/P09b, chỉ ADMIN)
+- [x] P05b-6 A02 `CourseTable`: thêm link **Chi tiết** trước **Sửa · Xóa** (→ `/admin/courses/[courseId]`); kèm route khung sẵn sàng cho P06b ([[concept-course-student-monitoring]])
+- [x] P05b-7 Cập nhật `AdminOnlyGuard` dùng cho nhóm NGƯỜI DÙNG (không đổi hành vi cũ)
 
 ## Khối B — Chủ đề (A09–A12) — ⚠️ chờ xác nhận Q-19…Q-22
 Hiện A09 đã triển khai & test theo KB cũ (GV + Admin quản lý; modal; slug bất biến; xóa khi `courseCount = 0`). Mockup mới lệch ở bốn điểm (chi tiết ở [[OPEN_QUESTIONS]]). **Không đổi code cho tới khi Tech Lead chốt.**
@@ -36,10 +36,10 @@ Hiện A09 đã triển khai & test theo KB cũ (GV + Admin quản lý; modal; s
 - [ ] P05b-B4 Panel **Xem trước bộ lọc ở CLIENT** bên phải bảng (A09) và dòng "Đang ẩn: …"
 
 ## Checklist test tay (Tech Lead)
-- [ ] Đăng nhập CLIENT và ADMIN ⇒ `users.last_login_at` được ghi; đăng nhập sai không ghi
-- [ ] Sidebar TEACHER vs ADMIN đúng bảng; không có link chết (mục chưa có trang bị ẩn)
-- [ ] Hồi quy: toàn bộ luồng P01–P05 vẫn chạy (migration chỉ thêm cột nullable)
-- [ ] (Khối B) TEACHER gọi `POST /admin/topics` ⇒ 403; TEACHER mở A09 thấy chế độ chỉ xem; ADMIN đầy đủ thao tác
+- [x] Đăng nhập CLIENT và ADMIN ⇒ `users.last_login_at` được ghi; đăng nhập sai không ghi
+- [x] Sidebar TEACHER vs ADMIN đúng bảng; không có link chết (mục chưa có trang bị ẩn)
+- [x] Hồi quy: toàn bộ luồng P01–P05 vẫn chạy (migration chỉ thêm cột nullable)
+- [ ] (Khối B — chờ triển khai) TEACHER gọi `POST /admin/topics` ⇒ 403; TEACHER mở A09 thấy chế độ chỉ xem; ADMIN đầy đủ thao tác
 
 ## Rủi ro
 Khối B đổi hành vi đã test của P04 ⇒ làm sau khi chốt Q-19…Q-22 và chạy lại checklist A09 của [[plan-phase-04-admin-content]].

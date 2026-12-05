@@ -100,7 +100,14 @@ export class AuthService {
       );
     }
 
-    // 5. Ký JWT
+    // 5. Ghi nhận last_login_at (lỗi ghi không chặn đăng nhập)
+    try {
+      await this.repo.updateLastLoginAt(user.id, new Date());
+    } catch (err) {
+      console.warn('[AuthService] Failed to update lastLoginAt on login:', err);
+    }
+
+    // 6. Ký JWT
     const token = signAuthToken({ sub: user.id, role: user.role as Role });
 
     return {
@@ -142,7 +149,14 @@ export class AuthService {
       );
     }
 
-    // 5. Ký JWT
+    // 5. Ghi nhận last_login_at (lỗi ghi không chặn đăng nhập)
+    try {
+      await this.repo.updateLastLoginAt(user.id, new Date());
+    } catch (err) {
+      console.warn('[AuthService] Failed to update lastLoginAt on adminLogin:', err);
+    }
+
+    // 6. Ký JWT
     const token = signAuthToken({ sub: user.id, role: user.role as Role });
 
     return {

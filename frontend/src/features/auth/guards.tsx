@@ -113,7 +113,7 @@ export function StaffGuard({ children }: { children: ReactNode }) {
   );
 }
 
-/** Chỉ ADMIN (vd. trang Người dùng). Đặt bên trong `StaffGuard`; Giảng viên thấy thông báo từ chối. */
+/** Chỉ ADMIN (nhóm NGƯỜI DÙNG: Sinh viên & Nhân sự). Đặt bên trong `StaffGuard`; Giảng viên thấy thông báo từ chối. */
 export function AdminOnlyGuard({ children }: { children: ReactNode }) {
   return (
     <RoleGate
@@ -123,7 +123,7 @@ export function AdminOnlyGuard({ children }: { children: ReactNode }) {
         <ErrorState
           tone="admin"
           title="Không có quyền truy cập"
-          message="Chỉ Admin truy cập mục này. Giảng viên không thấy mục Người dùng."
+          message="Chỉ Quản trị viên truy cập mục này. Giảng viên không thấy nhóm Người dùng."
           action={
             <Link href="/admin" className={buttonStyles({ variant: 'admin-outline' })}>
               Về Dashboard
