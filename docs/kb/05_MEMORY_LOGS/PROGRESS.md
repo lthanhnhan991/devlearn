@@ -22,7 +22,7 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P03 | [[plan-phase-03-learning-progress]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện — Tech Lead test thực tế thành công |
 | P04 | [[plan-phase-04-admin-content]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A02, A03, A09, Preview, Cloudinary, Repo/Service) — Tech Lead test thực tế thành công |
 | P05 | [[plan-phase-05-exam-student]] | ✅ | ✅ | ✅ | Đã xong UI & BE (C06, C09, Xem lại đáp án, modules/exams & attempts, seed mẫu); **Tech Lead xác nhận đã test xong (2026-12-05)** |
-| P05b | [[plan-phase-05b-admin-ui-sync]] | ✅ | ✅ | 🟡 | Khối A ✅; Khối B (drawer chủ đề A10–A12 theo Q-19…Q-22) đã xong, chờ Tech Lead test |
+| P05b | [[plan-phase-05b-admin-ui-sync]] | ✅ | ✅ | ✅ | Hoàn tất 100% (Khối A + Khối B drawer chủ đề A10–A12 theo Q-19…Q-22) — Tech Lead test thực tế thành công |
 | P06 | [[plan-phase-06-exam-admin-stats]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A04, A07, A08, `admin-exams`, `exam-stats` owner-only, seed mẫu) — Tech Lead test thực tế thành công |
 | P06b | [[plan-phase-06b-admin-course-detail]] | ⬜ | ⬜ | ⬜ | **Mới**: A13 Chi tiết khóa, A14 SV của khóa, CSV bảng điểm |
 | P07 | [[plan-phase-07-rag-service]] | — | ⬜ | ⬜ | không có UI; spike Gemini trước |
@@ -39,6 +39,10 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-06 · Chốt sổ Phase 05b (Khối A + Khối B) sau kiểm thử tay · Agent
+- **Tác vụ**: Ghi nhận hoàn thành 100% **Phase 05b** (cả Khối A và Khối B — Chủ đề `A10–A12`) theo xác nhận của Tech Lead; đồng bộ `plan-phase-05b-admin-ui-sync.md`, `PROGRESS.md` và `FILE_MAPPING_ADMIN.md`.
+- **Trạng thái**: Sẵn sàng bước sang **Phase 06b — Chi tiết khóa học & Sinh viên của khóa (A13, A14)**.
 
 ### 2026-12-06 · Hoàn thành Phase 05b (Khối B) — Drawer Chủ đề A10–A12 theo Q-19…Q-22 · Agent
 - **Tác vụ**: Triển khai Khối B của `plan-phase-05b-admin-ui-sync.md` tại `AdminTopicsView.tsx` theo các quyết định Q-19…Q-22.

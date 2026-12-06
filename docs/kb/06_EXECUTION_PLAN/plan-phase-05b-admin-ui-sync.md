@@ -6,11 +6,11 @@ status: living
 tags: [plan, admin, sidebar, migration, topics, auth]
 related: [plan-00-overview, workflow-solo-dev, ui-screens-admin, concept-roles-permissions, database-migration-user-activity, adr-020-split-staff-students-reset-password, adr-021-derived-learning-activity, concept-auth, api-admin-topics, concept-topics, adr-018-dynamic-topics, OPEN_QUESTIONS, FILE_MAPPING_ADMIN]
 source: "UI ADMIN 02, 09–12 + sidebar mới; KB 2026-12-05"
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 # Phase 05b — Đồng bộ nền tảng Admin
 
-> **Trạng thái**: 🛠 **Đã xong Khối A (đã test) + Khối B (Chủ đề A10–A12 theo Q-19…Q-22)** — Chờ Tech Lead chạy `typecheck` và test tay Khối B.
+> **Trạng thái**: ✅ **Hoàn thành 100% (Khối A + Khối B — Tech Lead đã test xong)** — Đã hoàn tất migration `p05b_user_activity`, ghi `last_login_at`/`password_changed_at`, sidebar theo vai trò, nút **Chi tiết** A02 → A13, và drawer Chủ đề A10–A12 theo `Q-19`–`Q-22`.
 
 **Phạm vi**: (A) hạ tầng dùng chung: hằng số/nhãn, migration `p05b_user_activity`, ghi `last_login_at`, vô hiệu phiên theo `password_changed_at`, sidebar & điều hướng theo vai trò; (B) căn lại màn **Chủ đề** (A09–A12) theo thiết kế mới — **chỉ làm sau khi Tech Lead xác nhận Q-19…Q-22**. **Phụ thuộc**: P04, P05. **FILE_MAPPING**: AD-12 (sửa), AD-13 (sửa), AD-19. Không đổi hành vi của P00–P05 đã test, trừ Khối B.
 
@@ -37,7 +37,7 @@ updated: 2026-12-05
 - [x] Đăng nhập CLIENT và ADMIN ⇒ `users.last_login_at` được ghi; đăng nhập sai không ghi
 - [x] Sidebar TEACHER vs ADMIN đúng bảng; không có link chết (mục chưa có trang bị ẩn)
 - [x] Hồi quy: toàn bộ luồng P01–P05 vẫn chạy (migration chỉ thêm cột nullable)
-- [ ] (Khối B — chờ triển khai) TEACHER gọi `POST /admin/topics` ⇒ 403; TEACHER mở A09 thấy chế độ chỉ xem; ADMIN đầy đủ thao tác
+- [x] (Khối B) Drawer Thêm/Sửa chủ đề (`A10`), nút *Tạo lại từ tên* khi thêm, khóa `slug` khi sửa (`Q-20`), đếm ký tự mô tả (`≤ 300`), bộ lọc trạng thái, hộp thoại xác nhận ẩn chủ đề đang có khóa (`A11`), giữ phân quyền (`Q-19`) & chặn xóa `409 TOPIC_IN_USE` (`Q-21`)
 
 ## Rủi ro
 Khối B đổi hành vi đã test của P04 ⇒ làm sau khi chốt Q-19…Q-22 và chạy lại checklist A09 của [[plan-phase-04-admin-content]].
