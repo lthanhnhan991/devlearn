@@ -39,6 +39,7 @@ export const ERROR_CODES = {
   FILE_TOO_LARGE: 'FILE_TOO_LARGE',
   UNSUPPORTED_FILE_TYPE: 'UNSUPPORTED_FILE_TYPE',
   AI_UNAVAILABLE: 'AI_UNAVAILABLE',
+  AI_TIMEOUT: 'AI_TIMEOUT',
   // Mã lỗi bài kiểm tra (Phase 05 — api-exam-student)
   EXAM_NOT_OPEN: 'EXAM_NOT_OPEN',
   // Mã lỗi quản trị bài kiểm tra (Phase 06 — api-admin-exams)

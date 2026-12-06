@@ -25,7 +25,7 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P05b | [[plan-phase-05b-admin-ui-sync]] | ✅ | ✅ | ✅ | Hoàn tất 100% (Khối A + Khối B drawer chủ đề A10–A12 theo Q-19…Q-22) — Tech Lead test thực tế thành công |
 | P06 | [[plan-phase-06-exam-admin-stats]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A04, A07, A08, `admin-exams`, `exam-stats` owner-only, seed mẫu) — Tech Lead test thực tế thành công |
 | P06b | [[plan-phase-06b-admin-course-detail]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A13, A14, `modules/course-students`, CSV UTF-8 BOM, 4 trạng thái học tập) — Tech Lead test thực tế thành công |
-| P07 | [[plan-phase-07-rag-service]] | — | ⬜ | ⬜ | không có UI; spike Gemini trước |
+| P07 | [[plan-phase-07-rag-service]] | — | ✅ | ⬜ | Đã dựng `rag-service/` (FastAPI, ChromaDB, Gemini `google-genai`, `RAG_FAKE_PROVIDER`) + `backend/src/lib/rag-client.ts`; chờ Tech Lead test `curl` |
 | P08 | [[plan-phase-08-ai-chat-and-docs]] | ⬜ | ⬜ | ⬜ | |
 | P09 | [[plan-phase-09-admin-dashboard-users]] | ⬜ | ⬜ | ⬜ | Đổi phạm vi: Dashboard + **Nhân sự** (A06) + đặt lại mật khẩu |
 | P09b | [[plan-phase-09b-admin-students]] | ⬜ | ⬜ | ⬜ | **Mới**: A15 Quản lý SV, A16 Hồ sơ, hồ sơ phạm vi khóa |
@@ -39,6 +39,13 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-06 · Hoàn thành triển khai Phase 07 — RAG Service (Python/FastAPI + ChromaDB + Gemini) · Agent
+- **Tác vụ**: Xây dựng độc lập `rag-service/` (FastAPI, ChromaDB, `google-genai`) cùng `backend/src/lib/rag-client.ts` và mã lỗi `AI_TIMEOUT`.
+- **Đã làm**:
+  - Tạo đầy đủ cấu trúc `rag-service/` (`requirements.txt`, `.env.example`, `pyproject.toml`, `app/config.py`, `app/prompts.py`, `app/schemas/rag.py`, `app/core/*`, `app/services/*`, `app/api/*`, `app/main.py`, `tests/test_rag_pipeline.py`).
+  - Hỗ trợ `RAG_FAKE_PROVIDER=true` để chạy thử không tốn quota Gemini, xác thực `X-Internal-Key` bằng `hmac.compare_digest`, lọc bắt buộc theo `course_id`, và callback retry `1s/3s/9s`.
+  - Tạo `backend/src/lib/rag-client.ts` tôn trọng `RAG_BASE_URL`, `RAG_INTERNAL_KEY`, `RAG_TIMEOUT_MS` và bổ sung `AI_TIMEOUT` vào `errors.ts`.
 
 ### 2026-12-06 · Chốt sổ Phase 06b (Chi tiết khóa học & Sinh viên của khóa — A13, A14, CSV) · Agent
 - **Tác vụ**: Ghi nhận hoàn thành kiểm thử tay toàn diện **Phase 06b** theo xác nhận của Tech Lead; đồng bộ `plan-phase-06b-admin-course-detail.md`, `PROGRESS.md` và `FILE_MAPPING_ADMIN.md`.
