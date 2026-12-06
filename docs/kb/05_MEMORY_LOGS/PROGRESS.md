@@ -24,7 +24,7 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P05 | [[plan-phase-05-exam-student]] | ✅ | ✅ | ✅ | Đã xong UI & BE (C06, C09, Xem lại đáp án, modules/exams & attempts, seed mẫu); **Tech Lead xác nhận đã test xong (2026-12-05)** |
 | P05b | [[plan-phase-05b-admin-ui-sync]] | ✅ | ✅ | ✅ | Hoàn tất 100% (Khối A + Khối B drawer chủ đề A10–A12 theo Q-19…Q-22) — Tech Lead test thực tế thành công |
 | P06 | [[plan-phase-06-exam-admin-stats]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A04, A07, A08, `admin-exams`, `exam-stats` owner-only, seed mẫu) — Tech Lead test thực tế thành công |
-| P06b | [[plan-phase-06b-admin-course-detail]] | ⬜ | ⬜ | ⬜ | **Mới**: A13 Chi tiết khóa, A14 SV của khóa, CSV bảng điểm |
+| P06b | [[plan-phase-06b-admin-course-detail]] | ✅ | ✅ | ⬜ | Đã xong UI & BE (A13, A14, `modules/course-students`, CSV export, seed 4 trạng thái); chờ Tech Lead test |
 | P07 | [[plan-phase-07-rag-service]] | — | ⬜ | ⬜ | không có UI; spike Gemini trước |
 | P08 | [[plan-phase-08-ai-chat-and-docs]] | ⬜ | ⬜ | ⬜ | |
 | P09 | [[plan-phase-09-admin-dashboard-users]] | ⬜ | ⬜ | ⬜ | Đổi phạm vi: Dashboard + **Nhân sự** (A06) + đặt lại mật khẩu |
@@ -39,6 +39,13 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-06 · Hoàn thành Bước 1 & Bước 2 Phase 06b — Chi tiết khóa học & Sinh viên của khóa (A13, A14, CSV) · Agent
+- **Tác vụ**: Triển khai trọn vẹn Phase 06b (`plan-phase-06b-admin-course-detail.md`) gồm DTOs, Backend phân tầng (`course-students`, `lib/csv.ts`), HTTP client (`lib/download.ts`, `admin-course-detail.http.ts`), giao diện A13/A14 + các tab phụ và seed đủ 4 trạng thái học tập.
+- **Đã làm**:
+  - **DTO & Seed**: Tạo `admin-course-detail.ts` (đồng bộ backend/frontend); cập nhật `seed.ts` dùng mốc tương đối để khóa Python có đủ 4 trạng thái (`COMPLETED`, `IN_PROGRESS`, `INACTIVE` > 14 ngày, `NOT_STARTED`).
+  - **Backend phân tầng**: Tạo `lib/csv.ts` (UTF-8 BOM, CRLF, chống formula injection) và `modules/course-students/` (`overview`, `students` qua CTE `$queryRaw` tham số hóa tính `lastActivityAt` từ 3 nguồn theo `Q-23` & trạng thái module theo `Q-28`, `students/export` có rate limit 10 req/phút/user).
+  - **Frontend UI**: Tạo `CourseDetailShell` + 5 tab (`/admin/courses/[courseId]`, `/content`, `/students`, `/exams`, `/ai-documents`) bám sát `ADMIN · 13` & `ADMIN · 14`.
 
 ### 2026-12-06 · Chốt sổ Phase 05b (Khối A + Khối B) sau kiểm thử tay · Agent
 - **Tác vụ**: Ghi nhận hoàn thành 100% **Phase 05b** (cả Khối A và Khối B — Chủ đề `A10–A12`) theo xác nhận của Tech Lead; đồng bộ `plan-phase-05b-admin-ui-sync.md`, `PROGRESS.md` và `FILE_MAPPING_ADMIN.md`.

@@ -18,6 +18,9 @@ export const TOPIC_COLOR_REGEX = /^#[0-9A-Fa-f]{6}$/;
 export const COURSE_LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'] as const;
 export type CourseLevel = (typeof COURSE_LEVELS)[number];
 
+export const COURSE_STATUSES = ['DRAFT', 'PUBLISHED'] as const;
+export type CourseStatus = (typeof COURSE_STATUSES)[number];
+
 export const CONTENT_TYPES = ['VIDEO', 'PDF'] as const;
 export type ContentType = (typeof CONTENT_TYPES)[number];
 

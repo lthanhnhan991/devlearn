@@ -529,22 +529,52 @@ async function main() {
 
   if (pyMod1Exam) {
     await seedAttemptWithAnswers(studentNa.id, pyMod1Exam.id, 1, 6, new Date('2026-11-10T02:00:00.000Z'));
-    await seedAttemptWithAnswers(studentNa.id, pyMod1Exam.id, 2, 8, new Date('2026-11-15T08:30:00.000Z'), 1);
+    await seedAttemptWithAnswers(studentNa.id, pyMod1Exam.id, 2, 8, new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), 1);
 
-    // Sample attempts from other enrolled students for Phase 06 exam stats
-    const sampleScores = [9, 7, 4, 8, 5, 3, 10, 6];
+    // Sample attempts from other enrolled students (giữ sampleStudents[7] không có hoạt động để có trạng thái NOT_STARTED;
+    // sampleStudents[2] có hoạt động cuối 20 ngày trước để có trạng thái INACTIVE;
+    // sampleStudents[0] hoàn thành toàn bộ bài học Python để có trạng thái COMPLETED)
+    const nowMs = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+    const sampleScores = [9, 7, 4, 8, 5, 3, 10];
     for (let i = 0; i < Math.min(sampleStudents.length, sampleScores.length); i++) {
       const sv = sampleStudents[i]!;
       const correct = sampleScores[i]!;
       const blank = correct < 9 ? 1 : 0;
-      await seedAttemptWithAnswers(
-        sv.id,
-        pyMod1Exam.id,
-        1,
-        correct,
-        new Date(`2026-11-${11 + i}T10:00:00.000Z`),
-        blank,
-      );
+      const submittedAt =
+        i === 2
+          ? new Date(nowMs - 20 * dayMs) // INACTIVE (> 14 ngày)
+          : new Date(nowMs - (i + 1) * dayMs);
+      await seedAttemptWithAnswers(sv.id, pyMod1Exam.id, 1, correct, submittedAt, blank);
+    }
+
+    // Đánh dấu sampleStudents[0] hoàn thành khóa Python (COMPLETED)
+    if (sampleStudents[0] && pythonLessons.length > 0) {
+      for (const l of pythonLessons) {
+        await prisma.lessonProgress.upsert({
+          where: {
+            userId_lessonId: {
+              userId: sampleStudents[0].id,
+              lessonId: l.id,
+            },
+          },
+          update: {},
+          create: {
+            userId: sampleStudents[0].id,
+            lessonId: l.id,
+            completedAt: new Date(nowMs - 1 * dayMs),
+          },
+        });
+      }
+      await prisma.enrollment.update({
+        where: {
+          userId_courseId: {
+            userId: sampleStudents[0].id,
+            courseId: SEED_IDS.coursePython,
+          },
+        },
+        data: { completedAt: new Date(nowMs - 1 * dayMs) },
+      });
     }
   }
   if (pyMod2Exam) {

@@ -12,4 +12,5 @@ export * from './dto/learning';
 export * from './dto/exam';
 export * from './dto/admin-exam';
 export * from './dto/admin-stats';
+export * from './dto/admin-course-detail';
 export * from './scoring';

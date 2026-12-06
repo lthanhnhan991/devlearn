@@ -12,6 +12,7 @@ import { lessonsRouter, meRouter } from './modules/progress/progress.routes';
 import { examsRouter } from './modules/exams/exams.routes';
 import { meAttemptsRouter } from './modules/attempts/attempts.routes';
 import { adminCoursesRouter } from './modules/courses/admin-courses.routes';
+import { adminCourseStudentsRouter } from './modules/course-students/course-students.routes';
 import { adminContentRouter } from './modules/content/admin-content.routes';
 import { adminExamsRouter } from './modules/exams/admin-exams.routes';
 import { adminExamStatsRouter } from './modules/exam-stats/exam-stats.routes';
@@ -38,6 +39,7 @@ export function createApp() {
   app.use('/api/v1/topics', publicTopicsRouter);
   app.use('/api/v1/admin/topics', adminTopicsRouter);
   app.use('/api/v1/admin/courses', adminCoursesRouter);
+  app.use('/api/v1/admin/courses', adminCourseStudentsRouter);
   app.use('/api/v1/admin/exam-stats', adminExamStatsRouter);
   app.use('/api/v1/admin', adminContentRouter);
   app.use('/api/v1/admin', adminExamsRouter);

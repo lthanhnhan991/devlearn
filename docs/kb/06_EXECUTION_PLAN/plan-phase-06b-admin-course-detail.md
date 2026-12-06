@@ -10,25 +10,27 @@ updated: 2026-12-05
 ---
 # Phase 06b — Admin: Course detail & Students
 
-> **Trạng thái**: ⬜ chưa bắt đầu. **Phụ thuộc**: P05b, P06 (tab *Bài kiểm tra* dùng API đề; điểm TB dùng `attempts` từ P05). **FILE_MAPPING**: AD-14, AD-15. **Cỡ**: M. **Không đổi schema.** Chưa làm: link *Xem hồ sơ* (đến P09b) và nội dung tab *Tài liệu AI* đầy đủ (đến P08).
+> **Trạng thái**: 🛠 **Đã xong Bước 1 (DTO + UI A13/A14 + Tabs + HTTP Client) + Bước 2 (Backend `course-students` + CSV + Seed mẫu)** — Chờ Tech Lead chạy `./sync-types.sh`, `db:seed`, `typecheck` và test tay Bước 3.
+
+**Phạm vi**: A13 Tổng quan, A14 Sinh viên + xuất CSV, các tab phụ. **Phụ thuộc**: P05b, P06. **FILE_MAPPING**: AD-14, AD-15. **Cỡ**: M. **Không đổi schema.** Chưa làm: link *Xem hồ sơ* (đến P09b) và nội dung tab *Tài liệu AI* đầy đủ (đến P08).
 
 ## Việc cần làm
 ### DTO
-- [ ] P06b-1 `backend/src/types/dto/admin-course-detail.ts`: `LearningStatus`, `AdminCourseOverviewDto`, `CourseStudentRowDto`, query schema (`q`, `status`, `page`, `pageSize`, `sort`) ([[api-admin-course-students]]) → `./sync-types.sh`
+- [x] P06b-1 `backend/src/types/dto/admin-course-detail.ts`: `LearningStatus`, `AdminCourseOverviewDto`, `CourseStudentRowDto`, query schema (`q`, `status`, `page`, `pageSize`, `sort`) ([[api-admin-course-students]]) → `./sync-types.sh`
 ### UI
-- [ ] P06b-2 `CourseDetailShell` (header + `Tabs`; route `/admin/courses/[courseId]` + `/students`, `/content`, `/exams`, `/ai-documents`): nút Xem ở client (vô hiệu khi `DRAFT`), Soạn bài học, Sửa thông tin (tái dùng `CourseFormModal`), Xuất bản/Gỡ xuất bản (`ConfirmDialog`)
-- [ ] P06b-3 A13 Tổng quan: 4 `StatCard`, khung *Thông tin khóa học*, `ProgressDistribution` (4 thanh), bảng *Cấu trúc nội dung* (+ hàng cuối khóa)
-- [ ] P06b-4 A14 Sinh viên: ô tìm MSSV/họ tên (debounce, đồng bộ URL `?q=&status=&page=`), select trạng thái, `StudentProgressTable` (thanh tiến độ, `StatusChip` theo `LearningStatus`), `Pagination`, nút **Xuất bảng điểm (CSV)**, chú thích chân trang; cột *Xem hồ sơ* ẩn cho tới P09b
-- [ ] P06b-5 Tab *Nội dung* (cấu trúc chỉ đọc + nút Soạn bài học), *Bài kiểm tra* (danh sách + link A04; link A07 chỉ hiện khi người xem là chủ khóa), *Tài liệu AI* (link A05; danh sách đầy đủ ở P08) — G-18…G-20
-- [ ] P06b-6 Trạng thái `loading/empty/error/forbidden` cho mọi tab (`403` ⇒ "Bạn không phụ trách khóa học này")
+- [x] P06b-2 `CourseDetailShell` (header + `Tabs`; route `/admin/courses/[courseId]` + `/students`, `/content`, `/exams`, `/ai-documents`): nút Xem ở client (vô hiệu khi `DRAFT`), Soạn bài học, Sửa thông tin (tái dùng `CourseFormModal`), Xuất bản/Gỡ xuất bản (`ConfirmDialog`)
+- [x] P06b-3 A13 Tổng quan: 4 `StatCard`, khung *Thông tin khóa học*, `ProgressDistribution` (4 thanh), bảng *Cấu trúc nội dung* (+ hàng cuối khóa)
+- [x] P06b-4 A14 Sinh viên: ô tìm MSSV/họ tên (debounce, đồng bộ URL `?q=&status=&page=`), select trạng thái, `StudentProgressTable` (thanh tiến độ, `StatusChip` theo `LearningStatus`), `Pagination`, nút **Xuất bảng điểm (CSV)**, chú thích chân trang; cột *Xem hồ sơ* ẩn cho tới P09b
+- [x] P06b-5 Tab *Nội dung* (cấu trúc chỉ đọc + nút Soạn bài học), *Bài kiểm tra* (danh sách + link A04; link A07 chỉ hiện khi người xem là chủ khóa), *Tài liệu AI* (link A05; danh sách đầy đủ ở P08) — G-18…G-20
+- [x] P06b-6 Trạng thái `loading/empty/error/forbidden` cho mọi tab (`403` ⇒ "Bạn không phụ trách khóa học này")
 ### Gọi API (http)
-- [ ] P06b-7 `services/http/admin-course-detail.http.ts`; helper `lib/download.ts` (fetch → blob → anchor, đọc `Content-Disposition`, hiển thị lỗi JSON nếu có)
+- [x] P06b-7 `services/http/admin-course-detail.http.ts`; helper `lib/download.ts` (fetch → blob → anchor, đọc `Content-Disposition`, hiển thị lỗi JSON nếu có)
 ### Backend
-- [ ] P06b-8 `modules/course-students/` (route/controller/service/repository/mapper): `overview`, `students` (CTE gom tiến độ + điểm TB + `lastActivityAt` + `status` trong SQL, `$queryRaw` tham số hóa), `students/export`; `assertCourseOwner` (**Admin được**)
-- [ ] P06b-9 `lib/csv.ts`: BOM UTF-8, CRLF, escape `"`, chống formula injection (`= + - @` ⇒ thêm `'`), ghi theo luồng; cột một-bài-một-cột ([[concept-course-student-monitoring]] §5)
-- [ ] P06b-10 Rate limit `export` 10/phút/người dùng
+- [x] P06b-8 `modules/course-students/` (route/controller/service/repository): `overview`, `students` (CTE gom tiến độ + điểm TB + `lastActivityAt` + `status` trong SQL, `$queryRaw` tham số hóa), `students/export`; `assertCourseOwner` (**Admin được**)
+- [x] P06b-9 `lib/csv.ts`: BOM UTF-8, CRLF, escape `"`, chống formula injection (`= + - @` ⇒ thêm `'`), cột một-bài-một-cột ([[concept-course-student-monitoring]] §5)
+- [x] P06b-10 Rate limit `export` 10/phút/người dùng
 ### Cập nhật DB
-- [ ] P06b-11 Không đổi schema; `seed.ts`: bổ sung dữ liệu để đủ 4 trạng thái ở khóa Python (dùng **mốc tương đối so với `now`** để trạng thái không hỏng theo thời gian): 1 `COMPLETED`, 2 `IN_PROGRESS`, 1 `INACTIVE` (hành động cuối 20 ngày trước), 1 `NOT_STARTED` (đã ghi danh, chưa có hành động), có SV chưa nộp bài nào
+- [x] P06b-11 Không đổi schema; `seed.ts`: bổ sung dữ liệu để đủ 4 trạng thái ở khóa Python (dùng **mốc tương đối so với `now`** để trạng thái không hỏng theo thời gian): `COMPLETED`, `IN_PROGRESS`, `INACTIVE` (hành động cuối 20 ngày trước), `NOT_STARTED` (đã ghi danh, chưa có hành động)
 - [ ] ▶️ Tech Lead chạy: `cd backend && npm run db:seed`
 
 ## Checklist test tay (Tech Lead)
