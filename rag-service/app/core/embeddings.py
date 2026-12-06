@@ -62,7 +62,12 @@ class GeminiEmbeddings:
                 )
                 if not resp.embeddings:
                     raise EmbeddingError("Gemini trả về danh sách embedding rỗng.")
-                return [list(e.values) for e in resp.embeddings if e.values is not None]
+                vectors = [list(e.values) for e in resp.embeddings if e.values is not None]
+                if len(vectors) != len(batch):
+                    raise EmbeddingError(
+                        f"Gemini trả về {len(vectors)}/{len(batch)} vector."
+                    )
+                return vectors
             except Exception as exc:
                 last_exc = exc
                 if attempt < len(delays):

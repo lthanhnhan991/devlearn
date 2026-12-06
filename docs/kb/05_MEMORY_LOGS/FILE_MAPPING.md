@@ -6,7 +6,7 @@ status: living
 tags: [mapping, traceability, client]
 related: [workflow-solo-dev, FILE_MAPPING_ADMIN, PROGRESS, agent-rules, ui-screens-client, api-contracts, plan-00-overview, adr-016-manual-type-sync]
 source: "Tổng hợp từ ui-screens-client + api-*"
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 # FILE_MAPPING (CLIENT + hạ tầng)
 
@@ -57,8 +57,10 @@ Mỗi tính năng `x` có: gọi API ở `W:services/http/x.http.ts` (`W:service
 | IN-04 | Design tokens + `ui/` nguyên tử + shells | `W:components/ui`, `tailwind.config.ts` | P00 | ✅ Đã test |
 | IN-05 | `apiClient`, `AuthContext`, guards; `services/index.ts` (barrel, **chỉ trỏ vào `http/`**) | `W:lib/*`, `W:services/index.ts` | P00–P01 | ✅ Đã test |
 | IN-06 | Express skeleton: env, error handler, validate, authenticate | `A:middlewares/*`, `A:config/env.ts` | P00 | ✅ Đã test |
-| IN-07 | RAG service: ingest / query / delete / health | `R:*` | P07 | 🛠 BE done |
+| IN-07 | RAG service: ingest / query / delete / health | `R:*` | P07 | ✅ Đã test |
 | IN-08 | `rag-client`, callback `/internal`, job quét treo | `A:lib/rag-client.ts`, `A:modules/internal/`, `A:jobs/*` | P08 | ⬜ TODO |
 | IN-09 | Cloudinary upload/destroy + multer | `A:lib/cloudinary.ts`, `A:middlewares/upload.ts` | P04 | ✅ Đã test |
 
 > **2026-12-05**: cột Trạng thái được đồng bộ theo xác nhận của Tech Lead — P00–P05 đã hoàn thành và kiểm thử (CL-10, CL-11 → ✅ Đã test; IN-01…IN-04, IN-06 thuộc P00 → ✅ Đã test). Các dòng còn lại giữ nguyên.
+
+> **2026-12-06**: IN-07 (RAG service, P07) → ✅ Đã test theo xác nhận của Tech Lead; callback tới `:4000` (IN-08) nối ở P08.

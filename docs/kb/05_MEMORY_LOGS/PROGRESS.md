@@ -6,7 +6,7 @@ status: living
 tags: [progress, log, memory]
 related: [agent-rules, FILE_MAPPING, FILE_MAPPING_ADMIN, plan-00-overview, OPEN_QUESTIONS]
 source: "Nhật ký"
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 # PROGRESS
 
@@ -25,7 +25,7 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P05b | [[plan-phase-05b-admin-ui-sync]] | ✅ | ✅ | ✅ | Hoàn tất 100% (Khối A + Khối B drawer chủ đề A10–A12 theo Q-19…Q-22) — Tech Lead test thực tế thành công |
 | P06 | [[plan-phase-06-exam-admin-stats]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A04, A07, A08, `admin-exams`, `exam-stats` owner-only, seed mẫu) — Tech Lead test thực tế thành công |
 | P06b | [[plan-phase-06b-admin-course-detail]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A13, A14, `modules/course-students`, CSV UTF-8 BOM, 4 trạng thái học tập) — Tech Lead test thực tế thành công |
-| P07 | [[plan-phase-07-rag-service]] | — | ✅ | ⬜ | Đã dựng `rag-service/` (FastAPI, ChromaDB, Gemini `google-genai`, `RAG_FAKE_PROVIDER`) + `backend/src/lib/rag-client.ts`; chờ Tech Lead test `curl` |
+| P07 | [[plan-phase-07-rag-service]] | — | ✅ | ✅ | Hoàn tất — Tech Lead test tay `curl` thành công (`rag-service/` FastAPI, ChromaDB, Gemini `google-genai`, `RAG_FAKE_PROVIDER`; `backend/src/lib/rag-client.ts`); callback tới `:4000` và đánh giá LLM thật chuyển sang P08 |
 | P08 | [[plan-phase-08-ai-chat-and-docs]] | ⬜ | ⬜ | ⬜ | |
 | P09 | [[plan-phase-09-admin-dashboard-users]] | ⬜ | ⬜ | ⬜ | Đổi phạm vi: Dashboard + **Nhân sự** (A06) + đặt lại mật khẩu |
 | P09b | [[plan-phase-09b-admin-students]] | ⬜ | ⬜ | ⬜ | **Mới**: A15 Quản lý SV, A16 Hồ sơ, hồ sơ phạm vi khóa |
@@ -39,6 +39,12 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-06 · Chốt sổ Phase 07 (Dịch vụ RAG — Python/FastAPI, UC15) sau kiểm thử tay · Agent
+- **Tác vụ**: Ghi nhận hoàn thành kiểm thử tay **Phase 07** theo xác nhận của Tech Lead; đồng bộ `plan-phase-07-rag-service.md`, `PROGRESS.md` và `FILE_MAPPING.md` (IN-07).
+- **Đã hoàn tất**: Trên `127.0.0.1:8000`: `gemini-embedding-001` trả vector 3072 chiều (đã bổ sung log lỗi rõ ràng cho `ingest` / `embeddings`); `/health` `200`; thiếu/sai `X-Internal-Key` `401`; `POST /ingest` PDF Cloudinary `202` và lưu vector vào ChromaDB; `POST /query` `found: true` kèm `sources` (`fileName`, `page`, `snippet`, `score`) và `found: false` với câu ngoài tài liệu / khác `courseId`; `DELETE /documents/{id}` `204` rồi truy vấn lại `found: false`.
+- **Chuyển sang Phase 08**: nối đầy đủ callback tới `:4000`; đánh giá/tinh chỉnh câu trả lời LLM thật khi `RAG_FAKE_PROVIDER=false`.
+- **Trạng thái**: Sẵn sàng bước sang **Phase 08 — Tài liệu AI (Admin) + Chat AI (SV)**; chờ lệnh của Tech Lead.
 
 ### 2026-12-06 · Hoàn thành triển khai Phase 07 — RAG Service (Python/FastAPI + ChromaDB + Gemini) · Agent
 - **Tác vụ**: Xây dựng độc lập `rag-service/` (FastAPI, ChromaDB, `google-genai`) cùng `backend/src/lib/rag-client.ts` và mã lỗi `AI_TIMEOUT`.
