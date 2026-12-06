@@ -22,7 +22,7 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P03 | [[plan-phase-03-learning-progress]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện — Tech Lead test thực tế thành công |
 | P04 | [[plan-phase-04-admin-content]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A02, A03, A09, Preview, Cloudinary, Repo/Service) — Tech Lead test thực tế thành công |
 | P05 | [[plan-phase-05-exam-student]] | ✅ | ✅ | ✅ | Đã xong UI & BE (C06, C09, Xem lại đáp án, modules/exams & attempts, seed mẫu); **Tech Lead xác nhận đã test xong (2026-12-05)** |
-| P05b | [[plan-phase-05b-admin-ui-sync]] | ✅ | ✅ | ✅ | Khối A hoàn tất & Tech Lead đã test xong (migration `p05b_user_activity`, `last_login_at`, sidebar theo vai trò, nút Chi tiết A02); Khối B chờ theo Q-19…Q-22 |
+| P05b | [[plan-phase-05b-admin-ui-sync]] | ✅ | ✅ | 🟡 | Khối A ✅; Khối B (drawer chủ đề A10–A12 theo Q-19…Q-22) đã xong, chờ Tech Lead test |
 | P06 | [[plan-phase-06-exam-admin-stats]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A04, A07, A08, `admin-exams`, `exam-stats` owner-only, seed mẫu) — Tech Lead test thực tế thành công |
 | P06b | [[plan-phase-06b-admin-course-detail]] | ⬜ | ⬜ | ⬜ | **Mới**: A13 Chi tiết khóa, A14 SV của khóa, CSV bảng điểm |
 | P07 | [[plan-phase-07-rag-service]] | — | ⬜ | ⬜ | không có UI; spike Gemini trước |
@@ -39,6 +39,10 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-06 · Hoàn thành Phase 05b (Khối B) — Drawer Chủ đề A10–A12 theo Q-19…Q-22 · Agent
+- **Tác vụ**: Triển khai Khối B của `plan-phase-05b-admin-ui-sync.md` tại `AdminTopicsView.tsx` theo các quyết định Q-19…Q-22.
+- **Đã làm**: Chuyển form Thêm/Sửa chủ đề sang drawer phải (`ADMIN · 10`), thêm nút *Tạo lại từ tên* khi tạo mới, khóa `slug` khi sửa (`Q-20`), đếm ký tự mô tả (`≤ 300`), bộ lọc trạng thái, InfoBanner, hộp thoại xác nhận khi ẩn chủ đề đang có khóa (`ADMIN · 11`), giữ nguyên phân quyền (`Q-19`) và chặn xóa `TOPIC_IN_USE` (`Q-21`).
 
 ### 2026-12-06 · Chốt sổ Phase 06 (Quản lý bài kiểm tra & Thống kê bài thi) · Agent
 - **Tác vụ**: Ghi nhận hoàn thành kiểm thử tay toàn diện **Phase 06** theo xác nhận của Tech Lead; đồng bộ `plan-phase-06-exam-admin-stats.md`, `PROGRESS.md` và `FILE_MAPPING_ADMIN.md`.

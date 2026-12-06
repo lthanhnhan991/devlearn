@@ -53,8 +53,10 @@ export function AdminTopicsView() {
   const [topics, setTopics] = useState<AdminTopicDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'HIDDEN'>('ALL');
+  const [bannerError, setBannerError] = useState<string | null>(null);
 
-  // Modal form state
+  // Drawer form state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTopic, setEditingTopic] = useState<AdminTopicDto | null>(null);
   const [formName, setFormName] = useState('');
@@ -66,6 +68,10 @@ export function AdminTopicsView() {
   const [formIsActive, setFormIsActive] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Hide active topic with courses confirm (ADMIN · 11)
+  const [hidingTopic, setHidingTopic] = useState<AdminTopicDto | null>(null);
+  const [hidingSubmitting, setHidingSubmitting] = useState(false);
 
   // Delete modal state
   const [deletingTopic, setDeletingTopic] = useState<AdminTopicDto | null>(null);
@@ -167,16 +173,25 @@ export function AdminTopicsView() {
     }
   }
 
-  // Toggle active status directly from row
-  async function handleToggleActive(topic: AdminTopicDto) {
+  // Toggle active status directly from row (A11: xác nhận khi ẩn chủ đề đang có khóa)
+  async function performToggleActive(topic: AdminTopicDto) {
+    setBannerError(null);
     try {
       await updateTopic(topic.id, { isActive: !topic.isActive });
       setTopics((prev) =>
         prev.map((t) => (t.id === topic.id ? { ...t, isActive: !t.isActive } : t)),
       );
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Không thể cập nhật trạng thái.');
+      setBannerError(err instanceof Error ? err.message : 'Không thể cập nhật trạng thái.');
     }
+  }
+
+  function handleToggleActiveClick(topic: AdminTopicDto) {
+    if (topic.isActive && topic.courseCount > 0) {
+      setHidingTopic(topic);
+      return;
+    }
+    void performToggleActive(topic);
   }
 
   // Reorder up / down
@@ -191,12 +206,13 @@ export function AdminTopicsView() {
     nextTopics[targetIndex] = current;
 
     setTopics(nextTopics);
+    setBannerError(null);
 
     try {
       const orderedIds = nextTopics.map((t) => t.id);
       await reorderTopics(orderedIds);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Không thể lưu thứ tự sắp xếp.');
+      setBannerError(err instanceof Error ? err.message : 'Không thể lưu thứ tự sắp xếp.');
       await fetchTopics(searchQuery);
     }
   }
@@ -218,13 +234,24 @@ export function AdminTopicsView() {
     }
   }
 
+  const visibleTopics = topics.filter((t) => {
+    if (statusFilter === 'ACTIVE') return t.isActive;
+    if (statusFilter === 'HIDDEN') return !t.isActive;
+    return true;
+  });
+
   return (
     <div className="space-y-6">
+      {/* InfoBanner theo ADMIN · 10 */}
+      <div className="inline-flex items-center rounded-lg border border-blue-200 bg-blue-50/70 px-3.5 py-2 text-xs font-medium text-blue-900">
+        Quản lý nội dung hiển thị ở CLIENT · Bộ lọc chủ đề (Trang chủ, Danh mục khóa học)
+      </div>
+
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-admin-navy">
-            Quản lý chủ đề khóa học
+            Quản lý chủ đề
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             Quản trị các danh mục đào tạo động cho toàn hệ thống DevLearn
@@ -243,17 +270,33 @@ export function AdminTopicsView() {
         </div>
       </div>
 
+      {bannerError && (
+        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
+          {bannerError}
+        </div>
+      )}
+
       {/* Filter / Search Bar */}
-      <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
         <input
           type="search"
-          placeholder="Tìm theo tên chủ đề hoặc slug…"
+          placeholder="Tìm theo tên hoặc slug…"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="h-10 w-full max-w-sm rounded-lg border border-slate-300 px-3.5 text-sm placeholder:text-slate-400 focus-visible:border-admin-primary focus-visible:outline-none"
         />
+        <select
+          aria-label="Lọc trạng thái chủ đề"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as 'ALL' | 'ACTIVE' | 'HIDDEN')}
+          className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 focus-visible:border-admin-primary focus-visible:outline-none"
+        >
+          <option value="ALL">Tất cả trạng thái</option>
+          <option value="ACTIVE">Hoạt động</option>
+          <option value="HIDDEN">Đang ẩn</option>
+        </select>
         <span className="ml-auto text-xs font-medium text-slate-500">
-          Tổng cộng: <strong>{topics.length}</strong> chủ đề
+          Tổng cộng: <strong>{visibleTopics.length}</strong> chủ đề
         </span>
       </div>
 
@@ -278,16 +321,17 @@ export function AdminTopicsView() {
                     Đang nạp danh sách chủ đề…
                   </td>
                 </tr>
-              ) : topics.length === 0 ? (
+              ) : visibleTopics.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="p-8 text-center text-slate-400">
                     Không tìm thấy chủ đề nào phù hợp.
                   </td>
                 </tr>
               ) : (
-                topics.map((t, idx) => {
+                visibleTopics.map((t, idx) => {
                   const iconSymbol = (t.icon && ICON_MAP[t.icon]) || '📚';
                   const customColor = t.color ?? '#1D5E8C';
+                  const isFiltered = statusFilter !== 'ALL';
 
                   return (
                     <tr key={t.id} className="hover:bg-slate-50 transition-colors">
@@ -296,7 +340,7 @@ export function AdminTopicsView() {
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
-                            disabled={idx === 0}
+                            disabled={idx === 0 || isFiltered}
                             onClick={() => handleMove(idx, 'up')}
                             className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
                             title="Chuyển lên"
@@ -308,7 +352,7 @@ export function AdminTopicsView() {
                           </span>
                           <button
                             type="button"
-                            disabled={idx === topics.length - 1}
+                            disabled={idx === visibleTopics.length - 1 || isFiltered}
                             onClick={() => handleMove(idx, 'down')}
                             className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
                             title="Chuyển xuống"
@@ -357,7 +401,7 @@ export function AdminTopicsView() {
                       <td className="px-4 py-3 text-center">
                         <button
                           type="button"
-                          onClick={() => handleToggleActive(t)}
+                          onClick={() => handleToggleActiveClick(t)}
                           className={cn(
                             'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold transition-colors',
                             t.isActive
@@ -414,24 +458,25 @@ export function AdminTopicsView() {
         </div>
       </div>
 
-      {/* Modal / Drawer Thêm & Sửa Chủ đề (ADMIN · 10) */}
+      {/* Drawer Thêm & Sửa Chủ đề (ADMIN · 10) */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
+          <div className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl border-l border-slate-200">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
               <h2 className="text-lg font-bold text-admin-navy">
-                {editingTopic ? 'Chỉnh sửa chủ đề' : 'Thêm chủ đề mới'}
+                {editingTopic ? 'Sửa chủ đề' : 'Thêm chủ đề'}
               </h2>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 font-bold"
+                className="flex size-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700 font-bold"
+                aria-label="Đóng"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
               {formError && (
                 <div className="rounded-lg bg-rose-50 p-3 text-xs font-medium text-rose-700">
                   {formError}
@@ -453,39 +498,57 @@ export function AdminTopicsView() {
                 />
               </div>
 
-              {/* Slug */}
+              {/* Slug (Q-20: bất biến khi sửa) */}
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-700">
-                  Slug (đường dẫn lọc)
+                  Slug <span className="text-rose-500">*</span>
                 </label>
-                <input
-                  type="text"
-                  disabled={!!editingTopic}
-                  placeholder="lap-trinh-di-dong"
-                  value={formSlug}
-                  onChange={(e) => {
-                    setIsSlugManual(true);
-                    setFormSlug(e.target.value);
-                  }}
-                  className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 font-mono text-sm focus-visible:border-admin-primary focus-visible:outline-none disabled:bg-slate-100 disabled:text-slate-400"
-                />
-                {editingTopic && (
-                  <p className="text-[11px] text-slate-400 italic">
-                    Slug là định danh bất biến, không thể thay đổi sau khi tạo.
-                  </p>
-                )}
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    disabled={!!editingTopic}
+                    placeholder="lap-trinh-di-dong"
+                    value={formSlug}
+                    onChange={(e) => {
+                      setIsSlugManual(true);
+                      setFormSlug(e.target.value);
+                    }}
+                    className="h-10 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 font-mono text-sm focus-visible:border-admin-primary focus-visible:outline-none disabled:bg-slate-100 disabled:text-slate-400"
+                  />
+                  {!editingTopic && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsSlugManual(false);
+                        setFormSlug(slugify(formName));
+                      }}
+                      className="shrink-0 rounded-lg border border-admin-primary px-3 py-2 text-xs font-semibold text-admin-primary hover:bg-blue-50"
+                    >
+                      Tạo lại từ tên
+                    </button>
+                  )}
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  {editingTopic
+                    ? 'Slug là định danh bất biến, không thể thay đổi sau khi tạo (Q-20).'
+                    : 'Chữ thường, số và dấu gạch ngang. Tự sinh từ tên chủ đề.'}
+                </p>
               </div>
 
               {/* Mô tả */}
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700">Mô tả ngắn</label>
+                <label className="text-xs font-bold text-slate-700">Mô tả</label>
                 <textarea
-                  rows={2}
+                  rows={3}
+                  maxLength={300}
                   placeholder="Mô tả nội dung chủ đề hiển thị ở trang chủ…"
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
                   className="w-full rounded-lg border border-slate-300 p-2.5 text-sm focus-visible:border-admin-primary focus-visible:outline-none"
                 />
+                <p className="text-[11px] text-slate-500">
+                  Tối đa 300 ký tự · {formDescription.length}/300
+                </p>
               </div>
 
               {/* Màu đại diện */}
@@ -539,19 +602,30 @@ export function AdminTopicsView() {
                 </div>
               </div>
 
-              {/* Trạng thái hoạt động */}
-              <div className="flex items-center gap-2 pt-1">
+              {/* Hiển thị ở CLIENT */}
+              <div className="flex items-start gap-2.5 pt-1">
                 <input
                   type="checkbox"
                   id="formIsActive"
                   checked={formIsActive}
                   onChange={(e) => setFormIsActive(e.target.checked)}
-                  className="size-4 rounded border-slate-300 text-admin-primary focus:ring-admin-primary"
+                  className="mt-0.5 size-4 rounded border-slate-300 text-admin-primary focus:ring-admin-primary"
                 />
-                <label htmlFor="formIsActive" className="text-sm font-semibold text-slate-700 cursor-pointer">
-                  Kích hoạt chủ đề (hiển thị công khai ở Client)
+                <label htmlFor="formIsActive" className="cursor-pointer">
+                  <span className="block text-sm font-semibold text-slate-700">
+                    Hiển thị ở CLIENT
+                  </span>
+                  <span className="block text-[11px] text-slate-500">
+                    Tắt: ẩn khỏi bộ lọc, khóa học vẫn giữ chủ đề.
+                  </span>
                 </label>
               </div>
+
+              {editingTopic && (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
+                  Khóa học đang gắn: <strong>{editingTopic.courseCount}</strong>
+                </div>
+              )}
 
               {/* Buttons */}
               <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
@@ -572,6 +646,41 @@ export function AdminTopicsView() {
                 </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Xác nhận Ẩn chủ đề đang có khóa (ADMIN · 11) */}
+      {hidingTopic && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-3">
+            <h2 className="text-lg font-bold text-admin-navy">Ẩn chủ đề đang có khóa</h2>
+            <p className="text-sm text-slate-600">
+              Chủ đề <strong className="text-slate-800">{hidingTopic.name}</strong> đang có{' '}
+              <strong>{hidingTopic.courseCount}</strong> khóa học. Khi ẩn, chủ đề sẽ biến mất khỏi bộ lọc ở CLIENT nhưng các khóa học vẫn giữ nguyên chủ đề này.
+            </p>
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setHidingTopic(null)}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={hidingSubmitting}
+                onClick={async () => {
+                  setHidingSubmitting(true);
+                  await performToggleActive(hidingTopic);
+                  setHidingSubmitting(false);
+                  setHidingTopic(null);
+                }}
+                className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
+              >
+                {hidingSubmitting ? 'Đang ẩn…' : 'Ẩn chủ đề'}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -613,7 +722,7 @@ export function AdminTopicsView() {
                   <button
                     type="button"
                     onClick={async () => {
-                      await handleToggleActive(deletingTopic);
+                      await performToggleActive(deletingTopic);
                       setDeletingTopic(null);
                     }}
                     className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700"

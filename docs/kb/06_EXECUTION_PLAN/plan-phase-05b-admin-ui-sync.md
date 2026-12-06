@@ -10,7 +10,7 @@ updated: 2026-12-05
 ---
 # Phase 05b — Đồng bộ nền tảng Admin
 
-> **Trạng thái**: ✅ **Khối A đã hoàn thành & kiểm thử xong (Tech Lead xác nhận)** — Đã chạy migration `p05b_user_activity`, cập nhật `last_login_at`/`password_changed_at`, sidebar theo vai trò và nút **Chi tiết** A02 → `/admin/courses/[courseId]`. **Khối B (chủ đề A10–A12)** giữ nguyên trạng thái chờ triển khai theo quyết định `Q-19`–`Q-22`.
+> **Trạng thái**: 🛠 **Đã xong Khối A (đã test) + Khối B (Chủ đề A10–A12 theo Q-19…Q-22)** — Chờ Tech Lead chạy `typecheck` và test tay Khối B.
 
 **Phạm vi**: (A) hạ tầng dùng chung: hằng số/nhãn, migration `p05b_user_activity`, ghi `last_login_at`, vô hiệu phiên theo `password_changed_at`, sidebar & điều hướng theo vai trò; (B) căn lại màn **Chủ đề** (A09–A12) theo thiết kế mới — **chỉ làm sau khi Tech Lead xác nhận Q-19…Q-22**. **Phụ thuộc**: P04, P05. **FILE_MAPPING**: AD-12 (sửa), AD-13 (sửa), AD-19. Không đổi hành vi của P00–P05 đã test, trừ Khối B.
 
@@ -28,12 +28,10 @@ updated: 2026-12-05
 - [x] P05b-6 A02 `CourseTable`: thêm link **Chi tiết** trước **Sửa · Xóa** (→ `/admin/courses/[courseId]`); kèm route khung sẵn sàng cho P06b ([[concept-course-student-monitoring]])
 - [x] P05b-7 Cập nhật `AdminOnlyGuard` dùng cho nhóm NGƯỜI DÙNG (không đổi hành vi cũ)
 
-## Khối B — Chủ đề (A09–A12) — ⚠️ chờ xác nhận Q-19…Q-22
-Hiện A09 đã triển khai & test theo KB cũ (GV + Admin quản lý; modal; slug bất biến; xóa khi `courseCount = 0`). Mockup mới lệch ở bốn điểm (chi tiết ở [[OPEN_QUESTIONS]]). **Không đổi code cho tới khi Tech Lead chốt.**
-- [ ] P05b-B1 (Q-19, mặc định **theo thiết kế**) GV **chỉ xem** chủ đề: BE `requireRole('ADMIN')` cho `POST/PATCH/PUT order/DELETE /admin/topics…`, giữ `GET` cho TEACHER+ADMIN; FE ẩn nút Thêm/Sửa/Xóa và vô hiệu công tắc cho TEACHER, hiện banner "Chỉ Quản trị viên được thêm, sửa, xóa hoặc bật/tắt chủ đề." (A12). Cập nhật test 403 cho TEACHER
-- [ ] P05b-B2 (Q-22) Thay `TopicFormModal` bằng **drawer** "Thêm/Sửa chủ đề" (A10): Tên · Slug (**khóa khi sửa** nếu Q-20 giữ mặc định; có nút *Tạo lại từ tên* khi thêm) · Mô tả (≤ 300 ký tự, đếm ký tự) · Thứ tự hiển thị (số; trùng ⇒ đẩy các chủ đề sau xuống — FE tính `orderedIds` rồi `PUT /admin/topics/order`) · công tắc *Hiển thị ở CLIENT* · "Khóa học đang gắn: n"
-- [ ] P05b-B3 (A11) Hộp thoại **Ẩn chủ đề đang có khóa** (xác nhận, nêu "n khóa học vẫn giữ chủ đề này"); hộp thoại **Xóa chủ đề đang dùng**: mặc định (Q-21 giữ) chỉ thông báo "Không thể xóa chủ đề đang dùng" + nút **Ẩn chủ đề**; nếu Q-21 được duyệt thêm lựa chọn *Chuyển các khóa sang chủ đề khác rồi xóa* (xem Q-21 để biết API)
-- [ ] P05b-B4 Panel **Xem trước bộ lọc ở CLIENT** bên phải bảng (A09) và dòng "Đang ẩn: …"
+## Khối B — Chủ đề (A09–A12) — ✅ Đã chốt theo Q-19…Q-22
+- [x] P05b-B1 (Q-19) Giữ nguyên phân quyền quản lý chủ đề đã test ở Phase 04 (TEACHER + ADMIN quản lý; chỉ ADMIN được xóa)
+- [x] P05b-B2 (Q-20, Q-22) Chuyển form Thêm/Sửa chủ đề sang **drawer** (A10): Tên · Slug (**khóa khi sửa**, nút *Tạo lại từ tên* khi thêm) · Mô tả (≤ 300 ký tự, đếm ký tự) · giữ Màu/Icon · công tắc *Hiển thị ở CLIENT* · "Khóa học đang gắn: n" · bộ lọc trạng thái + InfoBanner
+- [x] P05b-B3 (Q-21, A11) Hộp thoại **Ẩn chủ đề đang có khóa** (nêu "n khóa học vẫn giữ chủ đề này"); giữ `409 TOPIC_IN_USE` khi xóa chủ đề đang dùng + nút **Ẩn chủ đề này**
 
 ## Checklist test tay (Tech Lead)
 - [x] Đăng nhập CLIENT và ADMIN ⇒ `users.last_login_at` được ghi; đăng nhập sai không ghi
