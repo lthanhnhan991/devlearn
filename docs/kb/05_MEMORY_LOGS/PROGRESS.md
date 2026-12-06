@@ -24,7 +24,7 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P05 | [[plan-phase-05-exam-student]] | ✅ | ✅ | ✅ | Đã xong UI & BE (C06, C09, Xem lại đáp án, modules/exams & attempts, seed mẫu); **Tech Lead xác nhận đã test xong (2026-12-05)** |
 | P05b | [[plan-phase-05b-admin-ui-sync]] | ✅ | ✅ | ✅ | Hoàn tất 100% (Khối A + Khối B drawer chủ đề A10–A12 theo Q-19…Q-22) — Tech Lead test thực tế thành công |
 | P06 | [[plan-phase-06-exam-admin-stats]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A04, A07, A08, `admin-exams`, `exam-stats` owner-only, seed mẫu) — Tech Lead test thực tế thành công |
-| P06b | [[plan-phase-06b-admin-course-detail]] | ✅ | ✅ | ⬜ | Đã xong UI & BE (A13, A14, `modules/course-students`, CSV export, seed 4 trạng thái); chờ Tech Lead test |
+| P06b | [[plan-phase-06b-admin-course-detail]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A13, A14, `modules/course-students`, CSV UTF-8 BOM, 4 trạng thái học tập) — Tech Lead test thực tế thành công |
 | P07 | [[plan-phase-07-rag-service]] | — | ⬜ | ⬜ | không có UI; spike Gemini trước |
 | P08 | [[plan-phase-08-ai-chat-and-docs]] | ⬜ | ⬜ | ⬜ | |
 | P09 | [[plan-phase-09-admin-dashboard-users]] | ⬜ | ⬜ | ⬜ | Đổi phạm vi: Dashboard + **Nhân sự** (A06) + đặt lại mật khẩu |
@@ -39,6 +39,11 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-06 · Chốt sổ Phase 06b (Chi tiết khóa học & Sinh viên của khóa — A13, A14, CSV) · Agent
+- **Tác vụ**: Ghi nhận hoàn thành kiểm thử tay toàn diện **Phase 06b** theo xác nhận của Tech Lead; đồng bộ `plan-phase-06b-admin-course-detail.md`, `PROGRESS.md` và `FILE_MAPPING_ADMIN.md`.
+- **Đã hoàn tất**: Bổ sung export `COURSE_STATUSES`/`CourseStatus` trong `constants.ts` (fix `TS2305`), đồng bộ types, kiểm thử đủ 4 trạng thái học tập (`COMPLETED`, `IN_PROGRESS`, `INACTIVE` > 14 ngày, `NOT_STARTED`), phân quyền `A13`/`A14` (`assertCourseOwner`), 5 tab chi tiết khóa học, và xuất `.csv` UTF-8 BOM chuẩn tiếng Việt theo bộ lọc.
+- **Trạng thái**: Sẵn sàng bước sang **Phase 07 — RAG Service (Python)**.
 
 ### 2026-12-06 · Hoàn thành Bước 1 & Bước 2 Phase 06b — Chi tiết khóa học & Sinh viên của khóa (A13, A14, CSV) · Agent
 - **Tác vụ**: Triển khai trọn vẹn Phase 06b (`plan-phase-06b-admin-course-detail.md`) gồm DTOs, Backend phân tầng (`course-students`, `lib/csv.ts`), HTTP client (`lib/download.ts`, `admin-course-detail.http.ts`), giao diện A13/A14 + các tab phụ và seed đủ 4 trạng thái học tập.
