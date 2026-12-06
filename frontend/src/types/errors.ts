@@ -41,4 +41,8 @@ export const ERROR_CODES = {
   AI_UNAVAILABLE: 'AI_UNAVAILABLE',
   // Mã lỗi bài kiểm tra (Phase 05 — api-exam-student)
   EXAM_NOT_OPEN: 'EXAM_NOT_OPEN',
+  // Mã lỗi quản trị bài kiểm tra (Phase 06 — api-admin-exams)
+  EXAM_DUPLICATE: 'EXAM_DUPLICATE',
+  EXAM_EMPTY: 'EXAM_EMPTY',
+  EXAM_NOT_EDITABLE: 'EXAM_NOT_EDITABLE',
 } as const;

@@ -23,7 +23,7 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P04 | [[plan-phase-04-admin-content]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A02, A03, A09, Preview, Cloudinary, Repo/Service) — Tech Lead test thực tế thành công |
 | P05 | [[plan-phase-05-exam-student]] | ✅ | ✅ | ✅ | Đã xong UI & BE (C06, C09, Xem lại đáp án, modules/exams & attempts, seed mẫu); **Tech Lead xác nhận đã test xong (2026-12-05)** |
 | P05b | [[plan-phase-05b-admin-ui-sync]] | ✅ | ✅ | ✅ | Khối A hoàn tất & Tech Lead đã test xong (migration `p05b_user_activity`, `last_login_at`, sidebar theo vai trò, nút Chi tiết A02); Khối B chờ theo Q-19…Q-22 |
-| P06 | [[plan-phase-06-exam-admin-stats]] | ⬜ | ⬜ | ⬜ | |
+| P06 | [[plan-phase-06-exam-admin-stats]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A04, A07, A08, `admin-exams`, `exam-stats` owner-only, seed mẫu) — Tech Lead test thực tế thành công |
 | P06b | [[plan-phase-06b-admin-course-detail]] | ⬜ | ⬜ | ⬜ | **Mới**: A13 Chi tiết khóa, A14 SV của khóa, CSV bảng điểm |
 | P07 | [[plan-phase-07-rag-service]] | — | ⬜ | ⬜ | không có UI; spike Gemini trước |
 | P08 | [[plan-phase-08-ai-chat-and-docs]] | ⬜ | ⬜ | ⬜ | |
@@ -39,6 +39,21 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-06 · Chốt sổ Phase 06 (Quản lý bài kiểm tra & Thống kê bài thi) · Agent
+- **Tác vụ**: Ghi nhận hoàn thành kiểm thử tay toàn diện **Phase 06** theo xác nhận của Tech Lead; đồng bộ `plan-phase-06-exam-admin-stats.md`, `PROGRESS.md` và `FILE_MAPPING_ADMIN.md`.
+- **Đã hoàn tất**:
+  - Đã kiểm thử thực tế toàn bộ A04 (tạo bài, thêm/sửa/xóa câu hỏi khi `DRAFT`, chuyển trạng thái `OPEN`/`CLOSED`), A07 (thống kê 4 thẻ, bảng SV, chặn `403` owner-only theo `ADR-013` & `Q-25`) và A08 (chi tiết từng câu Đúng/Sai/Chưa trả lời, chọn lượt làm), cùng `./sync-types.sh`, `typecheck` sạch và `graphify` cập nhật.
+- **Trạng thái**: Sẵn sàng bước sang **Phase 06b — Chi tiết khóa học & Sinh viên của khóa (A13, A14)**.
+
+### 2026-12-06 · Hoàn thành Bước 1 & Bước 2 Phase 06 — Quản lý bài kiểm tra & Thống kê (A04, A07, A08) · Agent
+- **Tác vụ**: Triển khai trọn vẹn Phase 06 (`plan-phase-06-exam-admin-stats.md`) gồm DTOs, Backend phân tầng (`admin-exams`, `exam-stats`), HTTP clients và 3 màn hình Admin A04, A07, A08 bám sát `docs/design/`.
+- **Đã làm**:
+  - **DTO & Seed**: Tạo `admin-exam.ts`, `admin-stats.ts` (đồng bộ backend/frontend), bổ sung mã lỗi `EXAM_DUPLICATE`, `EXAM_EMPTY`, `EXAM_NOT_EDITABLE` trong `errors.ts`. Bổ sung lượt làm mẫu (kèm câu bỏ trống) cho 8 SV mẫu trên `seed.ts`.
+  - **Backend phân tầng**:
+    - `modules/exams/` (`admin-exams.repository.ts`, `admin-exams.service.ts`, `admin-exams.controller.ts`, `admin-exams.routes.ts`): CRUD bài kiểm tra, chuyển trạng thái (`EXAM_EMPTY`, `EXAM_HAS_ATTEMPTS`), CRUD/sắp xếp câu hỏi 4 lựa chọn (`EXAM_NOT_EDITABLE` khi không phải `DRAFT`).
+    - `modules/exam-stats/` (`exam-stats.repository.ts`, `exam-stats.service.ts`, `exam-stats.controller.ts`, `exam-stats.routes.ts`): kiểm tra `assertCourseOwnerStrict` (kể cả Admin không phải chủ khóa → `403`), tổng hợp `groupBy`, tính điểm trung bình theo `bestScore`, chi tiết từng lượt làm.
+  - **Frontend UI & Nav**: Bật `/admin/exams` (`TEACHER`, `ADMIN`) và `/admin/exam-stats` (chỉ `TEACHER`, Q-25) trong `features/admin/nav.ts`; tạo `admin-exam.http.ts`, `admin-stats.http.ts`, và 3 màn hình A04, A07, A08 khớp mockup `ADMIN · 04`, `ADMIN · 07`, `ADMIN · 08`.
 
 ### 2026-12-05 · Chốt sổ Phase 05 & Phase 05b (Khối A) sau kiểm thử tay · Agent
 - **Tác vụ**: Ghi nhận hoàn tất kiểm thử tay toàn bộ **Phase 05** và **Phase 05b (Khối A)** theo xác nhận của Tech Lead; đồng bộ trạng thái trên `plan-phase-05-exam-student.md`, `plan-phase-05b-admin-ui-sync.md`, `PROGRESS.md`, `FILE_MAPPING.md` và `FILE_MAPPING_ADMIN.md`.

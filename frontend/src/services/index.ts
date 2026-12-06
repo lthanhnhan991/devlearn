@@ -9,6 +9,8 @@ export * from './http/admin-course.http';
 export * from './http/admin-content.http';
 export * from './http/learning.http';
 export * from './http/exam.http';
+export * from './http/admin-exam.http';
+export * from './http/admin-stats.http';
 export { authHttp };
 
 export const authService: AuthService = authHttp;

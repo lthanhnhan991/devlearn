@@ -13,6 +13,8 @@ import { examsRouter } from './modules/exams/exams.routes';
 import { meAttemptsRouter } from './modules/attempts/attempts.routes';
 import { adminCoursesRouter } from './modules/courses/admin-courses.routes';
 import { adminContentRouter } from './modules/content/admin-content.routes';
+import { adminExamsRouter } from './modules/exams/admin-exams.routes';
+import { adminExamStatsRouter } from './modules/exam-stats/exam-stats.routes';
 
 export function createApp() {
   const app = express();
@@ -36,7 +38,9 @@ export function createApp() {
   app.use('/api/v1/topics', publicTopicsRouter);
   app.use('/api/v1/admin/topics', adminTopicsRouter);
   app.use('/api/v1/admin/courses', adminCoursesRouter);
+  app.use('/api/v1/admin/exam-stats', adminExamStatsRouter);
   app.use('/api/v1/admin', adminContentRouter);
+  app.use('/api/v1/admin', adminExamsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

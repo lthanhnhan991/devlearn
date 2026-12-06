@@ -26,9 +26,9 @@ const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
       { href: '/admin/courses', label: 'Khóa học', roles: ['TEACHER', 'ADMIN'], enabled: true },
       { href: '/admin/topics', label: 'Chủ đề', roles: ['TEACHER', 'ADMIN'], enabled: true },
       { href: '/admin/lessons', label: 'Bài học', roles: ['TEACHER', 'ADMIN'], enabled: true },
-      { href: '/admin/exams', label: 'Bài kiểm tra', roles: ['TEACHER', 'ADMIN'], enabled: false },
+      { href: '/admin/exams', label: 'Bài kiểm tra', roles: ['TEACHER', 'ADMIN'], enabled: true },
       // Q-25: Thống kê bài kiểm tra trên sidebar chỉ dành cho TEACHER; Admin vào A07 qua A04/A13 khi là chủ khóa
-      { href: '/admin/exam-stats', label: 'Thống kê bài kiểm tra', roles: ['TEACHER'], enabled: false },
+      { href: '/admin/exam-stats', label: 'Thống kê bài kiểm tra', roles: ['TEACHER'], enabled: true },
     ],
   },
   {

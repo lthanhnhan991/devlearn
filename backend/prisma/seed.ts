@@ -452,18 +452,20 @@ async function main() {
     });
   }
 
-  // 4. Sample Exam Attempts for student Na (Phase 05: 6/10 -> 8/10; 4/10; 7/10)
+  // 4. Sample Exam Attempts (Phase 05 + Phase 06 stats)
   const seedAttemptWithAnswers = async (
+    studentId: string,
     examId: string,
     attemptNo: number,
     correctCount: number,
     submittedAt: Date,
+    leaveBlankCount = 0,
   ) => {
     const existing = await prisma.attempt.findUnique({
       where: {
         examId_studentId_attemptNo: {
           examId,
-          studentId: studentNa.id,
+          studentId,
           attemptNo,
         },
       },
@@ -484,7 +486,7 @@ async function main() {
     const attempt = await prisma.attempt.create({
       data: {
         examId,
-        studentId: studentNa.id,
+        studentId,
         attemptNo,
         correctCount,
         totalQuestions,
@@ -494,7 +496,8 @@ async function main() {
     });
 
     const answersData: { attemptId: string; questionId: string; optionId: string }[] = [];
-    for (let idx = 0; idx < questions.length; idx++) {
+    const answeredLimit = Math.max(correctCount, questions.length - leaveBlankCount);
+    for (let idx = 0; idx < answeredLimit; idx++) {
       const q = questions[idx]!;
       const shouldBeCorrect = idx < correctCount;
       const chosenOption = shouldBeCorrect
@@ -525,17 +528,33 @@ async function main() {
   });
 
   if (pyMod1Exam) {
-    await seedAttemptWithAnswers(pyMod1Exam.id, 1, 6, new Date('2026-11-10T02:00:00.000Z'));
-    await seedAttemptWithAnswers(pyMod1Exam.id, 2, 8, new Date('2026-11-15T08:30:00.000Z'));
+    await seedAttemptWithAnswers(studentNa.id, pyMod1Exam.id, 1, 6, new Date('2026-11-10T02:00:00.000Z'));
+    await seedAttemptWithAnswers(studentNa.id, pyMod1Exam.id, 2, 8, new Date('2026-11-15T08:30:00.000Z'), 1);
+
+    // Sample attempts from other enrolled students for Phase 06 exam stats
+    const sampleScores = [9, 7, 4, 8, 5, 3, 10, 6];
+    for (let i = 0; i < Math.min(sampleStudents.length, sampleScores.length); i++) {
+      const sv = sampleStudents[i]!;
+      const correct = sampleScores[i]!;
+      const blank = correct < 9 ? 1 : 0;
+      await seedAttemptWithAnswers(
+        sv.id,
+        pyMod1Exam.id,
+        1,
+        correct,
+        new Date(`2026-11-${11 + i}T10:00:00.000Z`),
+        blank,
+      );
+    }
   }
   if (pyMod2Exam) {
-    await seedAttemptWithAnswers(pyMod2Exam.id, 1, 4, new Date('2026-11-16T09:15:00.000Z'));
+    await seedAttemptWithAnswers(studentNa.id, pyMod2Exam.id, 1, 4, new Date('2026-11-16T09:15:00.000Z'), 2);
   }
   if (sqlFinalExam) {
-    await seedAttemptWithAnswers(sqlFinalExam.id, 1, 7, new Date('2026-11-18T14:20:00.000Z'));
+    await seedAttemptWithAnswers(studentNa.id, sqlFinalExam.id, 1, 7, new Date('2026-11-18T14:20:00.000Z'));
   }
 
-  console.log('Seed completed successfully for Phase 05!');
+  console.log('Seed completed successfully for Phase 06!');
 }
 
 main()

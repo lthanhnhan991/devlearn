@@ -10,4 +10,6 @@ export * from './dto/admin-course';
 export * from './dto/admin-content';
 export * from './dto/learning';
 export * from './dto/exam';
+export * from './dto/admin-exam';
+export * from './dto/admin-stats';
 export * from './scoring';
