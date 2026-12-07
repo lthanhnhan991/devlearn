@@ -39,9 +39,19 @@ import {
   AdminContentRepository,
   adminContentRepository as defaultRepo,
 } from './admin-content.repository';
+import {
+  aiDocumentsService,
+  type AiDocumentState,
+  type IngestDispatcher,
+  type VectorCleaner,
+} from '../ai-documents/ai-documents.service';
 
 export class AdminContentService {
-  constructor(private readonly repo: AdminContentRepository = defaultRepo) {}
+  constructor(
+    private readonly repo: AdminContentRepository = defaultRepo,
+    private readonly ingestDispatcher: IngestDispatcher = aiDocumentsService,
+    private readonly vectorCleaner: VectorCleaner = aiDocumentsService,
+  ) {}
 
   private async assertCourseOwner(userId: string, userRole: Role, courseId: string) {
     const course = await this.repo.findCourseOwner(courseId);
@@ -178,6 +188,13 @@ export class AdminContentService {
       throw new AppError(ERROR_CODES.EXAM_HAS_ATTEMPTS, 409, 'Module có bài kiểm tra đã có lượt làm, không thể xóa.');
     }
 
+    // Xóa vector của các tài liệu AI trong module trước (RAG → Cloudinary → DB); lỗi RAG ⇒ 502/504, giữ nguyên module
+    const aiDocIds = await this.repo.findModuleAiDocumentIds(moduleId);
+    for (const id of aiDocIds) {
+      await this.vectorCleaner.deleteDocumentVectors(id);
+      await this.repo.deleteAiDocument(id);
+    }
+
     // Xóa file Cloudinary của các bài trong module (best-effort)
     const lessons = await this.repo.findModuleLessonsWithFiles(moduleId);
     for (const l of lessons) {
@@ -247,6 +264,21 @@ export class AdminContentService {
   ): Promise<AdminLessonDto> {
     const lesson = await this.assertLessonOwner(userId, userRole, lessonId);
 
+    // Go hoac thay PDF: xoa vector cu truoc (RAG -> DB). Loi RAG => 502/504, giu nguyen du lieu.
+    // Thay URL ngoai / doi sang loai khac PDF cung coi la go (khong ingest URL ngoai).
+    if (lesson.aiDocument) {
+      const isRemovingFile =
+        input.fileUrl !== undefined && (input.fileUrl === null || input.fileUrl.trim() === '');
+      const isReplacingUrl =
+        input.fileUrl !== undefined && !isRemovingFile && input.fileUrl !== lesson.fileUrl;
+      const leavesPdf = input.contentType !== undefined && input.contentType !== 'PDF';
+
+      if (isRemovingFile || isReplacingUrl || leavesPdf) {
+        await this.vectorCleaner.deleteDocumentVectors(lesson.aiDocument.id);
+        await this.repo.deleteAiDocument(lesson.aiDocument.id);
+      }
+    }
+
     let newFilePublicId: string | null | undefined = undefined;
     let newDurationSeconds: number | null | undefined = undefined;
 
@@ -307,6 +339,12 @@ export class AdminContentService {
   async deleteLesson(userId: string, userRole: Role, lessonId: string): Promise<void> {
     const lesson = await this.assertLessonOwner(userId, userRole, lessonId);
 
+    // Xoa vector truoc (RAG -> Cloudinary -> DB); loi RAG => 502/504, giu nguyen bai hoc
+    if (lesson.aiDocument) {
+      await this.vectorCleaner.deleteDocumentVectors(lesson.aiDocument.id);
+      await this.repo.deleteAiDocument(lesson.aiDocument.id);
+    }
+
     if (lesson.filePublicId) {
       await destroyFromCloudinary(
         lesson.filePublicId,
@@ -329,6 +367,17 @@ export class AdminContentService {
     const folder = isVideo ? 'devlearn/videos' : 'devlearn/documents';
     const resourceType = isVideo ? 'video' : 'image';
 
+    // Thay PDF da co ban ghi AI: xoa vector cu truoc (loi RAG => 502/504, giu nguyen tep va ban ghi)
+    const existingAiDocId = !isVideo && lesson.aiDocument ? lesson.aiDocument.id : null;
+    if (existingAiDocId) {
+      try {
+        await this.vectorCleaner.deleteDocumentVectors(existingAiDocId);
+      } catch (err) {
+        fs.unlink(file.path, () => {});
+        throw err;
+      }
+    }
+
     // Xóa file cũ nếu có (dựa theo URL thực tế để xóa đúng cả file raw cũ lẫn image/video mới)
     if (lesson.filePublicId) {
       await destroyFromCloudinary(
@@ -340,7 +389,13 @@ export class AdminContentService {
     // Upload lên Cloudinary (PDF upload dưới resource_type 'image' + format 'pdf' để xem inline được)
     let uploadRes;
     try {
-      uploadRes = await uploadToCloudinary(file.path, folder, resourceType, isVideo ? undefined : 'pdf');
+      try {
+        uploadRes = await uploadToCloudinary(file.path, folder, resourceType, isVideo ? undefined : 'pdf');
+      } catch (err) {
+        // Vector cu da xoa va tep cu da huy: bo ban ghi AI de khong con trang thai READY gia
+        if (existingAiDocId) await this.repo.deleteAiDocument(existingAiDocId);
+        throw err;
+      }
     } finally {
       // Dọn tệp tạm trên đĩa
       fs.unlink(file.path, () => {});
@@ -366,6 +421,12 @@ export class AdminContentService {
       durationSeconds: uploadRes.duration ?? lesson.durationSeconds,
     });
 
+    // Nap PDF vao RAG (khong lam hong luot upload neu RAG loi: ban ghi chuyen FAILED/RAG_UNREACHABLE)
+    let aiState: AiDocumentState | null = null;
+    if (createdAiDoc) {
+      aiState = await this.ingestDispatcher.dispatchIngest(createdAiDoc.id);
+    }
+
     return {
       lesson: {
         id: updatedLesson.id,
@@ -376,7 +437,9 @@ export class AdminContentService {
         durationSeconds: updatedLesson.durationSeconds,
         position: updatedLesson.position,
         isPublished: updatedLesson.isPublished,
-        aiDocument: updatedLesson.aiDocument ? { id: updatedLesson.aiDocument.id, status: updatedLesson.aiDocument.status } : null,
+        aiDocument: updatedLesson.aiDocument
+          ? { id: updatedLesson.aiDocument.id, status: aiState?.status ?? updatedLesson.aiDocument.status }
+          : null,
       },
       aiDocument: createdAiDoc
         ? {
@@ -386,8 +449,8 @@ export class AdminContentService {
             lessonId: lesson.id,
             fileName: createdAiDoc.fileName,
             fileUrl: createdAiDoc.fileUrl,
-            status: createdAiDoc.status,
-            errorMessage: createdAiDoc.errorMessage,
+            status: aiState?.status ?? createdAiDoc.status,
+            errorMessage: aiState ? aiState.errorMessage : createdAiDoc.errorMessage,
             uploadedAt: createdAiDoc.uploadedAt.toISOString(),
           }
         : null,

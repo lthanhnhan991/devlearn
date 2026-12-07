@@ -218,6 +218,19 @@ export class AdminContentRepository {
     await prisma.lesson.delete({ where: { id: lessonId } });
   }
 
+  /** Id các tài liệu AI gắn với bài học của một module (để xóa vector trước khi xóa module). */
+  async findModuleAiDocumentIds(moduleId: string): Promise<string[]> {
+    const docs = await prisma.aiDocument.findMany({
+      where: { lesson: { moduleId } },
+      select: { id: true },
+    });
+    return docs.map((d) => d.id);
+  }
+
+  async deleteAiDocument(id: string): Promise<void> {
+    await prisma.aiDocument.deleteMany({ where: { id } });
+  }
+
   async upsertAiDocument(data: {
     courseId: string;
     lessonId: string;

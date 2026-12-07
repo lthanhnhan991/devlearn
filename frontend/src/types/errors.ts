@@ -46,4 +46,7 @@ export const ERROR_CODES = {
   EXAM_DUPLICATE: 'EXAM_DUPLICATE',
   EXAM_EMPTY: 'EXAM_EMPTY',
   EXAM_NOT_EDITABLE: 'EXAM_NOT_EDITABLE',
+  // Mã lỗi tài liệu AI & chat (Phase 08 — api-admin-ai-docs, api-ai-chat)
+  NO_READY_DOCUMENTS: 'NO_READY_DOCUMENTS',
+  DOCUMENT_BUSY: 'DOCUMENT_BUSY',
 } as const;

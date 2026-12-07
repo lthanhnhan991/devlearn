@@ -261,6 +261,8 @@ model AiDocument {
   status       DocStatus @default(PENDING)
   errorMessage String?   @map("error_message") @db.VarChar(100)
   uploadedAt   DateTime  @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+  // Mốc cập nhật gần nhất (đổi trạng thái / nạp lại) — job quét treo dựa vào cột này, không dùng uploadedAt
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   course   Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lesson   Lesson? @relation(fields: [lessonId], references: [id], onDelete: Cascade)
@@ -268,6 +270,7 @@ model AiDocument {
 
   @@index([courseId])
   @@index([uploadedBy])
+  @@index([status, updatedAt])
   @@map("ai_documents")
 }
 

@@ -16,6 +16,9 @@ import { adminCourseStudentsRouter } from './modules/course-students/course-stud
 import { adminContentRouter } from './modules/content/admin-content.routes';
 import { adminExamsRouter } from './modules/exams/admin-exams.routes';
 import { adminExamStatsRouter } from './modules/exam-stats/exam-stats.routes';
+import { internalRouter } from './modules/internal/internal.routes';
+import { adminAiDocumentsRouter } from './modules/ai-documents/ai-documents.routes';
+import { aiChatRouter } from './modules/ai-chat/ai-chat.routes';
 
 export function createApp() {
   const app = express();
@@ -41,8 +44,13 @@ export function createApp() {
   app.use('/api/v1/admin/courses', adminCoursesRouter);
   app.use('/api/v1/admin/courses', adminCourseStudentsRouter);
   app.use('/api/v1/admin/exam-stats', adminExamStatsRouter);
+  app.use('/api/v1/admin/ai-documents', adminAiDocumentsRouter);
+  app.use('/api/v1/ai', aiChatRouter);
   app.use('/api/v1/admin', adminContentRouter);
   app.use('/api/v1/admin', adminExamsRouter);
+
+  // Callback nội bộ RAG → Backend: ngoài /api/v1, yêu cầu X-Internal-Key, chặn ở reverse proxy
+  app.use('/internal', internalRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

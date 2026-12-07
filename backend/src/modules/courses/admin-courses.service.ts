@@ -22,13 +22,17 @@ import type {
   AdminCourseListQuery,
 } from '../../types/dto/admin-course';
 import { destroyFromCloudinary, resolveCloudinaryResourceType } from '../../lib/cloudinary';
+import { aiDocumentsService, type VectorCleaner } from '../ai-documents/ai-documents.service';
 import {
   AdminCoursesRepository,
   adminCoursesRepository as defaultRepo,
 } from './admin-courses.repository';
 
 export class AdminCoursesService {
-  constructor(private readonly repo: AdminCoursesRepository = defaultRepo) {}
+  constructor(
+    private readonly repo: AdminCoursesRepository = defaultRepo,
+    private readonly vectorCleaner: VectorCleaner = aiDocumentsService,
+  ) {}
 
   async listCourses(
     userId: string,
@@ -284,6 +288,9 @@ export class AdminCoursesService {
         'Khóa học đã có học viên đăng ký, không thể xóa.',
       );
     }
+
+    // Xoa vector cua ca khoa tren RAG (+ tep tai lieu tai rieng) truoc; loi RAG => 502/504, giu nguyen khoa hoc
+    await this.vectorCleaner.purgeCourse(courseId);
 
     // Dọn dẹp file Cloudinary của các bài học (best-effort)
     const lessons = await this.repo.findCourseLessonsWithFiles(courseId);

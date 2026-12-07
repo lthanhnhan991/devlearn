@@ -34,7 +34,7 @@ const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
   {
     title: 'TRỢ LÝ AI',
     items: [
-      { href: '/admin/ai-documents', label: 'Tài liệu AI', roles: ['TEACHER', 'ADMIN'], enabled: false },
+      { href: '/admin/ai-documents', label: 'Tài liệu AI', roles: ['TEACHER', 'ADMIN'], enabled: true },
     ],
   },
   {
