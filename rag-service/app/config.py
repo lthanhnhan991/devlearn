@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -26,6 +27,12 @@ class Settings(BaseSettings):
     TOP_K: int = 5
     MIN_RELEVANCE: float = 0.35
     MAX_PDF_BYTES: int = 12 * 1024 * 1024
+
+    # Gom lô khi gọi Gemini Embedding (giảm số request/phút, tránh 429 RESOURCE_EXHAUSTED)
+    EMBEDDING_BATCH_SIZE: int = Field(default=25, ge=1, le=100)
+    EMBEDDING_BATCH_DELAY_MS: int = Field(default=500, ge=0)
+    EMBEDDING_MAX_RETRIES: int = Field(default=5, ge=0, le=10)
+    EMBEDDING_RETRY_MAX_WAIT_S: int = Field(default=90, ge=1)
 
     RAG_FAKE_PROVIDER: bool = False
 
