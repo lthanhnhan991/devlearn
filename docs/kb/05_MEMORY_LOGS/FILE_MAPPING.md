@@ -6,7 +6,7 @@ status: living
 tags: [mapping, traceability, client]
 related: [workflow-solo-dev, FILE_MAPPING_ADMIN, PROGRESS, agent-rules, ui-screens-client, api-contracts, plan-00-overview, adr-016-manual-type-sync]
 source: "Tổng hợp từ ui-screens-client + api-*"
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 # FILE_MAPPING (CLIENT + hạ tầng)
 
@@ -45,7 +45,7 @@ Mỗi tính năng `x` có: gọi API ở `W:services/http/x.http.ts` (`W:service
 | CL-09 | Khóa học của tôi (UC04) | C08 | `W:app/(client)/my-courses/page.tsx` | `MyCourseRow`, `LearningSummaryCard`, `Tabs` | `learning.service.ts` | `GET /me/courses`, `GET /me/learning-summary` | `A:modules/progress/` | Enrollment, Attempt | P03 | ✅ Đã test |
 | CL-10 | Làm bài kiểm tra (UC05, UC16) | C06 | `W:app/(learn)/exams/[examId]/page.tsx` | `ExamHeader`, `ExamTimer`, `QuestionNavigator`, `OptionRadio` | `exam.http.ts` | `GET /exams/:id`, `GET /exams/:id/questions`, `POST /exams/:id/attempts` | `A:modules/exams/`, `attempts/` | Exam, Question, Option, Attempt, Answer | P05 | ✅ Đã test |
 | CL-11 | Kết quả + xem lại (UC06) | C09 | `W:app/(client)/my-results/page.tsx`, `…/[attemptId]/page.tsx` | `ResultsTable`, `AttemptReview` | `exam.http.ts` | `GET /me/exam-results`, `GET /me/attempts/:id` | `A:modules/attempts/` | Attempt, Answer | P05 | ✅ Đã test |
-| CL-12 | Trợ lý AI (UC07) | C07 | `W:app/(client)/ai/page.tsx` | `ChatPanel`, `MessageBubble`, `SourceLine` | `ai-chat.service.ts` | `GET /ai/courses`, `GET …/messages`, `POST …/ask` | `A:modules/ai-chat/` | AiMessage, AiDocument | P08 | ⬜ TODO |
+| CL-12 | Trợ lý AI (UC07) | C07 | `W:app/(client)/ai/page.tsx` | `ChatPanel`, `MessageBubble`, `SourceLine` | `ai-chat.http.ts` | `GET /ai/courses`, `GET …/messages`, `POST …/ask` | `A:modules/ai-chat/` | AiMessage, AiDocument | P08 | ✅ Đã test |
 | CL-13 | Chủ đề động: tile + bộ lọc theo `topics` (UC03; [[adr-018-dynamic-topics]]) | C02, C03 | `W:app/(client)/page.tsx`, `W:app/(client)/courses/page.tsx` (điều chỉnh) | `TopicTile`, `CourseFilterSidebar`, `CourseCard` (màu `topic.color`) | `catalog.service.ts` | `GET /topics`, `GET /courses?topic=<slug>` | `A:modules/topics/`, `courses/` | Topic, Course | P02b (P02-T) | ✅ Tested |
 
 ## Hạ tầng & dịch vụ chung
@@ -58,9 +58,11 @@ Mỗi tính năng `x` có: gọi API ở `W:services/http/x.http.ts` (`W:service
 | IN-05 | `apiClient`, `AuthContext`, guards; `services/index.ts` (barrel, **chỉ trỏ vào `http/`**) | `W:lib/*`, `W:services/index.ts` | P00–P01 | ✅ Đã test |
 | IN-06 | Express skeleton: env, error handler, validate, authenticate | `A:middlewares/*`, `A:config/env.ts` | P00 | ✅ Đã test |
 | IN-07 | RAG service: ingest / query / delete / health | `R:*` | P07 | ✅ Đã test |
-| IN-08 | `rag-client`, callback `/internal`, job quét treo | `A:lib/rag-client.ts`, `A:modules/internal/`, `A:jobs/*` | P08 | ⬜ TODO |
+| IN-08 | `rag-client`, callback `/internal`, job quét treo | `A:lib/rag-client.ts`, `A:modules/internal/`, `A:jobs/*` | P08 | ✅ Đã test |
 | IN-09 | Cloudinary upload/destroy + multer | `A:lib/cloudinary.ts`, `A:middlewares/upload.ts` | P04 | ✅ Đã test |
 
 > **2026-12-05**: cột Trạng thái được đồng bộ theo xác nhận của Tech Lead — P00–P05 đã hoàn thành và kiểm thử (CL-10, CL-11 → ✅ Đã test; IN-01…IN-04, IN-06 thuộc P00 → ✅ Đã test). Các dòng còn lại giữ nguyên.
 
 > **2026-12-06**: IN-07 (RAG service, P07) → ✅ Đã test theo xác nhận của Tech Lead; callback tới `:4000` (IN-08) nối ở P08.
+
+> **2026-12-07**: CL-12 (Trợ lý AI, C07) và IN-08 (`rag-client`, callback `/internal`, job quét treo) → ✅ Đã test theo xác nhận của Tech Lead (P08). Ghi chú: C07 chỉ dành cho `STUDENT`; biến callback của rag-service là `BACKEND_CALLBACK_BASE_URL`; migration P08 là `p08_ai_document_updated_at` (`AiMessage` đã có từ `init`).

@@ -6,7 +6,7 @@ status: living
 tags: [progress, log, memory]
 related: [agent-rules, FILE_MAPPING, FILE_MAPPING_ADMIN, plan-00-overview, OPEN_QUESTIONS]
 source: "Nhật ký"
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 # PROGRESS
 
@@ -26,7 +26,7 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P06 | [[plan-phase-06-exam-admin-stats]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A04, A07, A08, `admin-exams`, `exam-stats` owner-only, seed mẫu) — Tech Lead test thực tế thành công |
 | P06b | [[plan-phase-06b-admin-course-detail]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A13, A14, `modules/course-students`, CSV UTF-8 BOM, 4 trạng thái học tập) — Tech Lead test thực tế thành công |
 | P07 | [[plan-phase-07-rag-service]] | — | ✅ | ✅ | Hoàn tất — Tech Lead test tay `curl` thành công (`rag-service/` FastAPI, ChromaDB, Gemini `google-genai`, `RAG_FAKE_PROVIDER`; `backend/src/lib/rag-client.ts`); callback tới `:4000` và đánh giá LLM thật chuyển sang P08 |
-| P08 | [[plan-phase-08-ai-chat-and-docs]] | ⬜ | ⬜ | ⬜ | |
+| P08 | [[plan-phase-08-ai-chat-and-docs]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead test thực tế (A05, C07, `modules/ai-documents` · `ai-chat` · `internal`, job quét treo, nối PDF bài học & xóa khóa, migration `p08_ai_document_updated_at`); đánh giá LLM thật (`RAG_FAKE_PROVIDER=false`) để ngỏ |
 | P09 | [[plan-phase-09-admin-dashboard-users]] | ⬜ | ⬜ | ⬜ | Đổi phạm vi: Dashboard + **Nhân sự** (A06) + đặt lại mật khẩu |
 | P09b | [[plan-phase-09b-admin-students]] | ⬜ | ⬜ | ⬜ | **Mới**: A15 Quản lý SV, A16 Hồ sơ, hồ sơ phạm vi khóa |
 | P10 | [[plan-phase-10-hardening-release]] | — | — | ⬜ | |
@@ -39,6 +39,13 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-07 · Chốt sổ Phase 08 (Tài liệu AI — Admin + Chat AI — SV, UC07/UC11) sau kiểm thử thực tế · Agent
+- **Tác vụ**: Ghi nhận hoàn thành **Phase 08** theo xác nhận của Tech Lead (typecheck/build + kiểm thử 3 cụm); đồng bộ `plan-phase-08-ai-chat-and-docs.md`, `PROGRESS.md`, `FILE_MAPPING.md` (CL-12, IN-08) và `FILE_MAPPING_ADMIN.md` (AD-10).
+- **Đã hoàn tất**: Cụm 1 (DTO, `AiDocument.updatedAt` + migration `p08_ai_document_updated_at` vì `AiMessage` đã có từ `init`, callback `/internal/ai-documents/:id/status`, job quét treo) · Cụm 2 (API `ai-documents` & `ai-chat`, `IngestDispatcher`/`VectorCleaner` nối PDF bài học, xóa module/khóa) · Cụm 3 (Frontend A05 + C07, hook làm mới định kỳ). Luồng Nạp lại → Đã nạp và truy vấn Trợ lý AI kèm nguồn trích dẫn hoạt động.
+- **Điểm phát sinh đã chốt**: biến callback là `BACKEND_CALLBACK_BASE_URL` (không phải `API_CALLBACK_BASE_URL`); mã lạ như `INGEST_FAILED` được map về `EMBEDDING_FAILED` kèm log; xóa/thay PDF khi RAG lỗi bị chặn `502/504`; A05 theo guard `admin-courses` (GV khóa của mình, ADMIN tất cả), C07 chỉ `STUDENT`.
+- **Theo dõi sau**: đánh giá/tinh chỉnh câu trả lời LLM thật khi `RAG_FAKE_PROVIDER=false` (và `CHUNK_*`, `TOP_K`, `MIN_RELEVANCE`); hướng xử lý triệt để cho `INGEST_FAILED` (sửa rag-service hoặc thêm mã thứ 6).
+- **Trạng thái**: Sẵn sàng bước sang phase tiếp theo; chờ lệnh của Tech Lead.
 
 ### 2026-12-06 · Chốt sổ Phase 07 (Dịch vụ RAG — Python/FastAPI, UC15) sau kiểm thử tay · Agent
 - **Tác vụ**: Ghi nhận hoàn thành kiểm thử tay **Phase 07** theo xác nhận của Tech Lead; đồng bộ `plan-phase-07-rag-service.md`, `PROGRESS.md` và `FILE_MAPPING.md` (IN-07).

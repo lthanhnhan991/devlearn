@@ -6,7 +6,7 @@ status: living
 tags: [mapping, traceability, admin]
 related: [plan-phase-05b-admin-ui-sync, plan-phase-06b-admin-course-detail, plan-phase-09b-admin-students, FILE_MAPPING, PROGRESS, ui-screens-admin, agent-rules, api-contracts, adr-016-manual-type-sync]
 source: "Tổng hợp từ ui-screens-admin + api-admin-*"
-updated: 2026-12-05
+updated: 2026-12-07
 ---
 # FILE_MAPPING — ADMIN
 
@@ -30,7 +30,7 @@ Quy ước trạng thái: `⬜ TODO` → `🎨 UI+Wire` → `🛠 BE done` → `
 | AD-07 | Quản lý bài kiểm tra & câu hỏi (UC10) | A04 | `…/exams/page.tsx` | `ExamList`, `QuestionEditor`, `ExamStatusControl` | `admin-exam.http.ts` | `GET/POST …/courses/:id/exams`, exam CRUD & status, question CRUD | `A:modules/exams/` | Exam, Question, Option | P06 | ✅ Đã test |
 | AD-08 | Thống kê bài kiểm tra (UC12) | A07 | `…/exam-stats/page.tsx` | `ExamStatsHeader`, `StudentResultTable` | `admin-stats.http.ts` | `GET /admin/exam-stats/exams/:id` | `A:modules/exam-stats/` | Attempt, Enrollment | P06 | ✅ Đã test |
 | AD-09 | Chi tiết bài làm SV (UC12) | A08 | `…/exam-stats/[examId]/students/[studentId]/page.tsx` | `AttemptReview`, `AttemptSelect` | `admin-stats.http.ts` | `GET …/students/:sid/attempts`, `GET …/attempts/:id` | `A:modules/exam-stats/` | Attempt, Answer | P06 | ✅ Đã test |
-| AD-10 | Tài liệu AI (UC11, UC15) | A05 | `…/ai-documents/page.tsx` | `AiDocumentTable`, `FileDropzone`, `CourseSelect` | `admin-ai-docs.service.ts` | `GET/POST /admin/ai-documents`, `POST …/reingest`, `DELETE …` | `A:modules/ai-documents/` | AiDocument | P08 | ⬜ TODO |
+| AD-10 | Tài liệu AI (UC11, UC15) | A05 | `…/ai-documents/page.tsx` | `AiDocumentsManager`, `AiDocumentTable`, `FileDropzone` | `admin-ai-docs.http.ts` | `GET/POST /admin/ai-documents`, `POST …/reingest`, `DELETE …` | `A:modules/ai-documents/` | AiDocument | P08 | ✅ Đã test |
 | AD-11 | **Nhân sự** (UC13) — *đổi từ "Người dùng" 2026-12-05* | A06 | `…/(panel)/staff/page.tsx` | `StaffTable`, `StaffFormModal`, `ConfirmDialog` | `admin-staff.service.ts` | `GET/POST /admin/staff`, `PATCH /admin/users/:id` | `A:modules/staff/`, `users/` | User, Course | P09 | ⬜ TODO |
 | AD-12 | AdminShell + sidebar + guards | A01–A08 | `…/(panel)/layout.tsx` | `AdminShell`, `AdminSidebar`, `AdminTopbar`, `InfoBanner` | — | `GET /auth/me` | — | — | P01 | ✅ Tested |
 | AD-13 | Quản lý chủ đề (thêm/sửa/sắp xếp/bật-tắt; [[adr-018-dynamic-topics]]) | A09 | `…/(panel)/topics/page.tsx` | `TopicTable`, `TopicFormModal`, `ConfirmDialog` | `admin-topic.service.ts` | `GET/POST /admin/topics`, `PATCH /admin/topics/:id`, `PUT /admin/topics/order`, `DELETE /admin/topics/:id` | `A:modules/topics/` | Topic | P04 (P02b) | ✅ Tested |
@@ -48,3 +48,4 @@ Quy ước trạng thái: `⬜ TODO` → `🎨 UI+Wire` → `🛠 BE done` → `
 - Thống kê (AD-08/09) **owner-only** — test 403 bắt buộc ([[adr-013-exam-stats-owner-only]]).
 - AD-05 với PDF tạo `ai_document` tự động ([[adr-010-unify-documents-into-ai-documents]]) — kiểm cùng AD-10.
 - Các **gap thiết kế** của từng màn: [[delta-vs-thesis]] §4.
+- **2026-12-07** — AD-10 (A05, P08) → ✅ Đã test theo xác nhận của Tech Lead. `AiDocumentsManager` dùng chung cho A05 và tab `ai-documents` của chi tiết khóa (`W:app/admin/(panel)/courses/[courseId]/ai-documents/page.tsx`); mục "Tài liệu AI" đã bật ở `features/admin/nav.ts`. Phân quyền theo guard `admin-courses`: GV chỉ thao tác trên khóa/tài liệu của mình, ADMIN thao tác tất cả. AD-05 (PDF bài học) giờ tự động ingest vào RAG; xóa/thay PDF bài học xóa vector trước (RAG lỗi ⇒ `502/504`, giữ nguyên dữ liệu).
