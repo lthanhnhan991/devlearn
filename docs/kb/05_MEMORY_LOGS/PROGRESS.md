@@ -26,7 +26,7 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P06 | [[plan-phase-06-exam-admin-stats]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A04, A07, A08, `admin-exams`, `exam-stats` owner-only, seed mẫu) — Tech Lead test thực tế thành công |
 | P06b | [[plan-phase-06b-admin-course-detail]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A13, A14, `modules/course-students`, CSV UTF-8 BOM, 4 trạng thái học tập) — Tech Lead test thực tế thành công |
 | P07 | [[plan-phase-07-rag-service]] | — | ✅ | ✅ | Hoàn tất — Tech Lead test tay `curl` thành công (`rag-service/` FastAPI, ChromaDB, Gemini `google-genai`, `RAG_FAKE_PROVIDER`; `backend/src/lib/rag-client.ts`); callback tới `:4000` và đánh giá LLM thật chuyển sang P08 |
-| P08 | [[plan-phase-08-ai-chat-and-docs]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead test thực tế (A05, C07, `modules/ai-documents` · `ai-chat` · `internal`, job quét treo, nối PDF bài học & xóa khóa, migration `p08_ai_document_updated_at`); đánh giá LLM thật (`RAG_FAKE_PROVIDER=false`) để ngỏ |
+| P08 | [[plan-phase-08-ai-chat-and-docs]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead test thực tế (A05, C07, `modules/ai-documents` · `ai-chat` · `internal`, job quét treo, nối PDF bài học & xóa khóa, migration `p08_ai_document_updated_at`); đánh giá chất lượng LLM thật để ngỏ (luồng LLM thật đã xác nhận — xem nhật ký 2026-12-07 hậu kiểm) |
 | P09 | [[plan-phase-09-admin-dashboard-users]] | ⬜ | ⬜ | ⬜ | Đổi phạm vi: Dashboard + **Nhân sự** (A06) + đặt lại mật khẩu |
 | P09b | [[plan-phase-09b-admin-students]] | ⬜ | ⬜ | ⬜ | **Mới**: A15 Quản lý SV, A16 Hồ sơ, hồ sơ phạm vi khóa |
 | P10 | [[plan-phase-10-hardening-release]] | — | — | ⬜ | |
@@ -39,6 +39,14 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-07 · Hậu kiểm Phase 08: kiểm thử thực tế & tối ưu `rag-service` với Gemini thật (`RAG_FAKE_PROVIDER=false`) · Agent
+- **Tác vụ**: Ghi nhận chặng kiểm thử thực tế sau Phase 08 theo xác nhận của Tech Lead; đồng bộ mục "Hậu kiểm thực tế với Gemini thật" vào `plan-phase-08-ai-chat-and-docs.md`. Không đổi mã `backend/`, `frontend/`.
+- **Embedding 429**: `app/core/embeddings.py`, `app/config.py`, `.env.example` — gom lô (`EMBEDDING_BATCH_SIZE=25`, `EMBEDDING_BATCH_DELAY_MS=500`, `EMBEDDING_MAX_RETRIES=5`, `EMBEDDING_RETRY_MAX_WAIT_S=90`), parse `retryDelay`, tăng dần khoảng nghỉ giữa các lô khi gặp `429 RESOURCE_EXHAUSTED` (Free Tier, `gemini-embedding-001`); theo Tech Lead, nạp thành công PDF 72 trang (109 chunks).
+- **Lệch chiều vector ChromaDB**: fake 64D so với embedding thật 3072D — xóa/tái tạo `data/chroma` khi chuyển chế độ, rồi Nạp lại tài liệu.
+- **Model LLM**: `gemini-2.5-flash` trả `404 NotFound` trên project hiện tại → `gemini-3.5-flash-lite` (`.env.example` đã đổi; mặc định trong `config.py` vẫn là `gemini-2.5-flash`, cần đồng bộ). Bổ sung log chi tiết ở `app/core/llm.py` (tên model, loại lỗi, code/status, gợi ý theo mã) khi gọi LLM thất bại; contract và mã `502` không đổi.
+- **Xác nhận luồng thực tế**: upload/Nạp lại PDF → callback `READY` → hỏi đáp trên `/ai` với LLM thật, trả lời kèm nguồn trích dẫn.
+- **Theo dõi**: PDF rất dài cộng thời gian chờ rate-limit có thể vượt ngưỡng 15 phút của job quét treo; đánh giá chất lượng/tinh chỉnh `CHUNK_*`, `TOP_K`, `MIN_RELEVANCE` còn để ngỏ; `INGEST_FAILED` chưa xử lý triệt để.
 
 ### 2026-12-07 · Chốt sổ Phase 08 (Tài liệu AI — Admin + Chat AI — SV, UC07/UC11) sau kiểm thử thực tế · Agent
 - **Tác vụ**: Ghi nhận hoàn thành **Phase 08** theo xác nhận của Tech Lead (typecheck/build + kiểm thử 3 cụm); đồng bộ `plan-phase-08-ai-chat-and-docs.md`, `PROGRESS.md`, `FILE_MAPPING.md` (CL-12, IN-08) và `FILE_MAPPING_ADMIN.md` (AD-10).
