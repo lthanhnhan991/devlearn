@@ -8,6 +8,7 @@ import {
   CourseStudentsService,
   courseStudentsService as defaultService,
 } from './course-students.service';
+import { studentsService } from '../students/students.service';
 
 export class CourseStudentsController {
   constructor(private readonly service: CourseStudentsService = defaultService) {}
@@ -60,6 +61,22 @@ export class CourseStudentsController {
       );
       res.setHeader('Cache-Control', 'no-store');
       res.status(200).send(csvContent);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getStudentCourseProfile = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const courseId = req.params.courseId as string;
+      const studentId = req.params.studentId as string;
+      const data = await studentsService.getStudentProfile(
+        req.user!.id,
+        req.user!.role as Role,
+        studentId,
+        courseId,
+      );
+      res.status(200).json({ data });
     } catch (error) {
       next(error);
     }

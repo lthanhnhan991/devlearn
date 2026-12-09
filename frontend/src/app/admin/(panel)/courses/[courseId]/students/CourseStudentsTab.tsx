@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   listAdminCourseStudents,
   exportAdminCourseStudentsCsv,
@@ -200,18 +201,19 @@ export function CourseStudentsTab({ courseId }: { courseId: string }) {
                 <th className="px-4 py-3">Điểm kiểm tra TB</th>
                 <th className="px-4 py-3">Hoạt động gần nhất</th>
                 <th className="px-4 py-3">Trạng thái</th>
+                <th className="px-4 py-3 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-xs text-slate-400">
+                  <td colSpan={9} className="p-8 text-center text-xs text-slate-400">
                     Đang tải danh sách sinh viên…
                   </td>
                 </tr>
               ) : students.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-xs text-slate-500">
+                  <td colSpan={9} className="p-8 text-center text-xs text-slate-500">
                     Không có sinh viên nào phù hợp.
                   </td>
                 </tr>
@@ -258,6 +260,14 @@ export function CourseStudentsTab({ courseId }: { courseId: string }) {
                       >
                         {LABELS.learningStatus[st.status]}
                       </span>
+                    </td>
+                    <td className="px-4 py-3.5 text-right">
+                      <Link
+                        href={`/admin/students/${st.studentId}?courseId=${courseId}`}
+                        className="text-xs font-semibold text-admin-primary hover:underline"
+                      >
+                        Xem hồ sơ
+                      </Link>
                     </td>
                   </tr>
                 ))

@@ -31,6 +31,7 @@ import {
   resolveCloudinaryResourceType,
   uploadToCloudinary,
 } from '../../lib/cloudinary';
+import { validateUploadedFile } from '../../lib/file-validation';
 import {
   AiDocumentsRepository,
   aiDocumentsRepository as defaultRepo,
@@ -194,12 +195,7 @@ export class AiDocumentsService implements IngestDispatcher, VectorCleaner {
     file: Express.Multer.File,
   ): Promise<AiDocumentDto> {
     try {
-      if (file.mimetype !== 'application/pdf') {
-        throw new AppError(ERROR_CODES.UNSUPPORTED_FILE_TYPE, 415, 'Chỉ chấp nhận tệp PDF.');
-      }
-      if (file.size > env.MAX_PDF_MB * 1024 * 1024) {
-        throw new AppError(ERROR_CODES.FILE_TOO_LARGE, 413, `Tệp PDF tối đa ${env.MAX_PDF_MB} MB.`);
-      }
+      validateUploadedFile(file, 'PDF');
 
       await this.assertCourseAccess(userId, userRole, input.courseId);
 

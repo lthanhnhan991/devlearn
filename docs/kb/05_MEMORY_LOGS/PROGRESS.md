@@ -6,7 +6,7 @@ status: living
 tags: [progress, log, memory]
 related: [agent-rules, FILE_MAPPING, FILE_MAPPING_ADMIN, plan-00-overview, OPEN_QUESTIONS]
 source: "Nhật ký"
-updated: 2026-12-07
+updated: 2026-12-09
 ---
 # PROGRESS
 
@@ -28,8 +28,8 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P07 | [[plan-phase-07-rag-service]] | — | ✅ | ✅ | Hoàn tất — Tech Lead test tay `curl` thành công (`rag-service/` FastAPI, ChromaDB, Gemini `google-genai`, `RAG_FAKE_PROVIDER`; `backend/src/lib/rag-client.ts`); callback tới `:4000` và đánh giá LLM thật chuyển sang P08 |
 | P08 | [[plan-phase-08-ai-chat-and-docs]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead test thực tế (A05, C07, `modules/ai-documents` · `ai-chat` · `internal`, job quét treo, nối PDF bài học & xóa khóa, migration `p08_ai_document_updated_at`); đánh giá chất lượng LLM thật để ngỏ (luồng LLM thật đã xác nhận — xem nhật ký 2026-12-07 hậu kiểm) |
 | P09 | [[plan-phase-09-admin-dashboard-users]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead test trên trình duyệt (A01 Dashboard `scope` ALL/OWN, A06 Nhân sự, `modules/dashboard` · `staff` · `users`, đặt lại mật khẩu tạm, seed nhân sự mẫu); phần Sinh viên chuyển P09b |
-| P09b | [[plan-phase-09b-admin-students]] | ⬜ | ⬜ | ⬜ | **Mới**: A15 Quản lý SV, A16 Hồ sơ, hồ sơ phạm vi khóa |
-| P10 | [[plan-phase-10-hardening-release]] | — | — | ⬜ | |
+| P09b | [[plan-phase-09b-admin-students]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead kiểm thử thực tế thành công (A15 Quản lý SV, A16 Hồ sơ & Thống kê học tập `scope` ALL/COURSE, khóa/mở khóa, đặt lại mật khẩu tạm, CSV) |
+| P10 | [[plan-phase-10-hardening-release]] | ✅ | ✅ | ✅ | Hoàn thành (chốt theo hướng bàn giao/outsource) — đã gia cố bảo mật/upload/CORS-Origin/RAG config & đồng bộ KB; kiểm thử production sâu hơn (load test, E2E, hạ tầng deploy) thuộc bên tiếp nhận |
 
 Ký hiệu: ⬜ chưa · 🟡 đang làm · ✅ xong · ⛔ bị chặn (ghi lý do ở Ghi chú).
 
@@ -39,6 +39,28 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-09 · Tổng kết hoàn thành Phase 10 & toàn bộ lộ trình DevLearn (P00 → P10) — Sẵn sàng bàn giao/outsource · Agent
+- **Chốt Phase 10**: Đánh dấu hoàn thành `plan-phase-10-hardening-release.md` (các mục 1–4b) theo quyết định chuyển hướng bàn giao/outsource (không thực hiện kiểm thử khắc khe chuẩn production).
+- **Tổng kết toàn dự án (P00 → P10)**:
+  - Hoàn thiện đầy đủ 3 thành phần (`frontend/` Next.js 16 App Router, `backend/` Express + Prisma + PostgreSQL, `rag-service/` FastAPI + ChromaDB + Gemini) cho cả khu vực **CLIENT** (C01–C09) và **ADMIN** (A00–A16).
+  - Đã gia cố bảo mật cốt lõi: phân quyền RBAC & owner-only (`ADR-013`, `ADR-019`), cookie `HttpOnly`/`SameSite`, kiểm tra `Origin` chống CSRF, rate limit, kiểm tra magic bytes & dung lượng file upload + dọn tệp tạm, xử lý `MulterError`, vô hiệu JWT cũ sau khi đặt lại mật khẩu (`password_changed_at`).
+  - **Lưu ý bàn giao / outsource**: Việc kiểm thử tải lớn (`EXPLAIN` > 1 000 ghi danh), kiểm thử E2E/Playwright tự động, `npm audit`, cấu hình HTTPS/reverse proxy và quy trình sao lưu `pg_dump`/ChromaDB khi vận hành sản phẩm thương mại thuộc trách nhiệm của đơn vị tiếp nhận/outsource.
+
+### 2026-12-09 · Chốt Phase 09b & Gia cố Phase 10 (Hardening & Release) · Agent
+- **Chốt Phase 09b**: Ghi nhận Tech Lead đã kiểm thử thực tế thành công toàn bộ Phase 09b (`plan-phase-09b-admin-students.md` → `[x]`, `FILE_MAPPING_ADMIN.md` AD-16/AD-17 → `✅ Đã test`).
+- **Gia cố Phase 10**:
+  - Upload & Magic Bytes (`P10-9`): Thêm `backend/src/lib/file-validation.ts` (`validateUploadedFile` kiểm tra dung lượng theo từng loại `MAX_PDF_MB`/`MAX_VIDEO_MB` và magic bytes `%PDF-`, `ftyp` MP4, `\x1A\x45\xDF\xA3` WebM); áp dụng tại `admin-content.service.ts` (đảm bảo luôn `fs.unlink` tệp tạm trong `finally`) và `ai-documents.service.ts`; xử lý `multer.MulterError` (`LIMIT_FILE_SIZE` → `413 FILE_TOO_LARGE`) trong `backend/src/middlewares/error-handler.ts`.
+  - CORS & CSRF Origin (`P10-7`): Trim danh sách `CORS_ORIGINS` và kiểm tra header `Origin` đối với các request đổi dữ liệu (`POST`/`PUT`/`PATCH`/`DELETE`) trên `/api/v1` trong `backend/src/app.ts` (`403 FORBIDDEN` nếu `Origin` không nằm trong whitelist).
+  - RAG config: Đồng bộ mặc định `GEMINI_LLM_MODEL = "gemini-3.5-flash-lite"` trong `rag-service/app/config.py` cho khớp `.env.example`.
+  - Tài liệu KB (`P10-16`): Đóng `Q-18`–`Q-28` trong `OPEN_QUESTIONS.md`, cập nhật trạng thái tổng quan `P00–P09b ✅` trong `00_INDEX.md`, cập nhật `plan-phase-10-hardening-release.md`.
+- **Trạng thái**: Sẵn sàng để Tech Lead chạy bộ lệnh kiểm tra cuối (`sync-types.sh --check`, `typecheck`, `lint`, `build`, `kb_lint.py`, `build_index.py`, `graphify update`) và nghiệm thu checklist Phase 10.
+
+### 2026-12-09 · Triển khai Phase 09b (Quản lý sinh viên A15 & Hồ sơ/Thống kê học tập A16) · Agent
+- **DTOs & Types**: Tạo `backend/src/types/dto/admin-student.ts` (và bản đồng bộ `frontend/src/types/dto/admin-student.ts`), export tại `index.ts` (`AdminStudentRowDto`, `AdminStudentSummaryDto`, `StudentProfileDto` hỗ trợ `scope: 'ALL' | 'COURSE'`, `ACTIVITY_TYPES`, `adminStudentsQuerySchema`, `adminStudentsExportQuerySchema`).
+- **Backend**: Tạo `backend/src/modules/students/` (`students.repository.ts`, `students.service.ts`, `students.controller.ts`, `students.routes.ts` có chú thích API đầu file) và mount tại `/api/v1/admin/students` trong `backend/src/app.ts` (`GET /summary`, `GET /`, `GET /export` UTF-8 BOM + rate limit 10/phút, `GET /:studentId`). Bổ sung `GET /api/v1/admin/courses/:courseId/students/:studentId` trong `course-students` dùng chung `studentsService.getStudentProfile` (ẩn thông tin nhạy cảm khi `scope: 'COURSE'`, bật `canReviewAttempts` chỉ khi giảng viên là chủ khóa). Không sửa `schema.prisma` hay `seed.ts` (dữ liệu mẫu P09/P09b đã có sẵn).
+- **Frontend**: Tạo `frontend/src/services/http/admin-student.http.ts`, bật `/admin/students` trong `frontend/src/features/admin/nav.ts`, thêm cột thao tác "Xem hồ sơ" trong `CourseStudentsTab.tsx` (A14), dựng A15 (`/admin/students` với `AdminOnlyGuard`, 4 KPI, bộ lọc sync URL, Export CSV, khóa/mở khóa, đặt lại mật khẩu tạm) và A16 (`/admin/students/[studentId]` hỗ trợ cả `scope: 'ALL'` và `?courseId=` cho `scope: 'COURSE'`, 5 KPI, bảng khóa học, bảng kết quả bài thi, dòng thời gian 20 hoạt động).
+- **Trạng thái**: Hoàn thành Bước 1 & Bước 2; chờ Tech Lead chạy `./sync-types.sh`, `typecheck`/`lint`/`build` và kiểm thử tay.
 
 ### 2026-12-07 · Chốt sổ Phase 09 (Dashboard + Quản lý nhân sự — Backend & Frontend A01/A06, UC13/UC14) sau kiểm thử trên trình duyệt · Agent
 - **Tác vụ**: Ghi nhận hoàn thành **Phase 09** theo xác nhận của Tech Lead; đồng bộ `plan-phase-09-admin-dashboard-users.md`, `PROGRESS.md` và `FILE_MAPPING_ADMIN.md` (AD-02, AD-11, AD-18). Không đổi mã `backend/`, `frontend/`, `rag-service/`.

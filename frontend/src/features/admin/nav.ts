@@ -40,7 +40,7 @@ const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
   {
     title: 'NGƯỜI DÙNG',
     items: [
-      { href: '/admin/students', label: 'Sinh viên', roles: ['ADMIN'], enabled: false },
+      { href: '/admin/students', label: 'Sinh viên', roles: ['ADMIN'], enabled: true },
       { href: '/admin/staff', label: 'Nhân sự', roles: ['ADMIN'], enabled: true },
     ],
   },

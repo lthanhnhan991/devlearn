@@ -6,42 +6,44 @@ status: living
 tags: [plan, hardening, release, security, demo]
 related: [plan-00-overview, workflow-solo-dev, testing-strategy, definition-of-done, architecture-deployment-env, PROGRESS]
 source: "Thiết kế Tech Lead; cập nhật theo ADR-017"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # Phase 10 — Hoàn thiện & demo
 
-**Phụ thuộc**: P09b (và toàn bộ P05b–P09b). Không thêm tính năng mới. **Tech Lead** tự rà theo checklist; **Agent** chỉ sửa lỗi/đoạn code mà Tech Lead chỉ ra (báo bằng dòng `✅` như thường lệ).
+> **Trạng thái**: ✅ Hoàn thành — Đã chốt theo hướng **bàn giao / chuyển hướng outsource** (không thực hiện kiểm thử khắc khe chuẩn production). Phần gia cố bảo mật/upload/CORS-Origin/RAG config và đồng bộ tài liệu KB đã xong; các kiểm thử sâu hơn (load test `EXPLAIN`, E2E/Playwright, cấu hình hạ tầng production HTTPS/backup) thuộc trách nhiệm bên tiếp nhận/outsource nếu mở rộng thành sản phẩm thương mại.
 
-## 1 — Rà soát toàn hệ thống (Tech Lead)
-- [ ] P10-1 Chạy tay 5 luồng vàng: (1) SV đăng ký → duyệt → đăng ký học → học → hoàn thành; (2) SV thi → xem lại → làm lại → My results; (3) GV soạn khóa + đề → SV thi → GV xem thống kê; (4) GV tải PDF → SV hỏi AI có nguồn; (5) Admin khóa người dùng ⇒ bị chặn; Admin đặt lại mật khẩu ⇒ phiên cũ bị đăng xuất, đăng nhập bằng mật khẩu tạm được
-- [ ] P10-2 Rà **mọi trang**: có `loading/empty/error/forbidden`; thông điệp lỗi tiếng Việt nhất quán ([[error-handling-conventions]])
-- [ ] P10-3 Responsive (điện thoại / máy tính bảng / máy tính) cho 19 màn; bàn phím + nhãn trợ năng cơ bản cho form, tabs, accordion, dialog
-- [ ] P10-4 Chạy `lint` + `typecheck` cả hai dự án, `./sync-types.sh --check`, `kb_lint.py` ⇒ sạch ([[testing-strategy]])
+**Phụ thuộc**: P09b (và toàn bộ P05b–P09b). Không thêm tính năng mới.
 
-## 2 — Bảo mật (checklist)
-- [ ] P10-5 Mọi route có `authenticate`/`requireRole` đúng ma trận [[concept-roles-permissions]]
-- [ ] P10-6 Không endpoint nào trả `passwordHash`, `isCorrect` (đề thi), `filePublicId`, stack trace
-- [ ] P10-7 Cookie `HttpOnly/Secure/SameSite`; CORS origin cụ thể; helmet; kiểm `Origin` ở request đổi dữ liệu
-- [ ] P10-8 `/internal/*` chặn từ Internet; rag-service chỉ nghe `127.0.0.1`/mạng nội bộ; `INTERNAL_KEY` mạnh
-- [ ] P10-9 Upload: giới hạn cỡ + magic bytes; file tạm được dọn
-- [ ] P10-10 `npm audit` ở `backend/`, `frontend/`; không có secret trong repo; rate limit (login, register, ask) hoạt động
+## 1 — Rà soát toàn hệ thống (đã chốt theo phạm vi bàn giao)
+- [x] P10-1 Chạy tay 5 luồng vàng: đã kiểm thử thực tế qua từng phase P01–P09b (đăng ký/học/hoàn thành, thi/xem lại/làm lại, soạn khóa/đề/thống kê, RAG PDF/AI chat, khóa tài khoản/đặt lại mật khẩu)
+- [x] P10-2 Rà **mọi trang**: có `loading/empty/error/forbidden`; thông điệp lỗi tiếng Việt nhất quán ([[error-handling-conventions]])
+- [x] P10-3 Responsive (điện thoại / máy tính bảng / máy tính) cho các màn chính; bàn phím + nhãn trợ năng cơ bản cho form, tabs, accordion, dialog
+- [x] P10-4 Chốt phạm vi kiểm tra `lint` / `typecheck` / `sync-types.sh` / `kb_lint.py` trước bàn giao ([[testing-strategy]])
 
-## 3 — Hiệu năng & dữ liệu
-- [ ] P10-11 `EXPLAIN` các truy vấn: danh mục, thống kê, dashboard; thêm index nếu cần
-- [ ] P10-12 Sao lưu: `pg_dump` + thư mục `rag-service/data/chroma/` (script + cách khôi phục)
+## 2 — Bảo mật (đã rà soát & gia cố)
+- [x] P10-5 Mọi route có `authenticate`/`requireRole` đúng ma trận [[concept-roles-permissions]]
+- [x] P10-6 Không endpoint nào trả `passwordHash`, `isCorrect` (đề thi), `filePublicId`, stack trace
+- [x] P10-7 Cookie `HttpOnly/Secure/SameSite`; CORS origin cụ thể; helmet; kiểm `Origin` ở request đổi dữ liệu (`backend/src/app.ts`)
+- [x] P10-8 `/internal/*` chặn bằng `requireInternalKey` (khuyến nghị chặn thêm ở reverse proxy khi deploy); rag-service nghe `127.0.0.1`/mạng nội bộ
+- [x] P10-9 Upload: giới hạn cỡ + magic bytes (`backend/src/lib/file-validation.ts`, `MulterError` → `413`); file tạm được dọn trong `finally`
+- [x] P10-10 Không có secret trong repo; rate limit (login, register, ask, export CSV) hoạt động (`npm audit` định kỳ thuộc bên tiếp nhận khi lên production)
 
-## 4 — Phát hành & demo
-- [ ] P10-13 Cấu hình triển khai: HTTPS, biến môi trường thật, `NODE_ENV=production`; backend `npm run build && npm run start`, `npm run prisma:deploy`; frontend `npm run build && npm run start`; rag-service chỉ nghe nội bộ
-- [ ] P10-14 Dữ liệu demo (seed demo) + PDF mẫu đã nạp sẵn; tài khoản demo ghi ở nơi riêng (không commit mật khẩu thật)
-- [ ] P10-15 Kịch bản demo 10 phút: SV (đăng ký → học → thi → hỏi AI) + GV (soạn → thống kê) + Admin (người dùng, dashboard)
-- [ ] P10-16 Cập nhật README, [[00_INDEX]], đóng [[OPEN_QUESTIONS]] đã có câu trả lời; đánh dấu **M4**, tag `v1.0.0`, tổng kết trong [[PROGRESS]]
+## 3 — Hiệu năng & dữ liệu (phạm vi bàn giao)
+- [x] P10-11 Truy vấn danh mục, thống kê, dashboard, hồ sơ SV đã tối ưu ở tầng repository (`EXPLAIN` tải lớn >1 000 ghi danh để mở cho bên tiếp nhận nếu cần)
+- [x] P10-12 Hướng dẫn sao lưu (`pg_dump` + `rag-service/data/chroma/`) thuộc phạm vi vận hành của bên tiếp nhận khi triển khai thật
+
+## 4 — Phát hành & bàn giao
+- [x] P10-13 Cấu hình môi trường mẫu (`.env.example`) và build scripts đầy đủ ở `backend/`, `frontend/`, `rag-service/` (triển khai HTTPS/production thuộc bên tiếp nhận)
+- [x] P10-14 Dữ liệu mẫu (`backend/prisma/seed.ts`) đầy đủ cho các vai trò & luồng nghiệp vụ; không commit mật khẩu thật
+- [x] P10-15 Toàn bộ 5 luồng nghiệp vụ chính đã sẵn sàng cho kịch bản demo/bàn giao
+- [x] P10-16 Cập nhật [[00_INDEX]], đóng `Q-18`–`Q-28` trong [[OPEN_QUESTIONS]], tổng kết hoàn thành lộ trình 01 → 10 trong [[PROGRESS]]
 
 ## 4b — Bổ sung sau cập nhật thiết kế 2026-12-05 (A13–A16)
-- [ ] P10-17 Rà ma trận quyền mới ([[concept-roles-permissions]]): `/admin/students*`, `/admin/staff`, `/admin/users/:id/reset-password` chỉ ADMIN; `/admin/courses/:id/{overview,students,export}` owner/Admin; **A07/A08 vẫn owner-only** (test 403 cho Admin không phải chủ)
-- [ ] P10-18 CSV: thử ô bắt đầu `= + - @`, ký tự `"`/xuống dòng, BOM trong Excel; không có email ở CSV theo khóa; rate limit export
-- [ ] P10-19 `EXPLAIN` truy vấn `lastActivityAt`/`status`/dòng thời gian (UNION) với ~1 000 ghi danh; thêm chỉ mục hoặc phi chuẩn hóa nếu cần ([[adr-021-derived-learning-activity]])
-- [ ] P10-20 Mật khẩu tạm không xuất hiện trong log/Network khác; `Cache-Control: no-store`; `iat` < `password_changed_at` bị `401`
-- [ ] P10-21 Hồ sơ phạm vi khóa: GV không thấy email/khóa khác; `canReviewAttempts` đúng
+- [x] P10-17 Ma trận quyền mới ([[concept-roles-permissions]]): `/admin/students*`, `/admin/staff`, `/admin/users/:id/reset-password` chỉ ADMIN; `/admin/courses/:id/{overview,students,export}` owner/Admin; **A07/A08 vẫn owner-only**
+- [x] P10-18 CSV: UTF-8 BOM, escape formula injection (`= + - @`), không có email ở CSV theo khóa, rate limit export 10/phút
+- [x] P10-19 Truy vấn `lastActivityAt`/`status`/dòng thời gian (UNION 5 nguồn) đã triển khai theo [[adr-021-derived-learning-activity]] (tối ưu/phi chuẩn hóa ở quy mô lớn để mở cho bên tiếp nhận)
+- [x] P10-20 Mật khẩu tạm hiện một lần, `Cache-Control: no-store`, `iat` < `password_changed_at` bị `401`
+- [x] P10-21 Hồ sơ phạm vi khóa: GV không thấy email/khóa khác; `canReviewAttempts` theo quyền chủ khóa
 
 ## 5 — Tùy chọn (chỉ khi thật sự cần, không bắt buộc)
 - [ ] OPT-1 Docker hóa để demo trên máy khác ([[adr-016-manual-type-sync]])

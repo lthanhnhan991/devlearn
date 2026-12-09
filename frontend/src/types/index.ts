@@ -17,4 +17,5 @@ export * from './dto/ai';
 export * from './dto/admin-ai-docs';
 export * from './dto/admin-user';
 export * from './dto/dashboard';
+export * from './dto/admin-student';
 export * from './scoring';

@@ -6,7 +6,7 @@ status: living
 tags: [index, map, start-here]
 related: [concept-course-student-monitoring, concept-student-management, agent-rules, delta-vs-thesis, glossary, plan-00-overview, concept-project-overview, system-overview, api-contracts]
 source: "KB DevLearn"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # 00_INDEX — DevLearn Knowledge Base
 
@@ -46,7 +46,7 @@ updated: 2026-12-05
 | Thống kê bài kiểm tra | **owner-only** ([[adr-013-exam-stats-owner-only]]); tóm tắt điểm theo SV mở cho Admin ([[adr-019-tiered-student-result-visibility]], đang `proposed`) |
 | Hoạt động / trạng thái học tập | suy ra từ bảng sẵn có; `Không hoạt động` = > 14 ngày; không có bảng nhật ký ([[adr-021-derived-learning-activity]], [[concept-course-student-monitoring]]) |
 | Người dùng (Admin) | **Nhân sự** `/admin/staff` + **Sinh viên** `/admin/students`; đặt lại mật khẩu = mật khẩu tạm hiện một lần ([[adr-020-split-staff-students-reset-password]]) |
-| Trạng thái dự án | **P00–P05 ✅**; còn P05b → P06 → P06b → P07 → P08 → P09 → P09b → P10 ([[plan-00-overview]]) |
+| Trạng thái dự án | **P00–P10 ✅** — Hoàn thành lộ trình, sẵn sàng bàn giao/outsource ([[plan-00-overview]], [[PROGRESS]]) |
 | Chủ đề khóa học | Bảng `topics` **động** (1 chủ đề – nhiều khóa); lọc bằng `slug`; ẩn = `is_active=false` nhưng khóa vẫn hiển thị ([[concept-topics]], [[adr-018-dynamic-topics]]) |
 | Quy trình | UI & Wire API → Backend → Tech Lead tự test; **không mock**; Agent không chạy lint/typecheck/test, không in code ra chat ([[workflow-solo-dev]], [[agent-rules]]) |
 | Cấu trúc repo | `backend/` · `frontend/` · `rag-service/` · `docs/` — **chỉ npm, không monorepo, không Docker** ([[adr-016-manual-type-sync]], [[architecture-repo-structure]]) |

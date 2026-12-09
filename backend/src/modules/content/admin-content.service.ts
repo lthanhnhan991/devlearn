@@ -18,6 +18,7 @@
  */
 
 import fs from 'fs';
+import { validateUploadedFile } from '../../lib/file-validation';
 import { AppError, ERROR_CODES } from '../../types/errors';
 import type { Role } from '../../types/constants';
 import type {
@@ -361,34 +362,31 @@ export class AdminContentService {
     lessonId: string,
     file: Express.Multer.File,
   ): Promise<UploadResultDto> {
-    const lesson = await this.assertLessonOwner(userId, userRole, lessonId);
-
-    const isVideo = lesson.contentType === 'VIDEO';
-    const folder = isVideo ? 'devlearn/videos' : 'devlearn/documents';
-    const resourceType = isVideo ? 'video' : 'image';
-
-    // Thay PDF da co ban ghi AI: xoa vector cu truoc (loi RAG => 502/504, giu nguyen tep va ban ghi)
-    const existingAiDocId = !isVideo && lesson.aiDocument ? lesson.aiDocument.id : null;
-    if (existingAiDocId) {
-      try {
-        await this.vectorCleaner.deleteDocumentVectors(existingAiDocId);
-      } catch (err) {
-        fs.unlink(file.path, () => {});
-        throw err;
-      }
-    }
-
-    // Xóa file cũ nếu có (dựa theo URL thực tế để xóa đúng cả file raw cũ lẫn image/video mới)
-    if (lesson.filePublicId) {
-      await destroyFromCloudinary(
-        lesson.filePublicId,
-        resolveCloudinaryResourceType(lesson.fileUrl, lesson.contentType),
-      );
-    }
-
-    // Upload lên Cloudinary (PDF upload dưới resource_type 'image' + format 'pdf' để xem inline được)
-    let uploadRes;
     try {
+      const lesson = await this.assertLessonOwner(userId, userRole, lessonId);
+
+      const isVideo = lesson.contentType === 'VIDEO';
+      validateUploadedFile(file, isVideo ? 'VIDEO' : 'PDF');
+
+      const folder = isVideo ? 'devlearn/videos' : 'devlearn/documents';
+      const resourceType = isVideo ? 'video' : 'image';
+
+      // Thay PDF da co ban ghi AI: xoa vector cu truoc (loi RAG => 502/504, giu nguyen tep va ban ghi)
+      const existingAiDocId = !isVideo && lesson.aiDocument ? lesson.aiDocument.id : null;
+      if (existingAiDocId) {
+        await this.vectorCleaner.deleteDocumentVectors(existingAiDocId);
+      }
+
+      // Xóa file cũ nếu có (dựa theo URL thực tế để xóa đúng cả file raw cũ lẫn image/video mới)
+      if (lesson.filePublicId) {
+        await destroyFromCloudinary(
+          lesson.filePublicId,
+          resolveCloudinaryResourceType(lesson.fileUrl, lesson.contentType),
+        );
+      }
+
+      // Upload lên Cloudinary (PDF upload dưới resource_type 'image' + format 'pdf' để xem inline được)
+      let uploadRes;
       try {
         uploadRes = await uploadToCloudinary(file.path, folder, resourceType, isVideo ? undefined : 'pdf');
       } catch (err) {
@@ -396,65 +394,65 @@ export class AdminContentService {
         if (existingAiDocId) await this.repo.deleteAiDocument(existingAiDocId);
         throw err;
       }
-    } finally {
-      // Dọn tệp tạm trên đĩa
-      fs.unlink(file.path, () => {});
-    }
 
-    // Nếu là PDF, tự động nạp hoặc cập nhật bản ghi ai_documents
-    let createdAiDoc = null;
-    if (!isVideo) {
-      createdAiDoc = await this.repo.upsertAiDocument({
-        courseId: lesson.module.course.id,
-        lessonId: lesson.id,
-        userId,
-        fileName: file.originalname,
+      // Nếu là PDF, tự động nạp hoặc cập nhật bản ghi ai_documents
+      let createdAiDoc = null;
+      if (!isVideo) {
+        createdAiDoc = await this.repo.upsertAiDocument({
+          courseId: lesson.module.course.id,
+          lessonId: lesson.id,
+          userId,
+          fileName: file.originalname,
+          fileUrl: uploadRes.secure_url,
+          filePublicId: uploadRes.public_id,
+          status: 'PENDING',
+        });
+      }
+
+      const updatedLesson = await this.repo.updateLessonFile(lessonId, {
         fileUrl: uploadRes.secure_url,
         filePublicId: uploadRes.public_id,
-        status: 'PENDING',
+        durationSeconds: uploadRes.duration ?? lesson.durationSeconds,
       });
-    }
 
-    const updatedLesson = await this.repo.updateLessonFile(lessonId, {
-      fileUrl: uploadRes.secure_url,
-      filePublicId: uploadRes.public_id,
-      durationSeconds: uploadRes.duration ?? lesson.durationSeconds,
-    });
+      // Nap PDF vao RAG (khong lam hong luot upload neu RAG loi: ban ghi chuyen FAILED/RAG_UNREACHABLE)
+      let aiState: AiDocumentState | null = null;
+      if (createdAiDoc) {
+        aiState = await this.ingestDispatcher.dispatchIngest(createdAiDoc.id);
+      }
 
-    // Nap PDF vao RAG (khong lam hong luot upload neu RAG loi: ban ghi chuyen FAILED/RAG_UNREACHABLE)
-    let aiState: AiDocumentState | null = null;
-    if (createdAiDoc) {
-      aiState = await this.ingestDispatcher.dispatchIngest(createdAiDoc.id);
-    }
-
-    return {
-      lesson: {
-        id: updatedLesson.id,
-        moduleId: updatedLesson.moduleId,
-        title: updatedLesson.title,
-        contentType: updatedLesson.contentType,
-        fileUrl: updatedLesson.fileUrl,
-        durationSeconds: updatedLesson.durationSeconds,
-        position: updatedLesson.position,
-        isPublished: updatedLesson.isPublished,
-        aiDocument: updatedLesson.aiDocument
-          ? { id: updatedLesson.aiDocument.id, status: aiState?.status ?? updatedLesson.aiDocument.status }
+      return {
+        lesson: {
+          id: updatedLesson.id,
+          moduleId: updatedLesson.moduleId,
+          title: updatedLesson.title,
+          contentType: updatedLesson.contentType,
+          fileUrl: updatedLesson.fileUrl,
+          durationSeconds: updatedLesson.durationSeconds,
+          position: updatedLesson.position,
+          isPublished: updatedLesson.isPublished,
+          aiDocument: updatedLesson.aiDocument
+            ? { id: updatedLesson.aiDocument.id, status: aiState?.status ?? updatedLesson.aiDocument.status }
+            : null,
+        },
+        aiDocument: createdAiDoc
+          ? {
+              id: createdAiDoc.id,
+              courseId: createdAiDoc.courseId,
+              courseTitle: lesson.module.course.title,
+              lessonId: lesson.id,
+              fileName: createdAiDoc.fileName,
+              fileUrl: createdAiDoc.fileUrl,
+              status: aiState?.status ?? createdAiDoc.status,
+              errorMessage: aiState ? aiState.errorMessage : createdAiDoc.errorMessage,
+              uploadedAt: createdAiDoc.uploadedAt.toISOString(),
+            }
           : null,
-      },
-      aiDocument: createdAiDoc
-        ? {
-            id: createdAiDoc.id,
-            courseId: createdAiDoc.courseId,
-            courseTitle: lesson.module.course.title,
-            lessonId: lesson.id,
-            fileName: createdAiDoc.fileName,
-            fileUrl: createdAiDoc.fileUrl,
-            status: aiState?.status ?? createdAiDoc.status,
-            errorMessage: aiState ? aiState.errorMessage : createdAiDoc.errorMessage,
-            uploadedAt: createdAiDoc.uploadedAt.toISOString(),
-          }
-        : null,
-    };
+      };
+    } finally {
+      // Dọn tệp tạm trên đĩa trong mọi trường hợp
+      fs.unlink(file.path, () => {});
+    }
   }
 }
 

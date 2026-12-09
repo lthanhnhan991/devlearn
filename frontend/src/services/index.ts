@@ -16,6 +16,7 @@ export * from './http/admin-ai-docs.http';
 export * from './http/ai-chat.http';
 export * from './http/dashboard.http';
 export * from './http/admin-staff.http';
+export * from './http/admin-student.http';
 export { authHttp };
 
 export const authService: AuthService = authHttp;

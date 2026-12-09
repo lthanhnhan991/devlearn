@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
+import multer from 'multer';
 import { ZodError } from 'zod';
 import { AppError, ERROR_CODES } from '../types/errors';
 
@@ -39,6 +40,23 @@ export function errorHandler(
         code: ERROR_CODES.VALIDATION_ERROR,
         message: 'Dữ liệu không hợp lệ.',
         details,
+      },
+    });
+  }
+
+  if (err instanceof multer.MulterError) {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({
+        error: {
+          code: ERROR_CODES.FILE_TOO_LARGE,
+          message: 'Dung lượng tệp vượt quá giới hạn cho phép.',
+        },
+      });
+    }
+    return res.status(400).json({
+      error: {
+        code: ERROR_CODES.VALIDATION_ERROR,
+        message: 'Tệp tải lên không hợp lệ.',
       },
     });
   }

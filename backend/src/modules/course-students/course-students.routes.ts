@@ -4,8 +4,9 @@
  * ============================================================================
  * Danh sách API:
  * - GET /api/v1/admin/courses/:courseId/overview        : Tổng quan khóa học (4 thẻ, phân bố tiến độ, cấu trúc)
- * - GET /api/v1/admin/courses/:courseId/students        : Danh sách sinh viên đã đăng ký (tìm, lọc trạng thái, phân trang)
- * - GET /api/v1/admin/courses/:courseId/students/export : Xuất bảng điểm CSV (UTF-8 BOM, rate limit 10/phút/user)
+ * - GET /api/v1/admin/courses/:courseId/students              : Danh sách sinh viên đã đăng ký (tìm, lọc trạng thái, phân trang)
+ * - GET /api/v1/admin/courses/:courseId/students/export       : Xuất bảng điểm CSV (UTF-8 BOM, rate limit 10/phút/user)
+ * - GET /api/v1/admin/courses/:courseId/students/:studentId   : Hồ sơ học tập sinh viên trong phạm vi khóa (TEACHER chủ khóa / ADMIN)
  * ============================================================================
  */
 
@@ -49,4 +50,8 @@ adminCourseStudentsRouter.get(
   '/:courseId/students/export',
   exportRateLimit,
   courseStudentsController.exportStudentsCsv,
+);
+adminCourseStudentsRouter.get(
+  '/:courseId/students/:studentId',
+  courseStudentsController.getStudentCourseProfile,
 );
