@@ -1,4 +1,5 @@
 import { prisma } from '../../lib/prisma';
+import { computeCompletionRate } from '../../lib/completion-rate';
 
 export class PublicRepository {
   async getStats() {
@@ -19,10 +20,7 @@ export class PublicRepository {
         }),
       ]);
 
-    const completionRate =
-      totalEnrollments > 0
-        ? Math.round((completedEnrollments / totalEnrollments) * 100 * 10) / 10
-        : 0;
+    const completionRate = computeCompletionRate(completedEnrollments, totalEnrollments);
 
     return {
       courseCount,

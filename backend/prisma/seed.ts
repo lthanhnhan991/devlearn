@@ -77,6 +77,33 @@ async function main() {
     },
   });
 
+  // Nhân sự mẫu cho A06 (P09): GV chưa phụ trách khóa nào + GV bị khóa
+  await prisma.user.upsert({
+    where: { email: 'teacher3@edu.vn' },
+    update: {},
+    create: {
+      id: SEED_IDS.teacher3,
+      email: 'teacher3@edu.vn',
+      fullName: 'Ngô Bảo Trân',
+      passwordHash: hash,
+      role: Role.TEACHER,
+      status: UserStatus.ACTIVE,
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: 'teacher.locked@edu.vn' },
+    update: {},
+    create: {
+      id: SEED_IDS.lockedTeacher,
+      email: 'teacher.locked@edu.vn',
+      fullName: 'Giảng viên bị khóa',
+      passwordHash: hash,
+      role: Role.TEACHER,
+      status: UserStatus.LOCKED,
+    },
+  });
+
   const sampleStudents = [];
   for (let i = 2; i <= 12; i++) {
     const num = i.toString().padStart(2, '0');
@@ -93,6 +120,27 @@ async function main() {
       },
     });
     sampleStudents.push(sv);
+  }
+
+  // last_login_at đa dạng (P09): chỉ điền khi còn null để không ghi đè lần đăng nhập thật
+  // (teacher3 để null = chưa từng đăng nhập)
+  const loginDayMs = 24 * 60 * 60 * 1000;
+  const loginSamples: Array<[string, number]> = [
+    ['admin@edu.vn', 0],
+    ['teacher@edu.vn', 1],
+    ['teacher2@edu.vn', 3],
+    ['teacher.locked@edu.vn', 30],
+    ['na@stu.edu.vn', 0],
+    ['locked@stu.edu.vn', 45],
+    ['sv02@stu.edu.vn', 2],
+    ['sv03@stu.edu.vn', 5],
+    ['sv04@stu.edu.vn', 20],
+  ];
+  for (const [email, daysAgo] of loginSamples) {
+    await prisma.user.updateMany({
+      where: { email, lastLoginAt: null },
+      data: { lastLoginAt: new Date(Date.now() - daysAgo * loginDayMs) },
+    });
   }
 
   // 1.5 Topics (P02b — ADR-018)

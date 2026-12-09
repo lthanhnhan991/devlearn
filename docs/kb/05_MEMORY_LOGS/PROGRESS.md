@@ -27,7 +27,7 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P06b | [[plan-phase-06b-admin-course-detail]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A13, A14, `modules/course-students`, CSV UTF-8 BOM, 4 trạng thái học tập) — Tech Lead test thực tế thành công |
 | P07 | [[plan-phase-07-rag-service]] | — | ✅ | ✅ | Hoàn tất — Tech Lead test tay `curl` thành công (`rag-service/` FastAPI, ChromaDB, Gemini `google-genai`, `RAG_FAKE_PROVIDER`; `backend/src/lib/rag-client.ts`); callback tới `:4000` và đánh giá LLM thật chuyển sang P08 |
 | P08 | [[plan-phase-08-ai-chat-and-docs]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead test thực tế (A05, C07, `modules/ai-documents` · `ai-chat` · `internal`, job quét treo, nối PDF bài học & xóa khóa, migration `p08_ai_document_updated_at`); đánh giá chất lượng LLM thật để ngỏ (luồng LLM thật đã xác nhận — xem nhật ký 2026-12-07 hậu kiểm) |
-| P09 | [[plan-phase-09-admin-dashboard-users]] | ⬜ | ⬜ | ⬜ | Đổi phạm vi: Dashboard + **Nhân sự** (A06) + đặt lại mật khẩu |
+| P09 | [[plan-phase-09-admin-dashboard-users]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead test trên trình duyệt (A01 Dashboard `scope` ALL/OWN, A06 Nhân sự, `modules/dashboard` · `staff` · `users`, đặt lại mật khẩu tạm, seed nhân sự mẫu); phần Sinh viên chuyển P09b |
 | P09b | [[plan-phase-09b-admin-students]] | ⬜ | ⬜ | ⬜ | **Mới**: A15 Quản lý SV, A16 Hồ sơ, hồ sơ phạm vi khóa |
 | P10 | [[plan-phase-10-hardening-release]] | — | — | ⬜ | |
 
@@ -39,6 +39,14 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-07 · Chốt sổ Phase 09 (Dashboard + Quản lý nhân sự — Backend & Frontend A01/A06, UC13/UC14) sau kiểm thử trên trình duyệt · Agent
+- **Tác vụ**: Ghi nhận hoàn thành **Phase 09** theo xác nhận của Tech Lead; đồng bộ `plan-phase-09-admin-dashboard-users.md`, `PROGRESS.md` và `FILE_MAPPING_ADMIN.md` (AD-02, AD-11, AD-18). Không đổi mã `backend/`, `frontend/`, `rag-service/`.
+- **Backend (Cụm 1)**: `GET /admin/dashboard` (ADMIN `scope=ALL`, TEACHER `scope=OWN`, tổng hợp bằng COUNT/GROUP BY), `GET/POST /admin/staff`, `PATCH /admin/users/:userId`, `POST /admin/users/:userId/reset-password` (mật khẩu tạm `crypto.randomInt`, bcrypt 12, `password_changed_at`, `no-store`); mã lỗi `CANNOT_MODIFY_SELF`, `ROLE_CHANGE_NOT_ALLOWED`; `lib/completion-rate.ts` dùng chung với `/public/stats`; seed `teacher3@edu.vn`, `teacher.locked@edu.vn` và `last_login_at` đa dạng; `tsc --noEmit` và `./sync-types.sh` chạy sạch, không đổi schema/migration.
+- **Frontend**: A01 (thẻ thống kê, `CompletionBarChart` CSS thuần, `recentActivities`, chip phạm vi dữ liệu) và A06 (`AdminOnlyGuard`; tìm kiếm/lọc/phân trang qua URL; thêm nhân sự; sửa tên/vai trò; khóa/mở khóa; đặt lại mật khẩu tạm hiện một lần); mục sidebar Nhân sự đã bật; component dùng chung cho P09b (`ResetPasswordDialog`, `TempPasswordModal`, `ConfirmDialog`, `AdminDialog`, `AdminPager`).
+- **Điểm phát sinh đã chốt**: `courseCount` tính mọi trạng thái khóa; biểu đồ `LEFT JOIN` nên khóa chưa có ghi danh vẫn hiện 0%; cảnh báo "hạ vai trò" áp dụng khi Teacher có `managedCourseCount > 0` đổi sang vai trò khác; nhãn trạng thái tài khoản đặt tạm ở `features/admin/staff-labels.ts` (G-24).
+- **Theo dõi**: hai Admin có thể khóa nhau cùng lúc (race hiếm); hộp thoại chưa có focus trap; Q-24 (buộc đổi mật khẩu sau khi đặt lại) còn mở; Backend cho Sinh viên (`GET /admin/students`, hồ sơ) chưa có.
+- **Trạng thái**: Sẵn sàng sang **Phase 09b (Quản lý sinh viên)**; chờ lệnh của Tech Lead.
 
 ### 2026-12-07 · Hậu kiểm Phase 08: kiểm thử thực tế & tối ưu `rag-service` với Gemini thật (`RAG_FAKE_PROVIDER=false`) · Agent
 - **Tác vụ**: Ghi nhận chặng kiểm thử thực tế sau Phase 08 theo xác nhận của Tech Lead; đồng bộ mục "Hậu kiểm thực tế với Gemini thật" vào `plan-phase-08-ai-chat-and-docs.md`. Không đổi mã `backend/`, `frontend/`.

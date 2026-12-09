@@ -1,6 +1,13 @@
 export const ROLES = ['STUDENT', 'TEACHER', 'ADMIN'] as const;
 export type Role = (typeof ROLES)[number];
 
+/** Vai trò nhân sự (A06): Admin chỉ tạo/đổi giữa hai vai trò này (ADR-020). */
+export const STAFF_ROLES = ['TEACHER', 'ADMIN'] as const;
+export type StaffRole = (typeof STAFF_ROLES)[number];
+
+export const USER_STATUSES = ['ACTIVE', 'LOCKED'] as const;
+export type UserStatus = (typeof USER_STATUSES)[number];
+
 export const TOPIC_ICON_KEYS = [
   'code',
   'database',

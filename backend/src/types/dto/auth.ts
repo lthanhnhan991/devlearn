@@ -5,7 +5,7 @@ import { ROLES } from '../constants';
 export const STUDENT_CODE_PATTERN = /^[A-Za-z0-9]{4,20}$/;
 
 /** Email: trim + lowercase trước khi kiểm tra (api-auth, "Ghi chú triển khai"). */
-const emailSchema = z
+export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
@@ -14,7 +14,7 @@ const emailSchema = z
   .pipe(z.email({ error: 'Email không hợp lệ.' }));
 
 /** Mật khẩu đăng ký: ≥ 8 ký tự, có chữ và số (concept-auth, U-15). */
-const passwordSchema = z
+export const passwordSchema = z
   .string()
   .min(8, 'Mật khẩu tối thiểu 8 ký tự.')
   .regex(/[A-Za-z]/, 'Mật khẩu phải có ít nhất một chữ cái.')

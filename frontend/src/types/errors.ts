@@ -49,4 +49,7 @@ export const ERROR_CODES = {
   // Mã lỗi tài liệu AI & chat (Phase 08 — api-admin-ai-docs, api-ai-chat)
   NO_READY_DOCUMENTS: 'NO_READY_DOCUMENTS',
   DOCUMENT_BUSY: 'DOCUMENT_BUSY',
+  // Mã lỗi quản trị nhân sự (Phase 09 — api-admin-users-dashboard, ADR-020)
+  CANNOT_MODIFY_SELF: 'CANNOT_MODIFY_SELF',
+  ROLE_CHANGE_NOT_ALLOWED: 'ROLE_CHANGE_NOT_ALLOWED',
 } as const;
