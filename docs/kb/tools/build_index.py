@@ -29,10 +29,16 @@ def build() -> str:
     lines: list[str] = []
     for d in sorted(p for p in ROOT.iterdir() if p.is_dir() and re.match(r"\d\d_", p.name)):
         lines.append(f"### `{d.name}/` — {TITLES.get(d.name, '')}")
+        cancelled: list[str] = []
         for f in sorted(d.glob("*.md")):
             if f.stem == "00_INDEX":
                 continue
+            if re.search(r"^status:\s*cancelled\s*$", f.read_text(encoding="utf-8"), re.M):
+                cancelled.append(f"[[{f.stem}]]")
+                continue
             lines.append(f"- [[{f.stem}]] — {title_of(f)}")
+        if cancelled:
+            lines.append("- ⛔ Đã hủy (bia mộ, ADR-022): " + " · ".join(cancelled))
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 

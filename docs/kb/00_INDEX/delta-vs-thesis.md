@@ -4,11 +4,13 @@ title: Lệch so với Đồ án — mâu thuẫn, bổ sung schema, giả đị
 type: index
 status: living
 tags: [delta, conflicts, assumptions, ui-gaps]
-related: [adr-019-tiered-student-result-visibility, adr-020-split-staff-students-reset-password, adr-021-derived-learning-activity, adr-018-dynamic-topics, concept-topics, 00_INDEX, OPEN_QUESTIONS, database-erd, ui-screens-client, ui-screens-admin, adr-010-unify-documents-into-ai-documents, adr-011-exam-retake-best-score, adr-013-exam-stats-owner-only]
+related: [adr-019-tiered-student-result-visibility, adr-020-split-staff-students-reset-password, adr-021-derived-learning-activity, adr-018-dynamic-topics, concept-topics, 00_INDEX, OPEN_QUESTIONS, database-erd, ui-screens-client, ui-screens-admin, adr-010-unify-documents-into-ai-documents, adr-011-exam-retake-best-score, adr-013-exam-stats-owner-only, adr-022-remove-ai-rag, adr-023-exam-v2-soft-retire-history]
 source: "Đối chiếu Đồ án (3 chương) × 27 ảnh thiết kế UI × 10 sơ đồ drawio; cập nhật 2026-12-05"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # Lệch so với Đồ án
+
+> **2026-12-09 — phạm vi đã thu hẹp ([[adr-022-remove-ai-rag]], [[adr-023-exam-v2-soft-retire-history]])**: toàn bộ AI/RAG bị bỏ (F4, UC07, UC11, UC15) và Bài kiểm tra nâng cấp lên 2–8 lựa chọn. Các mục C-02, D-02, D-04, U-10 (rate limit AI), U-11 (RAG), U-20 (nguồn "hỏi AI"), G-05, G-20 (tab *Tài liệu AI*) trong file này là **lịch sử** và không còn hiệu lực. Không sửa thêm file này (đóng băng).
 
 **Đọc file này trước khi code.** Khi KB ≠ Đồ án, **KB thắng** (đã giải quyết có chủ đích). Câu hỏi cần người xác nhận: [[OPEN_QUESTIONS]].
 

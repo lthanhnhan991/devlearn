@@ -4,9 +4,9 @@ title: Quản lý nhân sự & Dashboard (F5, UC13, UC14)
 type: concept
 status: stable
 tags: [admin, users, dashboard, f5]
-related: [concept-roles-permissions, concept-auth, concept-student-management, adr-020-split-staff-students-reset-password, api-admin-users-dashboard, concept-enrollment-progress, plan-phase-09-admin-dashboard-users]
+related: [concept-roles-permissions, concept-auth, concept-student-management, adr-020-split-staff-students-reset-password, api-admin-users-dashboard, concept-enrollment-progress, plan-phase-09-admin-dashboard-users, adr-022-remove-ai-rag]
 source: "Đồ án UC13, UC14, §1.3.2; UI ADMIN 01, ADMIN 06 (Nhân sự), CLIENT 02"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # Người dùng & Dashboard
 
@@ -29,7 +29,7 @@ Phạm vi dữ liệu: **ADMIN = toàn hệ thống; TEACHER = chỉ khóa của
 | Sinh viên | số `users` role STUDENT (Teacher: số SV đã ghi danh khóa của mình) |
 | Khóa học | số khóa (Teacher: khóa của mình) |
 | Tỷ lệ hoàn thành | `enrollments.completed_at NOT NULL` ÷ tổng `enrollments` × 100 |
-| Lượt hỏi AI | số `ai_messages` |
+| Lượt nộp bài kiểm tra | số `attempts` (Teacher: lượt nộp của bài thuộc khóa mình) — thay "Lượt hỏi AI" từ P11 ([[adr-022-remove-ai-rag]]) |
 
 - **Biểu đồ** "Tỷ lệ hoàn thành theo khóa học": mỗi khóa 1 cột = `completedEnrollments ÷ enrollments × 100`.
 - **Hoạt động gần đây** (10 dòng): hợp nhất hai nguồn, sắp theo thời gian giảm dần — `enrollments.completed_at` ⇒ "Hoàn thành khóa [tên]" và `attempts.submitted_at` ⇒ "Nộp bài kiểm tra [tên]". **Không có bảng nhật ký riêng.**

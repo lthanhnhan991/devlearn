@@ -2,13 +2,15 @@
 id: adr-003-fastapi-separate-rag-service
 title: ADR-003 — Dịch vụ RAG riêng bằng Python/FastAPI
 type: decision
-status: accepted
+status: superseded
 tags: [adr, rag, fastapi]
-related: [architecture-rag-service, api-internal-rag, concept-rag-overview]
+related: [adr-022-remove-ai-rag, architecture-rag-service, api-internal-rag, concept-rag-overview]
 source: "Đồ án §2.2.2 (3)"
-updated: 2026-11-15
+updated: 2026-12-09
 ---
 # ADR-003 — RAG tách thành dịch vụ Python/FastAPI
+
+> ⛔ **Bị thay bởi [[adr-022-remove-ai-rag]] (2026-12-09)** — AI/RAG bị gỡ khỏi sản phẩm. Nội dung dưới đây giữ nguyên làm lịch sử quyết định.
 
 ## Bối cảnh
 Cần đọc PDF, cắt đoạn, embedding, vector DB — hệ sinh thái Python phong phú hơn Node.

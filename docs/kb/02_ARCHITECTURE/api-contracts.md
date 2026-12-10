@@ -4,9 +4,9 @@ title: API Contracts — Quy ước chung, mã lỗi, DTO dùng chung, chỉ m�
 type: api
 status: stable
 tags: [api, contract, rest, dto, errors]
-related: [api-admin-course-students, api-admin-students, adr-020-split-staff-students-reset-password, adr-018-dynamic-topics, concept-topics, api-admin-topics, api-auth, api-catalog, api-learning, api-exam-student, api-ai-chat, api-admin-courses, api-admin-content, api-admin-exams, api-admin-exam-stats, api-admin-ai-docs, api-admin-users-dashboard, api-internal-rag, error-handling-conventions, adr-016-manual-type-sync]
+related: [api-admin-course-students, api-admin-students, adr-020-split-staff-students-reset-password, adr-018-dynamic-topics, concept-topics, api-admin-topics, api-auth, api-catalog, api-learning, api-exam-student, api-admin-courses, api-admin-content, api-admin-exams, api-admin-exam-stats, api-admin-users-dashboard, error-handling-conventions, adr-016-manual-type-sync, adr-022-remove-ai-rag, adr-023-exam-v2-soft-retire-history]
 source: "Thiết kế của Tech Lead; nghiệp vụ từ Đồ án §2.3, §3.2"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # API Contracts (hub)
 
@@ -15,7 +15,7 @@ updated: 2026-12-05
 ## 1. Quy ước
 | Mục | Quy ước |
 |---|---|
-| Base URL | `{API}/api/v1` (RAG nội bộ: xem [[api-internal-rag]]) |
+| Base URL | `{API}/api/v1` |
 | Định dạng | JSON `application/json; charset=utf-8`; upload dùng `multipart/form-data` |
 | Auth | Cookie `devlearn_token` (httpOnly) hoặc `Authorization: Bearer` ([[concept-auth]]). Ký hiệu: 🔓 công khai · 🔓? tùy chọn · 🔒 đăng nhập · 🎓 STUDENT · 🧑‍🏫 TEACHER/ADMIN · 👑 ADMIN |
 | Tên trường | `camelCase`; ID là UUID string; thời gian ISO-8601 UTC (`2026-11-15T08:30:00.000Z`); điểm là `number` (tối đa 2 số lẻ) |
@@ -46,16 +46,14 @@ updated: 2026-12-05
 | 409 | `COURSE_NOT_READY` | xuất bản thiếu nội dung |
 | 409 | `COURSE_HAS_ENROLLMENTS` | không xóa được khóa |
 | 409 | `TOPIC_NAME_TAKEN`, `TOPIC_SLUG_TAKEN`, `TOPIC_IN_USE`, `TOPIC_INACTIVE` | ràng buộc chủ đề (trùng tên/slug; đang có khóa dùng; chủ đề đang ẩn) — [[api-admin-topics]] |
-| 409 | `EXAM_EMPTY`, `EXAM_NOT_EDITABLE`, `EXAM_HAS_ATTEMPTS`, `EXAM_DUPLICATE` | ràng buộc bài kiểm tra |
-| 409 | `NO_READY_DOCUMENTS` | khóa chưa có tài liệu AI sẵn sàng |
-| 409 | `DOCUMENT_BUSY` | tài liệu AI đang xử lý, chưa nạp lại được (xóa vẫn được phép) |
+| 409 | `EXAM_CONTENT_CHANGED` | tập câu hỏi đang hoạt động của đề ≠ `expectedQuestionIds` SV gửi khi nộp (GV vừa thêm/sửa/gỡ câu), hoặc `optionId` không còn thuộc câu — [[api-exam-student]] (P12) |
+| 409 | `QUESTION_RETIRED` | câu hỏi đã bị gỡ (P12) |
+| 409 | `EXAM_EMPTY`, `EXAM_HAS_ATTEMPTS`, `EXAM_DUPLICATE` | ràng buộc bài kiểm tra (`EXAM_NOT_EDITABLE` đã bỏ ở P12) |
 | 409 | `CANNOT_MODIFY_SELF` | Admin tự khóa / hạ vai trò / đặt lại mật khẩu chính mình |
 | 409 | `ROLE_CHANGE_NOT_ALLOWED` | đổi vai trò tài khoản `STUDENT` hoặc sang `STUDENT` ([[api-admin-users-dashboard]]) |
 | 413 | `FILE_TOO_LARGE` | quá 100 MB (video) / 10 MB (PDF) |
 | 415 | `UNSUPPORTED_FILE_TYPE` | sai MIME/magic bytes |
 | 429 | `RATE_LIMITED` | quá hạn mức |
-| 502 | `AI_UNAVAILABLE` | RAG/Gemini lỗi |
-| 504 | `AI_TIMEOUT` | RAG quá `RAG_TIMEOUT_MS` |
 | 500 | `INTERNAL_ERROR` | lỗi không lường trước (không lộ chi tiết) |
 
 ## 3. DTO dùng chung (nguồn: `backend/src/types/dto/*.ts`, viết bằng zod; FE dùng bản copy `frontend/src/types/dto/*.ts`)
@@ -114,21 +112,16 @@ Nhãn tiếng Việt của enum: `backend/src/types/labels.ts` ([[ui-design-syst
 | 18 | `POST /exams/:examId/attempts` | 🎓 | [[api-exam-student]] |
 | 19 | `GET /me/exam-results` | 🎓 | [[api-exam-student]] |
 | 20 | `GET /me/attempts/:attemptId` | 🎓 | [[api-exam-student]] |
-| 21 | `GET /ai/courses` | 🎓 | [[api-ai-chat]] |
-| 22 | `GET /ai/courses/:courseId/messages` | 🎓 | [[api-ai-chat]] |
-| 23 | `POST /ai/courses/:courseId/ask` | 🎓 | [[api-ai-chat]] |
 | 6 endpoint | `/admin/courses` (list, create, get, patch, status, delete) | 🧑‍🏫 | [[api-admin-courses]] |
 | 5 endpoint | `/admin/topics` (list, create, patch, order, delete) | 🧑‍🏫 (xóa: 👑) | [[api-admin-topics]] |
 | 11 endpoint | `/admin/courses/:id/structure`, modules, lessons, upload, order | 🧑‍🏫 | [[api-admin-content]] |
-| 10 endpoint | `/admin/courses/:id/exams`, exams, questions, status | 🧑‍🏫 | [[api-admin-exams]] |
+| 11 endpoint | `/admin/courses/:id/exams`, exams, questions, status, **import** (P12) | 🧑‍🏫 | [[api-admin-exams]] |
 | 3 endpoint | `/admin/exam-stats/…` | 🧑‍🏫 (owner) | [[api-admin-exam-stats]] |
-| 4 endpoint | `/admin/ai-documents…` | 🧑‍🏫 | [[api-admin-ai-docs]] |
 | 2 endpoint | `GET/POST /admin/staff` (Nhân sự — A06) | 👑 | [[api-admin-users-dashboard]] |
 | 2 endpoint | `PATCH /admin/users/:id`, `POST /admin/users/:id/reset-password` | 👑 | [[api-admin-users-dashboard]] |
 | 5 endpoint | `/admin/students` (summary, list, export, `:id`) + hồ sơ phạm vi khóa | 👑 (hồ sơ phạm vi khóa: 🧑‍🏫 owner) | [[api-admin-students]] |
 | 3 endpoint | `/admin/courses/:id/overview`, `…/students`, `…/students/export` | 🧑‍🏫 (owner / Admin) | [[api-admin-course-students]] |
 | 1 endpoint | `GET /admin/dashboard` | 🧑‍🏫 | [[api-admin-users-dashboard]] |
-| I1–I5 | RAG nội bộ + callback | key nội bộ | [[api-internal-rag]] |
 
 ## 5. Quy tắc bất biến
 1. Không trả `passwordHash`, `Option.isCorrect` (khi SV đang làm bài), `filePublicId`; `temporaryPassword` **chỉ** ở phản hồi `reset-password` (kèm `Cache-Control: no-store`, không log).

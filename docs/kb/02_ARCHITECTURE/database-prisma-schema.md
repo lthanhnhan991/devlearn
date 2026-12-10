@@ -4,13 +4,13 @@ title: Prisma schema (1/2) — enum, người dùng, khóa học, tiến độ
 type: database
 status: stable
 tags: [prisma, schema, postgres]
-related: [database-migration-user-activity, adr-020-split-staff-students-reset-password, adr-018-dynamic-topics, database-migration-topics, database-erd, database-prisma-schema-exam-ai, delta-vs-thesis]
+related: [database-migration-user-activity, adr-020-split-staff-students-reset-password, adr-018-dynamic-topics, database-migration-topics, database-erd, database-prisma-schema-exam-ai, delta-vs-thesis, adr-022-remove-ai-rag, adr-023-exam-v2-soft-retire-history]
 source: "Đồ án §3.1.2 (mức luận lý + vật lý)"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # Prisma schema — phần 1/2
 
-> **Thiết kế đích đầy đủ** — ghép dần với [[database-prisma-schema-exam-ai]] thành `backend/prisma/schema.prisma` theo phase. Lịch migrate và quy tắc "bỏ quan hệ tới model chưa có": [[database-erd]].
+> **Thiết kế đích đầy đủ (sau P11/P12, đã bỏ AI)** — ghép dần với [[database-prisma-schema-exam-ai]] thành `backend/prisma/schema.prisma` theo phase. Lịch migrate và quy tắc "bỏ quan hệ tới model chưa có": [[database-erd]].
 
 | Model / enum trong file này | Phase | Trạng thái |
 |---|---|---|
@@ -19,7 +19,6 @@ updated: 2026-12-05
 | model `Topic`; `Course.topicId` (thay `Course.topic`) | P02b | ⬜ chờ migration `p02b_topics` ([[database-migration-topics]]) |
 | `LessonProgress` | P03 | ⬜ |
 | enum `ExamStatus` | P02 | ✅ Đã áp dụng |
-| enum `DocStatus` | P04 | ⬜ |
 | `User.lastLoginAt`, `User.passwordChangedAt`, `@@index([role])` | P05b | ⬜ chờ migration `p05b_user_activity` ([[database-migration-user-activity]]) |
 
 ```prisma
@@ -38,7 +37,6 @@ enum UserStatus   { ACTIVE LOCKED }
 enum CourseStatus { DRAFT PUBLISHED }
 enum ContentType  { VIDEO PDF }
 enum ExamStatus   { DRAFT OPEN CLOSED }
-enum DocStatus    { PENDING PROCESSING READY FAILED }
 
 // ───────────── Users ─────────────
 model User {
@@ -57,8 +55,6 @@ model User {
   enrollments    Enrollment[]
   lessonProgress LessonProgress[]
   attempts       Attempt[]
-  aiDocuments    AiDocument[]
-  aiMessages     AiMessage[]
 
   @@index([role])                                                              // + P05b
   @@map("users")
@@ -98,8 +94,6 @@ model Course {
   modules     Module[]
   enrollments Enrollment[]
   exams       Exam[]
-  aiDocuments AiDocument[]
-  aiMessages  AiMessage[]
 
   @@index([teacherId])
   @@index([status])
@@ -134,7 +128,6 @@ model Lesson {
 
   module      Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   progress    LessonProgress[]
-  aiDocument  AiDocument?
 
   @@index([moduleId, position])
   @@map("lessons")

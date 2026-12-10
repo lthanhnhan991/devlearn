@@ -4,7 +4,7 @@ title: OPEN_QUESTIONS — Câu hỏi cần người phụ trách xác nhận
 type: log
 status: living
 tags: [questions, decisions, risks]
-related: [adr-019-tiered-student-result-visibility, adr-020-split-staff-students-reset-password, adr-021-derived-learning-activity, plan-phase-05b-admin-ui-sync, delta-vs-thesis, PROGRESS, agent-rules, adr-010-unify-documents-into-ai-documents, adr-011-exam-retake-best-score, adr-013-exam-stats-owner-only]
+related: [adr-019-tiered-student-result-visibility, adr-020-split-staff-students-reset-password, adr-021-derived-learning-activity, plan-phase-05b-admin-ui-sync, delta-vs-thesis, PROGRESS, agent-rules, adr-010-unify-documents-into-ai-documents, adr-011-exam-retake-best-score, adr-013-exam-stats-owner-only, adr-022-remove-ai-rag, adr-023-exam-v2-soft-retire-history, plan-phase-11-remove-ai, plan-phase-12-exam-v2]
 source: "Tổng hợp từ quá trình đọc Đồ án + UI"
 updated: 2026-12-09
 ---
@@ -15,15 +15,15 @@ Mỗi câu có **mặc định đang áp dụng** — Agent cứ làm theo mặc
 | ID | Câu hỏi | Mặc định đang áp dụng | Ảnh hưởng nếu đổi | Tham chiếu | Trạng thái |
 |---|---|---|---|---|---|
 | Q-01 | Gộp `documents` vào `ai_documents`? | Gộp, thêm `lesson_id` | Schema + A03/A05 | [[adr-010-unify-documents-into-ai-documents]] | 🟡 mở |
-| Q-02 | PDF của bài học có **tự động** thành nguồn cho AI? | Có (đúng §2.3.1.2 bước 4) | Upload bài PDF | [[concept-rag-ingestion]] | 🟡 mở |
+| Q-02 | PDF của bài học có **tự động** thành nguồn cho AI? | Có (đúng §2.3.1.2 bước 4) | Upload bài PDF | [[concept-rag-ingestion]] | ⛔ hủy — AI/RAG bị gỡ ([[adr-022-remove-ai-rag]]) |
 | Q-03 | Admin có xem được thống kê bài kiểm tra của khóa không do mình sở hữu? | Không (owner-only) | 1 hàm service + test | [[adr-013-exam-stats-owner-only]] | 🟡 mở — làm rõ một phần ở **Q-18** / ADR-019 |
 | Q-04 | Làm lại bài kiểm tra: có giới hạn số lần? | Không giới hạn | cột `exams.max_attempts` | [[adr-011-exam-retake-best-score]] | 🟡 mở |
 | Q-05 | Dashboard cho Giảng viên (phạm vi khóa của mình) có chấp nhận? | Có | `GET /admin/dashboard` scope | [[concept-admin-users-dashboard]] | 🟡 mở |
 | Q-06 | `studentCode` (MSSV) bắt buộc khi đăng ký? Có kiểm định dạng theo trường? | Bắt buộc, 4–20 ký tự chữ-số | Form đăng ký, API | [[api-auth]] | 🟡 mở |
 | Q-07 | Hoàn thành khóa có cần đậu bài kiểm tra cuối khóa? | Không, chỉ cần học hết bài đã xuất bản | công thức tiến độ | [[concept-enrollment-progress]] | 🟡 mở |
 | Q-08 | Backend có cần ép hạn thời gian làm bài (server-side)? | Không (đồng hồ ở FE) | thêm bảng/cột `started_at` | [[concept-exam-lifecycle]] | 🟡 mở |
-| Q-09 | Tài khoản Cloudinary có cho phát hành PDF công khai không? | Chưa rõ — **spike P00** | luồng RAG tải PDF | [[concept-file-storage]] | 🟡 mở |
-| Q-10 | Tên model Gemini (embedding + Flash) tại thời điểm triển khai & quota | điền env sau khi kiểm tra tài liệu Google | cấu hình RAG | [[adr-006-gemini-embedding-and-llm]] | 🟡 mở |
+| Q-09 | Tài khoản Cloudinary có cho phát hành PDF công khai không? | Chưa rõ — **spike P00** | luồng RAG tải PDF | [[concept-file-storage]] | ✅ đóng — PDF bài học vẫn phát qua Cloudinary; không còn phụ thuộc RAG |
+| Q-10 | Tên model Gemini (embedding + Flash) tại thời điểm triển khai & quota | điền env sau khi kiểm tra tài liệu Google | cấu hình RAG | [[adr-006-gemini-embedding-and-llm]] | ⛔ hủy — không còn dùng Gemini ([[adr-022-remove-ai-rag]]) |
 | Q-11 | Có thêm cấp độ "Nâng cao" (UI chỉ có Nhập môn/Trung cấp)? | Có mã `ADVANCED` nhưng UI lọc ẩn nếu chưa có khóa | filter C03 | [[concept-course-structure]] | 🟡 mở |
 | Q-12 | Các khoảng trống thiết kế G-01…G-16 — ai thiết kế bổ sung? | Dev dựng theo mô tả ở [[delta-vs-thesis]] §4, bám design system | Tech Lead chốt khi dùng thử | [[delta-vs-thesis]] | 🟡 mở |
 | Q-13 | Phạm vi "không triển khai thực tế" trong Đồ án §1.3.1 vs mục tiêu code hiện tại | KB giả định **triển khai đầy đủ** | phạm vi báo cáo | [[delta-vs-thesis]] C-06 | 🟡 mở |
@@ -42,3 +42,10 @@ Mỗi câu có **mặc định đang áp dụng** — Agent cứ làm theo mặc
 | Q-26 | GV xem hồ sơ SV **phạm vi khóa** (ẩn email/tài khoản/khóa khác); CSV bảng điểm theo khóa gồm cột từng bài, không email, theo bộ lọc | Như vậy | mapper, cột CSV | [[concept-student-management]], [[concept-course-student-monitoring]] | ✅ đóng |
 | Q-27 | Tách API `/admin/staff` + `/admin/students…`, bỏ `GET/POST /admin/users`; Admin không tạo sinh viên; không đổi vai trò từ/sang STUDENT | Như vậy | hợp đồng P09 | [[adr-020-split-staff-students-reset-password]] | ✅ đóng |
 | Q-28 | Trạng thái *module* (A13) suy ra từ bài học đã xuất bản, không thêm cột `modules.is_published` | Suy ra | thêm cột + UI A03 | [[concept-course-student-monitoring]] | ✅ đóng |
+| Q-29 | Mỗi câu hỏi có **đúng 1** đáp án đúng hay cho nhiều đáp án đúng? | Đúng 1 (giữ cách chấm theo `answers.option_id`) | cách chấm, schema `Answer` | [[adr-023-exam-v2-soft-retire-history]] | ✅ đóng |
+| Q-30 | Giữ tối đa 1 bài/module và 1 bài cuối khóa/khóa? | Giữ; ép bằng chỉ mục unique từng phần ở DB (`409 EXAM_DUPLICATE`) | migration `p12_exam_v2` | [[adr-023-exam-v2-soft-retire-history]] | ✅ đóng |
+| Q-31 | Bảo toàn lịch sử khi sửa/gỡ câu hỏi: gỡ mềm hay snapshot JSON? | **Gỡ mềm** (`retired_at`, câu đã phơi bày bất biến; không đổi FK `answers`, không backfill, không tính lại điểm) | schema `Question`, A08/C09 | [[adr-023-exam-v2-soft-retire-history]] | ✅ đóng |
+| Q-32 | Thay chỉ số AI: A01, A16, dòng thời gian, `lastActivityAt`? | A01 → "Lượt nộp bài kiểm tra"; A16 → "Bài kiểm tra đã làm"; bỏ `AI_QUESTION`; `lastActivityAt` còn 2 nguồn | DTO, dashboard, students, course-students | [[adr-022-remove-ai-rag]], [[adr-021-derived-learning-activity]] | ✅ đóng |
+| Q-33 | Dọn DB: migration tiến hay reset/squash? | Migration tiến `p11_remove_ai`; kiểm `ai_documents.lesson_id IS NULL`; sao lưu `ai_documents`, `ai_messages` trước khi drop | DB dev hiện có | [[plan-phase-11-remove-ai]] | ✅ đóng |
+| Q-34 | File KB về AI: xóa hay bia mộ? | Bia mộ (`status: cancelled`), 5 ADR → `superseded`; thêm ADR-022/023 | `kb_lint`, liên kết `PROGRESS` | [[adr-022-remove-ai-rag]] | ✅ đóng |
+| Q-35 | Import JSON câu hỏi: dạng payload & giới hạn? | `{ "questions": [...] }`, `mode=append\|replace`, `dryRun`, tối đa 200 câu / 1 MB, bảng mã lỗi chi tiết | API A04 | [[api-admin-exams]] | ✅ đóng |

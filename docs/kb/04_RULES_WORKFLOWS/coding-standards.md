@@ -4,9 +4,9 @@ title: Luật code chung (TypeScript strict, không any, Tailwind…)
 type: rule
 status: stable
 tags: [rules, typescript, standards]
-related: [adr-016-manual-type-sync, coding-standards-frontend, coding-standards-backend, coding-standards-rag-python, agent-rules, definition-of-done, git-workflow]
+related: [adr-016-manual-type-sync, coding-standards-frontend, coding-standards-backend, agent-rules, definition-of-done, git-workflow, adr-022-remove-ai-rag]
 source: "Yêu cầu dự án + Đồ án §2.2.2 (mục 8)"
-updated: 2026-11-15
+updated: 2026-12-09
 ---
 # Luật code chung
 
@@ -38,7 +38,6 @@ updated: 2026-11-15
 3. Không log mật khẩu/token/nội dung tài liệu; không trả `passwordHash`.
 4. Bí mật chỉ ở `.env` (không commit); `.env.example` chỉ giá trị giả.
 5. Upload: kiểm cỡ + MIME + magic bytes ở backend.
-6. Lọc `course_id` ở mọi truy vấn vector ([[concept-rag-overview]]).
 
 ## Giao diện (tóm tắt — chi tiết [[coding-standards-frontend]])
 Chỉ Tailwind + token ở `tailwind.config.ts`; không inline `style`, không hex tự do; mọi trang dữ liệu có đủ loading/empty/error/forbidden.

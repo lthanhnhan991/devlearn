@@ -4,9 +4,9 @@ title: Luật code Backend (Express, Prisma, zod)
 type: rule
 status: stable
 tags: [rules, backend, express, prisma]
-related: [coding-standards, architecture-backend-layers, error-handling-conventions, api-contracts, testing-strategy]
+related: [coding-standards, architecture-backend-layers, error-handling-conventions, api-contracts, testing-strategy, adr-022-remove-ai-rag]
 source: "Đồ án §2.2.5.2"
-updated: 2026-11-15
+updated: 2026-12-09
 ---
 # Luật Backend
 
@@ -39,15 +39,15 @@ updated: 2026-11-15
 - `select` tường minh khi có cột nhạy cảm (`passwordHash`, `isCorrect` đề thi).
 
 ## Dịch vụ ngoài
-- RAG: chỉ qua `lib/rag-client.ts` (timeout, `X-Internal-Key`, ánh xạ lỗi). Cloudinary: chỉ qua `lib/cloudinary.ts`.
+- Cloudinary: chỉ qua `lib/cloudinary.ts`.
 - `async/await`, không API đồng bộ chặn (`fs.readFileSync`…). Upload dùng stream/đĩa tạm, xóa file tạm trong `finally`.
 
 ## Cấu hình & log
 - `config/env.ts` (zod) là nơi duy nhất đọc `process.env`.
-- `pino` JSON log, có `requestId`; không log body chứa mật khẩu/câu hỏi AI ở mức INFO.
+- `pino` JSON log, có `requestId`; không log body chứa mật khẩu/mật khẩu tạm ở mức INFO.
 
 ## Rate limit
-`/auth/*` (đăng nhập 10/15 phút/IP, đăng ký 5/giờ/IP); `/ai/…/ask` 10/phút/người dùng. Lưu trong bộ nhớ (đủ phạm vi); ghi chú nếu chạy nhiều instance.
+`/auth/*` (đăng nhập 10/15 phút/IP, đăng ký 5/giờ/IP). Lưu trong bộ nhớ (đủ phạm vi); ghi chú nếu chạy nhiều instance.
 
 ## Test
 Agent không viết test và không chạy test; Tech Lead tự kiểm tra bằng checklist test tay ở [[testing-strategy]] (Postman/`curl` + giao diện). Chỉ viết test khi logic cực kỳ phức tạp và được Tech Lead đồng ý.

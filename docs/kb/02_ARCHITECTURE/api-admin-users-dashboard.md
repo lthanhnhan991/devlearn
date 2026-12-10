@@ -4,9 +4,9 @@ title: API — Admin: Người dùng & Dashboard
 type: api
 status: stable
 tags: [api, admin, users, dashboard]
-related: [api-contracts, api-admin-students, concept-admin-users-dashboard, concept-student-management, concept-roles-permissions, adr-020-split-staff-students-reset-password, plan-phase-09-admin-dashboard-users, plan-phase-09b-admin-students]
+related: [api-contracts, api-admin-students, concept-admin-users-dashboard, concept-student-management, concept-roles-permissions, adr-020-split-staff-students-reset-password, plan-phase-09-admin-dashboard-users, plan-phase-09b-admin-students, adr-022-remove-ai-rag]
 source: "UC13, UC14; UI A01, A06 (Nhân sự); bổ sung KB 2026-12-05"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # API — Admin / Users & Dashboard
 
@@ -56,7 +56,7 @@ Header `Cache-Control: no-store`. Mật khẩu tạm **chỉ có trong phản h�
 ```json
 { "data": {
   "scope": "ALL",
-  "summary": { "studentCount": 1240, "courseCount": 6, "completionRate": 61.5, "aiQuestionCount": 3820 },
+  "summary": { "studentCount": 1240, "courseCount": 6, "completionRate": 61.5, "attemptCount": 3820 },
   "completionByCourse": [ { "courseId": "c-1", "title": "Nhập môn Python", "enrolledCount": 132, "completedCount": 80, "completionRate": 60.6 } ],
   "recentActivities": [ { "type": "COURSE_COMPLETED", "userEmail": "na@stu.edu.vn", "targetName": "Nhập môn Python", "occurredAt": "…" },
                         { "type": "EXAM_SUBMITTED",   "userEmail": "sv02@stu.edu.vn", "targetName": "Kiểm tra Module 1", "occurredAt": "…" } ]

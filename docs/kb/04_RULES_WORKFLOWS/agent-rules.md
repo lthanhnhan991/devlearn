@@ -4,9 +4,9 @@ title: Luật làm việc cho AI Agent (Solo Dev)
 type: rule
 status: stable
 tags: [agent, rules, communication, types-sync, solo-dev]
-related: [00_INDEX, PROGRESS, FILE_MAPPING, FILE_MAPPING_ADMIN, OPEN_QUESTIONS, definition-of-done, workflow-solo-dev, testing-strategy, api-contracts, adr-016-manual-type-sync, adr-017-solo-dev-workflow]
+related: [00_INDEX, PROGRESS, FILE_MAPPING, FILE_MAPPING_ADMIN, OPEN_QUESTIONS, definition-of-done, workflow-solo-dev, testing-strategy, api-contracts, adr-016-manual-type-sync, adr-017-solo-dev-workflow, adr-022-remove-ai-rag, adr-023-exam-v2-soft-retire-history]
 source: "Yêu cầu dự án; cập nhật theo ADR-016, ADR-017"
-updated: 2026-11-15
+updated: 2026-12-09
 ---
 # Luật cho AI Agent
 
@@ -25,7 +25,7 @@ Người dùng = **Tech Lead, làm một mình (Solo Dev)**. Mục tiêu: làm �
 □ 00_INDEX → file plan-phase-XX → danh sách việc [ ]
 □ concept liên quan (01_CONCEPTS) + api-*.md (02_ARCHITECTURE)
 □ ui-screens-*.md (+ ảnh thiết kế) nếu có UI
-□ coding-standards (+ -frontend / -backend / -rag-python)
+□ coding-standards (+ -frontend / -backend)
 □ FILE_MAPPING: hàng của tính năng → file cần tạo/sửa
 □ Mơ hồ? → delta-vs-thesis / OPEN_QUESTIONS; chưa có đáp án ⇒ DỪNG & HỎI (mục 7)
 ```
@@ -48,7 +48,6 @@ Người dùng = **Tech Lead, làm một mình (Solo Dev)**. Mục tiêu: làm �
 ## 3. Lệnh Agent KHÔNG được chạy
 **Tech Lead (User) sẽ tự chạy các lệnh này. Agent không cần quan tâm** kết quả của chúng:
 - `npm run lint`, `npm run typecheck`, `npm run test` (cả `backend/` và `frontend/`), `tsc --noEmit`, `eslint`, `vitest`
-- `ruff`, `mypy`, `pytest` (rag-service)
 - `./sync-types.sh --check`, `python docs/kb/tools/kb_lint.py`
 - Khởi động server (`npm run dev`, `uvicorn`), `prisma migrate`, `db:seed`, `db:reset` — Tech Lead chạy (Agent chỉ **sửa file**, và nhắc bằng dòng `▶️`).
 
@@ -90,7 +89,7 @@ Nguồn sự thật **`backend/src/types/`**; frontend dùng **bản copy** `fro
 - Các thao tác sửa log cũng chỉ báo bằng dòng `✅ Đã sửa xong PROGRESS.md`.
 
 ## 7. Cấm & phải dừng hỏi
-**Cấm**: `any`, `@ts-ignore`, `!`, hex tự do, inline style, import Prisma ngoài repository, bỏ validate zod; sửa `frontend/src/types/`; tạo mock/fixture; dùng `pnpm`/monorepo/Docker; trả `isCorrect` trong đề thi hoặc `passwordHash`; truy vấn Chroma không lọc `course_id`; gọi Gemini/Chroma từ Express hoặc gọi RAG từ trình duyệt; tự xóa ADR.
+**Cấm**: `any`, `@ts-ignore`, `!`, hex tự do, inline style, import Prisma ngoài repository, bỏ validate zod; sửa `frontend/src/types/`; tạo mock/fixture; dùng `pnpm`/monorepo/Docker; trả `isCorrect` trong đề thi hoặc `passwordHash`; sửa tại chỗ câu hỏi đã phơi bày (phải gỡ mềm — [[adr-023-exam-v2-soft-retire-history]]) hoặc gọi RAG từ trình duyệt; tự xóa ADR.
 **Dừng hỏi** (`⚠️ Cần xác nhận`): tài liệu mâu thuẫn ([[delta-vs-thesis]]); cần đổi hợp đồng/schema ảnh hưởng rộng; thêm thư viện lớn/đổi kiến trúc (⇒ ADR); schema thực tế khác KB (Q-15 ở [[OPEN_QUESTIONS]]).
 
 ## 8. Viết/sửa tài liệu KB

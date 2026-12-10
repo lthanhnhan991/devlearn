@@ -4,9 +4,9 @@ title: Dữ liệu seed & ID cố định (nguồn dữ liệu mẫu duy nhất)
 type: database
 status: stable
 tags: [seed, sample-data]
-related: [plan-phase-06b-admin-course-detail, plan-phase-09-admin-dashboard-users, plan-phase-09b-admin-students, adr-018-dynamic-topics, concept-topics, database-migration-topics, workflow-solo-dev, adr-017-solo-dev-workflow, database-erd, plan-phase-00-foundation]
+related: [plan-phase-06b-admin-course-detail, plan-phase-09-admin-dashboard-users, plan-phase-09b-admin-students, adr-018-dynamic-topics, concept-topics, database-migration-topics, workflow-solo-dev, adr-017-solo-dev-workflow, database-erd, plan-phase-00-foundation, plan-phase-11-remove-ai, plan-phase-12-exam-v2]
 source: "Thiết kế của Tech Lead; tên khóa học lấy từ file UI"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # Dữ liệu seed
 
@@ -63,16 +63,6 @@ updated: 2026-12-05
 - `na`: Python M1 — 2 lượt (6/10 rồi **8/10 → Đạt**), Python M2 — 1 lượt **4/10 → Chưa đạt**, SQL cuối khóa — **7/10 → Đạt** (khớp C09).
 - 10 SV còn lại: 6 người nộp Python M1 với điểm 3–10, một số làm 2–3 lần; 1 bài có câu **bỏ trống** (test "Chưa trả lời").
 
-## Tài liệu AI
-| File | Khóa | Trạng thái |
-|---|---|---|
-| `python-co-ban.pdf` | Python | `READY` |
-| `sql-co-ban.pdf` | SQL | `PROCESSING` (khớp A05) |
-| `scan-ghi-chu.pdf` | Python | `FAILED` / `NO_TEXT_LAYER` |
-
-## Lịch sử AI
-3 lượt hỏi mẫu của `na` ở khóa Python, trong đó có 1 câu `found=false`.
-
 ## Lệnh
 `cd backend && npm run db:reset` (xóa, migrate lại & seed) — **chỉ dev**. Seed **không** chạy ở production (`NODE_ENV` guard).
 
@@ -85,8 +75,9 @@ updated: 2026-12-05
 | P03 | tiến độ bài học (Python 35%, SQL 70%, Next.js 0%) |
 | P05 | lượt làm bài của `na` |
 | P06 | lượt làm của ~10 SV (có câu bỏ trống) cho thống kê |
-| P08 | tài liệu AI (READY / PROCESSING / FAILED) + lịch sử hỏi AI |
 | P06b | khóa Python có đủ 4 `LearningStatus` (1 hoàn thành, 2 đang học, 1 không hoạt động — hành động cuối ~20 ngày trước, 1 chưa bắt đầu); mốc thời gian **tương đối so với `now`** |
 | P09 | nhân sự mẫu: `teacher3@edu.vn` (TEACHER, chưa phụ trách khóa), `teacher.locked@edu.vn` (TEACHER, `LOCKED`); `last_login_at` đa dạng (có `NULL`) |
+| P11 | **bỏ** tài liệu AI và lịch sử hỏi AI khỏi `seed.ts` |
+| P12 | thêm 1 câu **2 lựa chọn** và 1 câu **6 lựa chọn** mẫu; dữ liệu 4 lựa chọn cũ giữ nguyên |
 | P09b | SV chưa đăng ký khóa nào; SV hoạt động trong/ngoài 30 ngày; thêm SV `LOCKED` thứ hai nếu cần |
 Lệnh chạy do Tech Lead: `cd backend && npm run db:seed` / `npm run db:reset` ([[architecture-deployment-env]]).

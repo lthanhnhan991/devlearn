@@ -4,9 +4,9 @@ title: ADR-021 — "Hoạt động" học tập suy ra từ bảng sẵn có (kh
 type: decision
 status: proposed
 tags: [adr, activity, students, performance]
-related: [concept-course-student-monitoring, concept-student-management, concept-admin-users-dashboard, database-migration-user-activity, database-erd, api-admin-course-students, api-admin-students, plan-phase-10-hardening-release, OPEN_QUESTIONS]
+related: [concept-course-student-monitoring, concept-student-management, concept-admin-users-dashboard, database-migration-user-activity, database-erd, api-admin-course-students, api-admin-students, plan-phase-10-hardening-release, OPEN_QUESTIONS, adr-022-remove-ai-rag]
 source: "UI ADMIN 14 ('không hoạt động = 14 ngày'), 15 ('Hoạt động 30 ngày qua'), 16 (dòng thời gian); KB 2026-12-05"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # ADR-021 — Hoạt động học tập suy ra, không lưu sự kiện
 
@@ -14,8 +14,8 @@ updated: 2026-12-05
 A14 cần "Hoạt động gần nhất" và trạng thái *Không hoạt động* (14 ngày); A15 cần KPI "Hoạt động 30 ngày qua" và "Đăng nhập gần nhất"; A16 cần dòng thời gian. KB đã chốt Dashboard **không có bảng nhật ký riêng** ([[concept-admin-users-dashboard]]).
 
 ## Quyết định
-1. **Hành động học tập** = hoàn thành bài (`lesson_progress.completed_at`), nộp bài kiểm tra (`attempts.submitted_at`), hỏi AI (`ai_messages.created_at`). `lastActivityAt` = `MAX` của ba nguồn. **Không** tính ngày đăng ký, đăng nhập, xem bài chưa hoàn thành.
-2. Dòng thời gian A16 = UNION của ba nguồn trên + `enrollments.enrolled_at` ("Đăng ký khóa") + `enrollments.completed_at` ("Hoàn thành khóa"), `ORDER BY occurred_at DESC LIMIT 20`.
+1. **Hành động học tập** = hoàn thành bài (`lesson_progress.completed_at`), nộp bài kiểm tra (`attempts.submitted_at`). `lastActivityAt` = `MAX` của **hai nguồn** (cập nhật 2026-12-09: bỏ nguồn "hỏi AI" khi gỡ AI — [[adr-022-remove-ai-rag]]). **Không** tính ngày đăng ký, đăng nhập, xem bài chưa hoàn thành.
+2. Dòng thời gian A16 = UNION của hai nguồn trên + `enrollments.enrolled_at` ("Đăng ký khóa") + `enrollments.completed_at` ("Hoàn thành khóa"), `ORDER BY occurred_at DESC LIMIT 20`.
 3. **Đăng nhập** là dữ liệu riêng: thêm cột `users.last_login_at` (ghi mỗi lần đăng nhập thành công, cả hai cổng).
 4. Ngưỡng ở `backend/src/types/constants.ts`: `INACTIVE_DAYS = 14`, `ACTIVE_WINDOW_DAYS = 30` (FE dùng chung cho chú thích).
 5. Không cache; truy vấn tổng hợp trong SQL; `EXPLAIN` ở P10.

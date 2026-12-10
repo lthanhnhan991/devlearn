@@ -4,9 +4,9 @@ title: Đặc tả màn hình ADMIN (A00–A16)
 type: ui
 status: stable
 tags: [ui, admin, teacher, screens]
-related: [api-admin-course-students, api-admin-students, concept-course-student-monitoring, concept-student-management, adr-019-tiered-student-result-visibility, plan-phase-05b-admin-ui-sync, api-admin-topics, concept-topics, adr-018-dynamic-topics, ui-design-system, ui-screens-client, FILE_MAPPING_ADMIN, concept-roles-permissions, api-admin-courses, api-admin-content, api-admin-exams, api-admin-exam-stats, api-admin-ai-docs, api-admin-users-dashboard, delta-vs-thesis]
+related: [api-admin-course-students, api-admin-students, concept-course-student-monitoring, concept-student-management, adr-019-tiered-student-result-visibility, plan-phase-05b-admin-ui-sync, api-admin-topics, concept-topics, adr-018-dynamic-topics, ui-design-system, ui-screens-client, FILE_MAPPING_ADMIN, concept-roles-permissions, api-admin-courses, api-admin-content, api-admin-exams, api-admin-exam-stats, api-admin-users-dashboard, delta-vs-thesis, adr-022-remove-ai-rag, adr-023-exam-v2-soft-retire-history, plan-phase-11-remove-ai, plan-phase-12-exam-v2]
 source: "Design_ui_devlearn/ADMIN · 00…16 (docs/design)"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # Màn hình ADMIN
 
@@ -19,16 +19,15 @@ Hình thiết kế vai trò **Teacher** (ADMIN·07) và vai trò **Admin** (ADMI
 | TỔNG QUAN | Dashboard | ✅ | ✅ |
 | NỘI DUNG | Khóa học · Chủ đề · Bài học · Bài kiểm tra | ✅ (Chủ đề: xem — Q-19) | ✅ |
 | NỘI DUNG | **Thống kê bài kiểm tra** (owner-only) | ✅ | ❌ (vào A07 qua nút *Xem thống kê* ở A04/A13 khi là chủ khóa — Q-25) |
-| TRỢ LÝ AI | Tài liệu AI | ✅ | ✅ |
 | **NGƯỜI DÙNG** | **Sinh viên** (`/admin/students`) · **Nhân sự** (`/admin/staff`) | ❌ | ✅ |
-Mục chưa có trang đích bị ẩn (cờ `enabled` theo phase — [[plan-phase-05b-admin-ui-sync]]).
+Nhóm "TRỢ LÝ AI · Tài liệu AI" **đã bỏ** ở P11 ([[adr-022-remove-ai-rag]]). Mục chưa có trang đích bị ẩn (cờ `enabled` theo phase — [[plan-phase-05b-admin-ui-sync]]).
 
 ## A00 · Đăng nhập quản trị — `ADMIN · 00 Đăng nhập quản trị.png`
 - `/admin/login`; nền navy; thẻ trắng: logo + badge ADMIN, "Đăng nhập quản trị", Email (`admin@edu.vn`), Mật khẩu, nút xanh **Đăng nhập quản trị**; chú thích "Chỉ tài khoản Teacher hoặc Admin được vào. Tài khoản Student sẽ bị từ chối."; link "← Về trang dành cho người học".
 - API `POST /auth/admin/login`; lỗi `403 WRONG_PORTAL`, `403 ACCOUNT_LOCKED`, `401`.
 
 ## A01 · Dashboard — `ADMIN · 01 Dashboard.png`
-- `/admin`. 4 **StatCard**: Sinh viên · Khóa học · Tỷ lệ hoàn thành · Lượt hỏi AI; **BarChart** "Tỷ lệ hoàn thành theo khóa học"; bảng **Hoạt động gần đây** (Người dùng · Hành động · Thời gian).
+- `/admin`. 4 **StatCard**: Sinh viên · Khóa học · Tỷ lệ hoàn thành · **Lượt nộp bài kiểm tra** (thay "Lượt hỏi AI" từ P11); **BarChart** "Tỷ lệ hoàn thành theo khóa học"; bảng **Hoạt động gần đây** (Người dùng · Hành động · Thời gian).
 - API `GET /admin/dashboard` (phạm vi theo vai trò — [[concept-admin-users-dashboard]]).
 
 ## A02 · Quản lý khóa học — `ADMIN · 02 Quản lý khóa học.png`
@@ -44,13 +43,14 @@ Mục chưa có trang đích bị ẩn (cờ `enabled` theo phase — [[plan-pha
 
 ## A04 · Quản lý bài kiểm tra — `ADMIN · 04 Quản lý bài kiểm tra.png`
 - `/admin/exams?courseId=&examId=`. Nút **Xem thống kê** (→ A07 cùng bài), **+ Thêm câu hỏi**.
-- Trái danh sách bài ("Kiểm tra Module 1", "Kiểm tra cuối khóa"). Phải: **Thời gian (phút)**, **Điểm đạt**, ô **Câu hỏi**, 4 radio A–D (chọn đáp án đúng), nút **Lưu câu hỏi**, **Xóa** (viền đỏ).
-- API: `GET /admin/courses/:id/exams`, `GET /admin/exams/:id`, `POST/PUT/DELETE` question.
+- Trái danh sách bài ("Kiểm tra Module 1", "Kiểm tra cuối khóa"). Phải: **Thời gian (phút)**, **Điểm đạt**, ô **Câu hỏi**, **2–8 lựa chọn** động (nhãn A–H, radio chọn đáp án đúng, **+ Thêm lựa chọn** khi < 8, xóa lựa chọn khi > 2, bộ đếm n/8), nút **Lưu câu hỏi**, **Xóa** (viền đỏ). *(Mockup gốc cố định 4 lựa chọn — P12 mở rộng, G-26.)*
+- API: `GET /admin/courses/:id/exams`, `GET /admin/exams/:id`, `POST/PUT/DELETE` question, `PUT …/questions/order`, **`POST …/questions/import`** ([[api-admin-exams]]).
+- **Bài đã có lượt làm** (P12): banner "Bài đã có n lượt làm. Sửa hoặc gỡ câu hỏi không đổi điểm và lịch sử các lượt đã nộp; các lượt sau dùng đề mới."; xác nhận gỡ — câu đã phơi bày: "vẫn hiện trong lịch sử các lượt đã làm", chưa phơi bày: "xóa vĩnh viễn"; sau `PUT` dùng `replacedQuestionId`.
+- **Nhập JSON** (P12): nút mở modal — chọn file `.json`/dán nội dung · **Kiểm tra** (`dryRun`) hiện số câu hợp lệ hoặc danh sách lỗi theo câu · chọn *Thêm vào cuối* / *Thay thế toàn bộ* (có xác nhận) · **Nhập** · **Tải mẫu JSON**.
 - **Gap G-04** tạo bài kiểm tra + **điều khiển trạng thái** Nháp/Mở/Đóng (bắt buộc cho nghiệp vụ); danh sách câu hỏi đã có của bài (UI chỉ minh họa 1 câu); G-05 chọn khóa.
 
-## A05 · Tài liệu AI — `ADMIN · 05 Tài liệu AI.png`
-- `/admin/ai-documents`. **FileDropzone** "Kéo thả hoặc chọn tệp PDF để nạp vào AI"; bảng: Tên tài liệu · Khóa học · Trạng thái nạp (Đã nạp / Đang xử lý / Lỗi) · Ngày tải · **Nạp lại · Xóa**.
-- API `GET/POST /admin/ai-documents`, `POST …/:id/reingest`, `DELETE …/:id`. Poll 3–5 s khi có dòng đang xử lý. **Gap G-05**: chọn khóa trước khi tải; hiển thị `errorMessage` khi Lỗi.
+## A05 · ~~Tài liệu AI~~ — **đã hủy** (P11)
+- Màn `/admin/ai-documents` và ảnh `ADMIN · 05 Tài liệu AI.png` bị gỡ theo [[adr-022-remove-ai-rag]]. Bài học PDF vẫn được tải ở A03 như tài liệu đọc.
 
 ## A06 · Nhân sự — `ADMIN · 06 Quản lý nhân sự (Giảng viên và Quản trị viên).png`
 - `/admin/staff` (**chỉ ADMIN**). Breadcrumb *Quản trị › Người dùng › Nhân sự*. Tiêu đề "Nhân sự: Giảng viên và Quản trị viên"; nút **+ Thêm nhân sự**; ô "Tìm theo họ tên hoặc email" + select vai trò ("Tất cả vai trò"); bảng: Họ tên · Email · Vai trò (select Teacher/Admin) · **Khóa phụ trách** (số; Admin "—") · Trạng thái (Hoạt động / Khóa) · **Lưu · Khóa · Đặt lại mật khẩu** (Khóa ⇒ nút đổi thành **Mở khóa**). Chú thích: "Mục này chỉ quản lý đội ngũ nội bộ (Giảng viên, Quản trị viên). Sinh viên được quản lý ở mục Sinh viên. Chỉ Quản trị viên truy cập."
@@ -74,7 +74,7 @@ Mục chưa có trang đích bị ẩn (cờ `enabled` theo phase — [[plan-pha
 - **Thiết kế mới (A10–A12)**: A10 drawer *Thêm/Sửa chủ đề* (Tên · Slug + *Tạo lại từ tên* · Mô tả ≤ 300 · Thứ tự hiển thị · công tắc *Hiển thị ở CLIENT* · "Khóa học đang gắn"); A11 ba hộp thoại (xóa chủ đề có khóa — chuyển khóa sang chủ đề khác hoặc chỉ ẩn; ẩn chủ đề đang có khóa; xóa chủ đề chưa có khóa); A12 trạng thái Skeleton/Empty/Error và **GV chỉ xem** (banner "Chỉ Quản trị viên được thêm, sửa, xóa hoặc bật/tắt chủ đề."); panel *Xem trước bộ lọc ở CLIENT* ở A09.
 
 ## A13 · Chi tiết khóa học — Tổng quan — `ADMIN · 13 Chi tiết khóa học tổng quan.png`
-- `/admin/courses/[courseId]` (TEACHER 👤 / ADMIN 🌐). Breadcrumb *Quản trị › Khóa học › <tên>*; InfoBanner → CLIENT·Chi tiết khóa học. Header: tên + chip trạng thái, badge chủ đề/cấp độ, "GV · giờ · ngày tạo"; nút **Xem ở client · Soạn bài học · Sửa thông tin · Gỡ xuất bản**. Tabs: **Tổng quan** · Nội dung · Sinh viên ([n]) · Bài kiểm tra · Tài liệu AI.
+- `/admin/courses/[courseId]` (TEACHER 👤 / ADMIN 🌐). Breadcrumb *Quản trị › Khóa học › <tên>*; InfoBanner → CLIENT·Chi tiết khóa học. Header: tên + chip trạng thái, badge chủ đề/cấp độ, "GV · giờ · ngày tạo"; nút **Xem ở client · Soạn bài học · Sửa thông tin · Gỡ xuất bản**. Tabs (**4**): **Tổng quan** · Nội dung · Sinh viên ([n]) · Bài kiểm tra.
 - Tổng quan: 4 thẻ (Sinh viên đã đăng ký · Tiến độ trung bình · Đã hoàn thành khóa · Điểm kiểm tra trung bình `n/10`); khung *Thông tin khóa học*; khung *Phân bố tiến độ của sinh viên* (Chưa bắt đầu · 1–49% · 50–99% · 100%); bảng *Cấu trúc nội dung* (Module · Bài học · Bài kiểm tra · Trạng thái) + nút Soạn bài học.
 - API `GET /admin/courses/:id/overview` (+ `GET/PATCH /admin/courses/:id…` cho header) ([[api-admin-course-students]]). Gap **G-18…G-20** (3 tab chưa có thiết kế), **G-23** (*Xem ở client* khi `DRAFT`). Quy tắc: [[concept-course-student-monitoring]].
 
@@ -87,6 +87,6 @@ Mục chưa có trang đích bị ẩn (cờ `enabled` theo phase — [[plan-pha
 - API `GET /admin/students[/summary|/export]`, `PATCH /admin/users/:id`, `POST …/reset-password` ([[api-admin-students]], [[concept-student-management]]).
 
 ## A16 · Hồ sơ & thống kê học tập của sinh viên — `ADMIN · 16 Hồ sơ và thống kê học tập của sinh viên.png`
-- `/admin/students/[studentId]?courseId=`. Header (avatar chữ cái đầu, tên, chip, MSSV · email, ngày tạo · đăng nhập gần nhất, nút **Đặt lại mật khẩu**, **Khóa tài khoản**); 5 thẻ (Khóa đã đăng ký · Khóa đã hoàn thành · Bài học đã hoàn thành · Điểm kiểm tra TB · Lượt hỏi Trợ lý AI); bảng *Khóa học đã đăng ký*; bảng *Kết quả bài kiểm tra* (+ chú thích F3.5); dòng thời gian *Hoạt động học tập gần đây*.
+- `/admin/students/[studentId]?courseId=`. Header (avatar chữ cái đầu, tên, chip, MSSV · email, ngày tạo · đăng nhập gần nhất, nút **Đặt lại mật khẩu**, **Khóa tài khoản**); 5 thẻ (Khóa đã đăng ký · Khóa đã hoàn thành · Bài học đã hoàn thành · Điểm kiểm tra TB · **Bài kiểm tra đã làm**); bảng *Khóa học đã đăng ký*; bảng *Kết quả bài kiểm tra* (+ chú thích F3.5); dòng thời gian *Hoạt động học tập gần đây*.
 - API `GET /admin/students/:id` (ADMIN) hoặc `GET /admin/courses/:courseId/students/:studentId` (TEACHER chủ khóa; `scope = COURSE`). Quy tắc xem điểm/từng câu: [[adr-019-tiered-student-result-visibility]].
 - Nhãn trạng thái tài khoản: A06 dùng "Khóa", A15/A16 dùng "Bị khóa" theo mockup (G-24).

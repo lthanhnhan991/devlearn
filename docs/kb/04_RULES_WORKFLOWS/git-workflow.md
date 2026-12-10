@@ -4,17 +4,17 @@ title: Quy trình Git & Commit (Solo Dev)
 type: workflow
 status: stable
 tags: [git, commit, types-sync, solo-dev]
-related: [definition-of-done, agent-rules, coding-standards, adr-016-manual-type-sync, architecture-repo-structure]
+related: [definition-of-done, agent-rules, coding-standards, adr-016-manual-type-sync, architecture-repo-structure, adr-022-remove-ai-rag]
 source: "Đồ án §2.2.4; cập nhật theo ADR-016, ADR-017"
-updated: 2026-11-15
+updated: 2026-12-09
 ---
 # Git
 
-Một repo Git ở thư mục gốc `devlearn/` chứa `backend/`, `frontend/`, `rag-service/`, `docs/`, `sync-types.sh`, `.gitignore` ([[architecture-repo-structure]]). Tech Lead làm một mình ⇒ **không bắt buộc PR/review**.
+Một repo Git ở thư mục gốc `devlearn/` chứa `backend/`, `frontend/`, `docs/`, `sync-types.sh`, `.gitignore` ([[architecture-repo-structure]]). Tech Lead làm một mình ⇒ **không bắt buộc PR/review**.
 
 - **Nhánh**: `main` luôn chạy được. Làm việc trên `feat/p<phase>-<slug>` (vd `feat/p02-course-catalog`) rồi merge khi Tech Lead đã test xong (bước 3 của [[workflow-solo-dev]]).
-- **Commit** (Conventional Commits), scope ∈ `backend | frontend | rag | types | kb`:
-  `feat(frontend): C03 danh mục khóa học` · `feat(backend): GET /courses` · `feat(types): thêm CourseCardDto` · `fix(rag): filter course_id` · `docs(kb): cập nhật FILE_MAPPING`.
+- **Commit** (Conventional Commits), scope ∈ `backend | frontend | types | kb`:
+  `feat(frontend): C03 danh mục khóa học` · `feat(backend): GET /courses` · `feat(types): thêm CourseCardDto` · `fix(backend): chặn lượt nộp khi đề đổi` · `docs(kb): cập nhật FILE_MAPPING`.
 - Commit nhỏ theo tính năng; một tính năng thường gồm: types → UI+http → backend.
 
 ## Khi đụng types (BẮT BUỘC)
@@ -25,7 +25,7 @@ Một repo Git ở thư mục gốc `devlearn/` chứa `backend/`, `frontend/`, 
 Tech Lead tự chạy lint/typecheck/test và `./sync-types.sh --check` khi muốn ([[testing-strategy]]). **Agent không chạy các lệnh này.** Không có CI bắt buộc.
 
 ## Tệp không được commit
-- `.env`, `.env.test`, `.env.local` (chỉ commit `.env.example`); `node_modules/`, `dist/`, `.next/`, `rag-service/.venv/`, `rag-service/data/` — đã có trong `.gitignore`.
+- `.env`, `.env.test`, `.env.local` (chỉ commit `.env.example`); `node_modules/`, `dist/`, `.next/` — đã có trong `.gitignore`.
 - **Có** commit `package-lock.json` của `backend/` và `frontend/`.
 - Không commit file > 5 MB (video/PDF mẫu dùng URL).
 - Migration Prisma: mỗi phase một migration, **không** sửa migration đã áp dụng.

@@ -4,9 +4,9 @@ title: Cấu trúc thư mục dự án (3 dự án độc lập) & quy ước
 type: architecture
 status: stable
 tags: [repo, structure, naming, npm, types]
-related: [plan-phase-09b-admin-students, plan-phase-06b-admin-course-detail, plan-phase-09-admin-dashboard-users, adr-016-manual-type-sync, architecture-backend-layers, architecture-frontend, architecture-rag-service, architecture-deployment-env, coding-standards]
+related: [plan-phase-09b-admin-students, plan-phase-06b-admin-course-detail, plan-phase-09-admin-dashboard-users, adr-016-manual-type-sync, architecture-backend-layers, architecture-frontend, architecture-deployment-env, coding-standards, adr-022-remove-ai-rag]
 source: "Thiết kế Tech Lead, cập nhật theo ADR-016"
-updated: 2026-11-21
+updated: 2026-12-09
 ---
 # Cấu trúc dự án
 
@@ -21,8 +21,7 @@ devlearn/
 │       ├── app.ts · server.ts
 │       ├── config/env.ts             # zod-validate process.env
 │       ├── middlewares/              # authenticate, requireRole, validate, error-handler, rate-limit, upload
-│       ├── lib/                      # prisma.ts, jwt.ts, password.ts, cloudinary.ts, rag-client.ts, errors.ts
-│       ├── jobs/                     # stuck-document-sweeper.ts
+│       ├── lib/                      # prisma.ts, jwt.ts, password.ts, cloudinary.ts, file-validation.ts, errors.ts
 │       ├── modules/<module>/         # <module>.routes.ts · .controller.ts · .service.ts · .repository.ts · .mapper.ts · .test.ts
 │       └── types/                    # ★ NGUỒN SỰ THẬT của kiểu dùng chung (xem bên dưới)
 ├── frontend/                    # Next.js App Router (npm)
@@ -34,20 +33,19 @@ devlearn/
 │       ├── services/                 # http/*.http.ts + index.ts (barrel, chỉ trỏ vào http/) — KHÔNG mock
 │       ├── lib/                      # api-client, auth-context, cn(), format
 │       └── types/                    # ★ BẢN COPY từ backend/src/types — KHÔNG SỬA TAY
-├── rag-service/                 # Python FastAPI (làm sau, Phase 07)
 │   ├── requirements.txt · .env.example   (.env, .venv/, data/: KHÔNG commit)
 │   └── app/{main.py, config.py, prompts.py, api/, core/, services/, schemas/}  ·  tests/
 ├── docs/                        # KB (docs/kb/), thiết kế UI, sơ đồ — giữ nguyên
 ├── sync-types.sh                # copy backend/src/types → frontend/src/types
 └── .gitignore
 ```
-Mỗi module backend: `auth · users · staff · students · public · courses · course-students · modules · lessons · enrollments · progress · exams · attempts · exam-stats · ai-chat · ai-documents · dashboard · internal` (`staff`, `students`, `course-students` thêm 2026-12-05 — [[plan-phase-09-admin-dashboard-users]], [[plan-phase-09b-admin-students]], [[plan-phase-06b-admin-course-detail]]). **Chỉ `*.repository.ts` được import Prisma** ([[architecture-backend-layers]]).
+Mỗi module backend: `auth · users · staff · students · public · courses · course-students · modules · lessons · enrollments · progress · exams · attempts · exam-stats · dashboard` (`staff`, `students`, `course-students` thêm 2026-12-05 — [[plan-phase-09-admin-dashboard-users]], [[plan-phase-09b-admin-students]], [[plan-phase-06b-admin-course-detail]]). **Chỉ `*.repository.ts` được import Prisma** ([[architecture-backend-layers]]).
 
 ## Kiểu dùng chung: `backend/src/types/`
 ```
 backend/src/types/
 ├─ index.ts            # re-export
-├─ dto/*.ts            # Zod schema + kiểu suy ra (z.infer): common, auth, catalog, topic, learning, exam, ai, admin-*, admin-course-detail, admin-student, dashboard
+├─ dto/*.ts            # Zod schema + kiểu suy ra (z.infer): common, auth, catalog, topic, learning, exam, admin-*, admin-course-detail, admin-student, dashboard
 ├─ constants.ts        # mã level, giới hạn upload (100 MB / 10 MB), regex màu + khóa icon chủ đề
 ├─ labels.ts           # nhãn tiếng Việt cho enum (Đạt, Bản nháp…)
 ├─ errors.ts           # union mã lỗi (VALIDATION_ERROR, NOT_ENROLLED…)
@@ -73,8 +71,6 @@ backend/src/types/
 | frontend | `lint` | giữ script sinh sẵn | |
 | frontend | `typecheck` | `tsc --noEmit` | |
 | frontend | `test` | `vitest run` | test tự động (chỉ khi dự án đã có) |
-| rag-service | — (Python) | `uvicorn app.main:app --reload --host 127.0.0.1 --port 8000` | chạy dev |
-| rag-service | — | `ruff check . && mypy . && pytest` | kiểm tra |
 
 Gọi bằng `cd backend && npm run <script>`; riêng `test` viết `npm run test`. **`lint`, `typecheck`, `test` do Tech Lead tự chạy; Agent không chạy** ([[agent-rules]], [[testing-strategy]]).
 
@@ -107,7 +103,6 @@ dist/
 !.env.example
 .venv/
 __pycache__/
-rag-service/data/
 *.log
 .DS_Store
 ```

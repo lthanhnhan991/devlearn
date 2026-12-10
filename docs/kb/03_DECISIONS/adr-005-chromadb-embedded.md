@@ -2,13 +2,15 @@
 id: adr-005-chromadb-embedded
 title: ADR-005 — ChromaDB nhúng trong dịch vụ RAG
 type: decision
-status: accepted
+status: superseded
 tags: [adr, vector, chromadb]
-related: [architecture-rag-service, concept-rag-ingestion]
+related: [adr-022-remove-ai-rag, architecture-rag-service, concept-rag-ingestion]
 source: "Đồ án §2.2.2 (5), §2.2.5.3"
-updated: 2026-11-15
+updated: 2026-12-09
 ---
 # ADR-005 — ChromaDB (persistent, nhúng)
+
+> ⛔ **Bị thay bởi [[adr-022-remove-ai-rag]] (2026-12-09)** — AI/RAG bị gỡ khỏi sản phẩm. Nội dung dưới đây giữ nguyên làm lịch sử quyết định.
 
 ## Quyết định
 ChromaDB chạy **nhúng** trong tiến trình RAG (`PersistentClient`), dữ liệu ở volume `rag_data`. Một collection `devlearn_chunks`, `cosine`, lọc theo metadata `course_id`.

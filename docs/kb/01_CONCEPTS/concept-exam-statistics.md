@@ -4,9 +4,9 @@ title: Thống kê bài kiểm tra (F3.5, UC12)
 type: concept
 status: stable
 tags: [exam, statistics, teacher, f3]
-related: [adr-019-tiered-student-result-visibility, concept-course-student-monitoring, concept-exam-scoring-attempts, adr-013-exam-stats-owner-only, api-admin-exam-stats, concept-roles-permissions, plan-phase-06-exam-admin-stats]
+related: [adr-019-tiered-student-result-visibility, concept-course-student-monitoring, concept-exam-scoring-attempts, adr-013-exam-stats-owner-only, api-admin-exam-stats, concept-roles-permissions, plan-phase-06-exam-admin-stats, adr-023-exam-v2-soft-retire-history]
 source: "Đồ án §2.2.5.2, §2.2.5.3, UC12; UI ADMIN 07/08"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # Thống kê bài kiểm tra
 
@@ -43,3 +43,6 @@ FROM attempts WHERE exam_id = $1 GROUP BY student_id;      -- idx(exam_id)
 
 ## Chọn bài ở UI
 Hai dropdown **Khóa học** (chỉ khóa mình sở hữu) → **Bài kiểm tra** của khóa đó. Nguồn: `GET /admin/courses`, `GET /admin/courses/:id/exams` ([[api-admin-exams]]).
+
+## Ghi chú P12
+Sửa/gỡ câu hỏi sau khi đã có lượt làm **không** đổi `attempts.score`, `bestScore`, `averageScore` hay `completionRate` (điểm đã lưu không tính lại); A08 hiển thị tập câu theo thời điểm nộp ([[concept-exam-scoring-attempts]], [[adr-023-exam-v2-soft-retire-history]]).

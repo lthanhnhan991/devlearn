@@ -4,7 +4,7 @@ title: PROGRESS — Nhật ký làm việc & bảng tiến độ phase
 type: log
 status: living
 tags: [progress, log, memory]
-related: [agent-rules, FILE_MAPPING, FILE_MAPPING_ADMIN, plan-00-overview, OPEN_QUESTIONS]
+related: [agent-rules, FILE_MAPPING, FILE_MAPPING_ADMIN, plan-00-overview, OPEN_QUESTIONS, plan-phase-11-remove-ai, plan-phase-12-exam-v2, adr-022-remove-ai-rag, adr-023-exam-v2-soft-retire-history]
 source: "Nhật ký"
 updated: 2026-12-09
 ---
@@ -25,11 +25,13 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P05b | [[plan-phase-05b-admin-ui-sync]] | ✅ | ✅ | ✅ | Hoàn tất 100% (Khối A + Khối B drawer chủ đề A10–A12 theo Q-19…Q-22) — Tech Lead test thực tế thành công |
 | P06 | [[plan-phase-06-exam-admin-stats]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A04, A07, A08, `admin-exams`, `exam-stats` owner-only, seed mẫu) — Tech Lead test thực tế thành công |
 | P06b | [[plan-phase-06b-admin-course-detail]] | ✅ | ✅ | ✅ | Hoàn tất toàn diện (A13, A14, `modules/course-students`, CSV UTF-8 BOM, 4 trạng thái học tập) — Tech Lead test thực tế thành công |
-| P07 | [[plan-phase-07-rag-service]] | — | ✅ | ✅ | Hoàn tất — Tech Lead test tay `curl` thành công (`rag-service/` FastAPI, ChromaDB, Gemini `google-genai`, `RAG_FAKE_PROVIDER`; `backend/src/lib/rag-client.ts`); callback tới `:4000` và đánh giá LLM thật chuyển sang P08 |
-| P08 | [[plan-phase-08-ai-chat-and-docs]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead test thực tế (A05, C07, `modules/ai-documents` · `ai-chat` · `internal`, job quét treo, nối PDF bài học & xóa khóa, migration `p08_ai_document_updated_at`); đánh giá chất lượng LLM thật để ngỏ (luồng LLM thật đã xác nhận — xem nhật ký 2026-12-07 hậu kiểm) |
+| P07 | [[plan-phase-07-rag-service]] | — | ✅ | ✅ | Hoàn tất — Tech Lead test tay `curl` thành công (`rag-service/` FastAPI, ChromaDB, Gemini `google-genai`, `RAG_FAKE_PROVIDER`; `backend/src/lib/rag-client.ts`); callback tới `:4000` và đánh giá LLM thật chuyển sang P08 — **⛔ Hủy/gỡ ở P11 ([[adr-022-remove-ai-rag]], 2026-12-09)** |
+| P08 | [[plan-phase-08-ai-chat-and-docs]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead test thực tế (A05, C07, `modules/ai-documents` · `ai-chat` · `internal`, job quét treo, nối PDF bài học & xóa khóa, migration `p08_ai_document_updated_at`); đánh giá chất lượng LLM thật để ngỏ (luồng LLM thật đã xác nhận — xem nhật ký 2026-12-07 hậu kiểm) — **⛔ Hủy/gỡ ở P11 ([[adr-022-remove-ai-rag]], 2026-12-09)** |
 | P09 | [[plan-phase-09-admin-dashboard-users]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead test trên trình duyệt (A01 Dashboard `scope` ALL/OWN, A06 Nhân sự, `modules/dashboard` · `staff` · `users`, đặt lại mật khẩu tạm, seed nhân sự mẫu); phần Sinh viên chuyển P09b |
 | P09b | [[plan-phase-09b-admin-students]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead kiểm thử thực tế thành công (A15 Quản lý SV, A16 Hồ sơ & Thống kê học tập `scope` ALL/COURSE, khóa/mở khóa, đặt lại mật khẩu tạm, CSV) |
 | P10 | [[plan-phase-10-hardening-release]] | ✅ | ✅ | ✅ | Hoàn thành (chốt theo hướng bàn giao/outsource) — đã gia cố bảo mật/upload/CORS-Origin/RAG config & đồng bộ KB; kiểm thử production sâu hơn (load test, E2E, hạ tầng deploy) thuộc bên tiếp nhận |
+| P11 | [[plan-phase-11-remove-ai]] | ⬜ | ⬜ | ⬜ | **Mới 2026-12-09**: gỡ AI/RAG (code, `rag-service/`, DB `ai_documents`/`ai_messages`/`DocStatus`, UI A05/C07/tab A13, thẻ AI A01/A16); migration `p11_remove_ai` |
+| P12 | [[plan-phase-12-exam-v2]] | ⬜ | ⬜ | ⬜ | **Mới 2026-12-09**: Bài kiểm tra v2 — 2–8 lựa chọn, sửa/gỡ giữ lịch sử (gỡ mềm), import JSON, ràng buộc `module_id`; migration `p12_exam_v2` |
 
 Ký hiệu: ⬜ chưa · 🟡 đang làm · ✅ xong · ⛔ bị chặn (ghi lý do ở Ghi chú).
 
@@ -39,6 +41,17 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-09 · KB · SA — Bổ sung `expectedQuestionIds` cho nộp bài (P12)
+- Nộp bài phải gửi kèm `expectedQuestionIds`; backend so khớp tập câu đang hoạt động, lệch vì **thêm/sửa/gỡ** câu ⇒ `409 EXAM_CONTENT_CHANGED` (không chấm); bài `OPEN` sửa câu luôn đổi id; FE giữ đáp án, đánh dấu câu mới, không reset đồng hồ. Cập nhật: `api-exam-student`, `api-contracts`, `api-admin-exams`, `concept-exam-lifecycle`, `concept-exam-scoring-attempts`, `adr-023`, `plan-phase-12-exam-v2`, `ui-screens-client`.
+
+### 2026-12-09 · KB · SA — Rút gọn phạm vi: gỡ AI/RAG (P11) và nâng cấp Bài kiểm tra v2 (P12); chuẩn hóa KB cho đội Dev
+- **Tác vụ**: Áp dụng quyết định Q-29…Q-35 của Tech Lead vào `docs/kb/` (không đổi `backend/`, `frontend/`). **Không sửa/xóa dòng nhật ký cũ**; chỉ đổi ghi chú ở dòng P07/P08, thêm dòng P11/P12 vào bảng và mục này. Nhật ký P07/P08 (đã làm & test thật) giữ nguyên — đó là lịch sử.
+- **Quyết định**: gỡ hoàn toàn AI/RAG ([[adr-022-remove-ai-rag]]); Bài kiểm tra v2 — 2–8 lựa chọn, đúng 1 đáp án đúng, `module_id` ép bằng chỉ mục unique từng phần, sửa/gỡ bằng gỡ mềm giữ lịch sử, import JSON `append|replace` + `dryRun` ([[adr-023-exam-v2-soft-retire-history]]).
+- **Thêm mới**: `adr-022`, `adr-023`, `plan-phase-11-remove-ai`, `plan-phase-12-exam-v2`. **Bia mộ (`cancelled`)**: 10 file thuần AI (`concept-rag-*`, `architecture-rag-service`, `api-ai-chat`, `api-internal-rag`, `api-admin-ai-docs`, `coding-standards-rag-python`, `plan-phase-07`, `plan-phase-08`). **`superseded`**: ADR-003/005/006/010/012.
+- **Viết lại/cập nhật**: concept & API bài kiểm tra, schema/ERD/seed, `api-contracts`, `ui-screens-*`, kiến trúc (còn 2 tiến trình), quy tắc, `OPEN_QUESTIONS` (Q-29…Q-35 ✅; Q-02, Q-10 hủy; Q-09 đóng), `FILE_MAPPING*` (CL-12/IN-07/IN-08/AD-10 → ⛔ Gỡ ở P11; thêm AD-20, AD-21), `plan-00-overview` + các plan P05b–P10 rút gọn (P00–P05 đóng băng), `00_INDEX`, `README`.
+- **Lưu ý cho Dev**: (1) vì P07/P08 đã triển khai thật, P11 phải xóa cả `rag-service/`, `modules/ai-*`, `internal`, `rag-client`, job quét treo, A05/C07, tab A13 và sửa dashboard/hồ sơ SV/`lastActivityAt`; (2) sao lưu `ai_documents`, `ai_messages` và kiểm `ai_documents.lesson_id IS NULL` trước khi chạy `p11_remove_ai`; (3) hai migration chạy tuần tự `p11_remove_ai` → `p12_exam_v2`. (4) `kb_lint` vẫn báo `PROGRESS.md` > 300 dòng như trước (tồn đọng, chưa tách để giữ nguyên lịch sử).
+- **Tiếp theo**: đội Dev làm P11 rồi P12 theo checklist trong từng plan; Tech Lead chạy migration và test tay.
 
 ### 2026-12-09 · Tổng kết hoàn thành Phase 10 & toàn bộ lộ trình DevLearn (P00 → P10) — Sẵn sàng bàn giao/outsource · Agent
 - **Chốt Phase 10**: Đánh dấu hoàn thành `plan-phase-10-hardening-release.md` (các mục 1–4b) theo quyết định chuyển hướng bàn giao/outsource (không thực hiện kiểm thử khắc khe chuẩn production).

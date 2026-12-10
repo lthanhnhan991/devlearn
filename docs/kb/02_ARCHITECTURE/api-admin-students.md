@@ -4,9 +4,9 @@ title: API — Admin: Quản lý sinh viên & Hồ sơ học tập (A15, A16)
 type: api
 status: proposed
 tags: [api, admin, students, profile, csv]
-related: [api-contracts, api-admin-users-dashboard, api-admin-course-students, concept-student-management, concept-course-student-monitoring, adr-019-tiered-student-result-visibility, adr-020-split-staff-students-reset-password, adr-021-derived-learning-activity, plan-phase-09b-admin-students]
+related: [api-contracts, api-admin-users-dashboard, api-admin-course-students, concept-student-management, concept-course-student-monitoring, adr-019-tiered-student-result-visibility, adr-020-split-staff-students-reset-password, adr-021-derived-learning-activity, plan-phase-09b-admin-students, adr-022-remove-ai-rag]
 source: "UI ADMIN 15, 16; bổ sung KB 2026-12-05"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # API — Admin / Students
 
@@ -19,13 +19,13 @@ interface AdminStudentRowDto { id: string; studentCode: string | null; fullName:
   status: 'ACTIVE' | 'LOCKED'; createdAt: ISODate }
 interface AdminStudentSummaryDto { totalCount: number; activeLast30DaysCount: number; notEnrolledCount: number; lockedCount: number }
 
-type ActivityType = 'LESSON_COMPLETED' | 'EXAM_SUBMITTED' | 'COURSE_ENROLLED' | 'COURSE_COMPLETED' | 'AI_QUESTION';
+type ActivityType = 'LESSON_COMPLETED' | 'EXAM_SUBMITTED' | 'COURSE_ENROLLED' | 'COURSE_COMPLETED';
 interface StudentProfileDto {
   scope: 'ALL' | 'COURSE';                       // COURSE = hồ sơ phạm vi khóa dành cho GV
   student: { id: string; fullName: string; studentCode: string | null;
              email: string | null; status: 'ACTIVE'|'LOCKED' | null; createdAt: ISODate | null; lastLoginAt: ISODate | null };  // scope COURSE ⇒ các trường sau `studentCode` là null
   summary: { enrolledCourseCount: number; completedCourseCount: number; completedLessonCount: number;
-             averageExamScore: number | null; aiQuestionCount: number };
+             averageExamScore: number | null; examAttemptedCount: number };
   enrollments: { course: { id: string; title: string }; enrolledAt: ISODate; progressPercent: number;
                  completedLessonCount: number; totalLessonCount: number; lastActivityAt: ISODate | null; status: LearningStatus }[];
   examResults: { course: { id: string; title: string }; exam: { id: string; title: string }; attemptCount: number;
@@ -58,14 +58,14 @@ Ví dụ rút gọn:
 { "data": { "scope": "ALL",
   "student": { "id": "u-1", "fullName": "Lê Thanh Nhàn", "studentCode": "DH52301350", "email": "na@stu.edu.vn", "status": "ACTIVE",
                "createdAt": "…", "lastLoginAt": "…" },
-  "summary": { "enrolledCourseCount": 3, "completedCourseCount": 1, "completedLessonCount": 24, "averageExamScore": 6.33, "aiQuestionCount": 3 },
+  "summary": { "enrolledCourseCount": 3, "completedCourseCount": 1, "completedLessonCount": 24, "averageExamScore": 6.33, "examAttemptedCount": 3 },
   "enrollments": [ { "course": { "id": "c-1", "title": "Nhập môn Python" }, "enrolledAt": "…", "progressPercent": 35,
                      "completedLessonCount": 6, "totalLessonCount": 17, "lastActivityAt": "…", "status": "IN_PROGRESS" } ],
   "examResults": [ { "course": { "id": "c-1", "title": "Nhập môn Python" }, "exam": { "id": "e-1", "title": "Kiểm tra Module 1" },
                      "attemptCount": 2, "bestScore": 8, "passed": true, "lastSubmittedAt": "…", "canReviewAttempts": false } ],
   "recentActivities": [ { "type": "EXAM_SUBMITTED", "courseId": "c-1", "courseTitle": "Nhập môn Python", "targetName": "Kiểm tra Module 1", "score": 8, "occurredAt": "…" } ] } }
 ```
-`score` chỉ có ở `EXAM_SUBMITTED`; `targetName` là tên bài học / bài kiểm tra / `null` (đăng ký, hoàn thành khóa, hỏi AI).
+`score` chỉ có ở `EXAM_SUBMITTED`; `targetName` là tên bài học / bài kiểm tra / `null` (đăng ký, hoàn thành khóa).
 
 ## Phía phạm vi khóa
 `GET /admin/courses/:courseId/students/:studentId` trả cùng DTO với `scope: "COURSE"` ([[api-admin-course-students]]): `student.email/status/createdAt/lastLoginAt = null`; `summary`, `enrollments`, `examResults`, `recentActivities` chỉ gồm dữ liệu của khóa đó.

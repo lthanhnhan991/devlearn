@@ -4,9 +4,9 @@ title: Vai trò & Ma trận phân quyền (RBAC)
 type: concept
 status: stable
 tags: [rbac, authorization, ownership]
-related: [concept-topics, concept-auth, adr-019-tiered-student-result-visibility, adr-020-split-staff-students-reset-password, concept-course-student-monitoring, concept-student-management, adr-009-separate-admin-login-portal, adr-013-exam-stats-owner-only, architecture-backend-layers]
+related: [concept-topics, concept-auth, adr-019-tiered-student-result-visibility, adr-020-split-staff-students-reset-password, concept-course-student-monitoring, concept-student-management, adr-009-separate-admin-login-portal, adr-013-exam-stats-owner-only, architecture-backend-layers, adr-022-remove-ai-rag, adr-023-exam-v2-soft-retire-history]
 source: "Đồ án §1.3.2, §2.2.5.2, §2.3.3; UI ADMIN 01/06/07/12–16"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # Vai trò & Phân quyền
 
@@ -18,13 +18,12 @@ Ký hiệu: ✅ được · ❌ cấm · 👤 chỉ chủ sở hữu (`courses.t
 | Năng lực | Guest | STUDENT | TEACHER | ADMIN |
 |---|---|---|---|---|
 | Xem trang chủ, danh mục, chi tiết khóa (tên module/bài) | ✅ | ✅ | — | — |
-| Đăng ký học, học bài, làm kiểm tra, hỏi AI, xem kết quả của mình | ❌ | ✅ | ❌ | ❌ |
+| Đăng ký học, học bài, làm kiểm tra, xem kết quả của mình | ❌ | ✅ | ❌ | ❌ |
 | Tạo khóa học | ❌ | ❌ | ✅ | ✅ |
 | Quản lý chủ đề (xem cả chủ đề ẩn, thêm, sửa, sắp xếp, bật/tắt) — dữ liệu dùng chung, không có chủ sở hữu | ❌ | ❌ | ✅ | ✅ |
 | Xóa chủ đề chưa có khóa nào dùng | ❌ | ❌ | ❌ | ✅ |
 | Sửa/xóa/xuất bản khóa, module, bài học | ❌ | ❌ | 👤 | 🌐 |
 | Quản lý bài kiểm tra & câu hỏi | ❌ | ❌ | 👤 | 🌐 |
-| Quản lý tài liệu AI (tải, nạp lại, xóa) | ❌ | ❌ | 👤 | 🌐 |
 | **Thống kê bài kiểm tra** (danh sách SV, chi tiết bài làm) | ❌ | ❌ | 👤 | 👤 (chỉ khi chính Admin là chủ khóa) |
 | Dashboard | ❌ | ❌ | 👤 (số liệu khóa của mình) | 🌐 |
 | Quản lý nhân sự (A06): thêm, đổi vai trò, khóa/mở khóa, đặt lại mật khẩu | ❌ | ❌ | ❌ | ✅ |
@@ -38,9 +37,9 @@ Ký hiệu: ✅ được · ❌ cấm · 👤 chỉ chủ sở hữu (`courses.t
 ## Quy tắc then chốt
 1. **Ownership**: GV chỉ sửa khóa do mình tạo; Admin kế thừa → sửa mọi khóa (🌐).
 2. **Thống kê bài kiểm tra = owner-only** kể cả Admin — theo Đồ án §2.2.5.2 và ghi chú UI "Chỉ giảng viên phụ trách khóa học xem được. Quản trị viên xem số liệu tổng hợp ở Dashboard". Xem [[adr-013-exam-stats-owner-only]].
-3. **Sinh viên chỉ thấy dữ liệu của chính mình** (kết quả, lịch sử AI). Mọi query lọc theo `student_id = caller.id`.
+3. **Sinh viên chỉ thấy dữ liệu của chính mình** (kết quả, tiến độ). Mọi query lọc theo `student_id = caller.id`.
 4. SV chỉ thấy khóa `PUBLISHED`, bài học `is_published = true`, bài kiểm tra `OPEN|CLOSED` (không thấy `DRAFT`).
-5. Truy cập nội dung bài học / đề thi / AI yêu cầu **đã ghi danh** khóa (`403 NOT_ENROLLED`).
+5. Truy cập nội dung bài học / đề thi yêu cầu **đã ghi danh** khóa (`403 NOT_ENROLLED`).
 6. Admin **không được tự khóa / tự hạ vai trò chính mình** (tránh mất quyền quản trị).
 7. **Phân tầng xem kết quả** ([[adr-019-tiered-student-result-visibility]]): tầng 1 *tóm tắt theo SV* (tiến độ, điểm TB, điểm cao nhất, số lần nộp) — owner 👤 / Admin 🌐; tầng 2 *thống kê theo bài* (A07) và tầng 3 *từng câu* (A08) — **owner-only, kể cả Admin**. Hồ sơ phạm vi khóa chỉ trả dữ liệu của khóa mà GV phụ trách.
 8. Admin không đặt lại mật khẩu của **chính mình**; mật khẩu tạm chỉ hiện một lần cho Admin ([[adr-020-split-staff-students-reset-password]]).

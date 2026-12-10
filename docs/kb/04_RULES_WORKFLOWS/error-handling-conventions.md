@@ -4,9 +4,9 @@ title: Quy ước xử lý lỗi (BE ↔ FE)
 type: rule
 status: stable
 tags: [errors, ux, api]
-related: [api-contracts, coding-standards-backend, coding-standards-frontend, architecture-frontend, concept-rag-query]
+related: [api-contracts, coding-standards-backend, coding-standards-frontend, architecture-frontend, adr-022-remove-ai-rag]
 source: "Đồ án UC ngoại lệ; Hình 3-7"
-updated: 2026-11-15
+updated: 2026-12-09
 ---
 # Xử lý lỗi
 

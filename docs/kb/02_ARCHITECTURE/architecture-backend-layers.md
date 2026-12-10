@@ -4,9 +4,9 @@ title: Backend — Kiến trúc phân lớp (Express)
 type: architecture
 status: stable
 tags: [backend, express, layered, middleware]
-related: [adr-002-express-layered-backend, coding-standards-backend, error-handling-conventions, concept-auth, concept-roles-permissions, api-contracts]
+related: [adr-002-express-layered-backend, coding-standards-backend, error-handling-conventions, concept-auth, concept-roles-permissions, api-contracts, adr-022-remove-ai-rag]
 source: "Đồ án §2.2.5.2"
-updated: 2026-11-15
+updated: 2026-12-09
 ---
 # Backend — phân lớp
 
@@ -20,7 +20,7 @@ HTTP ─► Route ─► [middleware] ─► Controller ─► Service ─► Re
 |---|---|---|---|
 | Route | Gắn path + middleware + controller | khai báo | logic |
 | Controller | Lấy `req` → gọi service → `res.json` | map DTO, set status | gọi Prisma, nghiệp vụ |
-| Service | Nghiệp vụ, kiểm quyền sở hữu, transaction, gọi `rag-client`/`cloudinary` | ném `AppError` | `req/res`, Prisma trực tiếp |
+| Service | Nghiệp vụ, kiểm quyền sở hữu, transaction, gọi `cloudinary` | ném `AppError` | `req/res`, Prisma trực tiếp |
 | Repository | **Duy nhất** import Prisma client; truy vấn, `groupBy`, `$queryRaw` tham số hóa | trả entity/POJO | nghiệp vụ |
 | Mapper | Entity → DTO (loại `passwordHash`, đổi `Decimal` → `number`) | thuần hàm | I/O |
 
@@ -55,12 +55,10 @@ Helper `assertCourseOwner(user, course)` trong service: `ADMIN` ⇒ pass (trừ 
 `prisma.$transaction(async (tx) => …)`; repository nhận `tx` tùy chọn (`repo.create(data, tx?)`). Dùng cho: nộp bài (attempt + answers), sắp xếp lại `position`, xóa khóa.
 
 ## Gọi dịch vụ ngoài
-- `lib/rag-client.ts`: axios/`fetch` + `AbortSignal.timeout(RAG_TIMEOUT_MS)`, gắn `X-Internal-Key`, ánh xạ lỗi → `AI_UNAVAILABLE`/`AI_TIMEOUT`.
 - `lib/cloudinary.ts`: `uploadStream`, `destroy` (best-effort).
 - Tất cả `async/await`; không chặn event loop (không đọc file đồng bộ).
 
 ## Job nền
-`jobs/stuck-document-sweeper.ts` chạy mỗi 5 phút (`setInterval` khi khởi động) — [[concept-rag-ingestion]].
 
 ## Cấu hình
 `config/env.ts` parse `process.env` bằng zod, **fail-fast** khi thiếu biến. Danh sách biến: [[architecture-deployment-env]].

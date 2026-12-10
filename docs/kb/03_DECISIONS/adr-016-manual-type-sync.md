@@ -52,3 +52,6 @@ Nếu trong một phase mà lệch types gây lỗi ≥ 3 lần, hoặc có thê
 
 ## Ảnh hưởng tới tài liệu
 Cấu trúc repo ([[architecture-repo-structure]]), môi trường ([[architecture-deployment-env]]), luật Agent ([[agent-rules]]), quy trình ([[workflow-solo-dev]]), kiểm thử ([[testing-strategy]]), Git ([[git-workflow]]), Phase 00 ([[plan-phase-00-foundation]]), ánh xạ file ([[FILE_MAPPING]]).
+
+## Cập nhật 2026-12-09
+Từ P11 ([[adr-022-remove-ai-rag]]) dự án chỉ còn **hai** thư mục độc lập (`backend/`, `frontend/`) và hai terminal; `rag-service/` đã bị gỡ. Quyết định đồng bộ kiểu thủ công giữ nguyên.

@@ -4,13 +4,13 @@ title: Database — ERD, ràng buộc, chỉ mục
 type: database
 status: stable
 tags: [database, erd, postgres, prisma, indexes]
-related: [database-migration-user-activity, adr-021-derived-learning-activity, adr-018-dynamic-topics, concept-topics, database-migration-topics, database-prisma-schema, database-prisma-schema-exam-ai, database-seed-data, delta-vs-thesis, adr-004-postgres-prisma, adr-010-unify-documents-into-ai-documents]
+related: [database-migration-user-activity, adr-021-derived-learning-activity, adr-018-dynamic-topics, concept-topics, database-migration-topics, database-prisma-schema, database-prisma-schema-exam-ai, database-seed-data, delta-vs-thesis, adr-004-postgres-prisma, adr-022-remove-ai-rag]
 source: "Đồ án §3.1 (mức ý niệm, luận lý, vật lý), drawio H3-1"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # Database
 
-PostgreSQL 16 + Prisma. Mã nguồn schema đầy đủ: [[database-prisma-schema]] (người dùng, khóa học, tiến độ) và [[database-prisma-schema-exam-ai]] (kiểm tra, AI). Đây là **thiết kế đích đầy đủ**; `backend/prisma/schema.prisma` được **tạo dần theo từng phase** (xem bảng ngay bên dưới).
+PostgreSQL 16 + Prisma. Mã nguồn schema đầy đủ: [[database-prisma-schema]] (người dùng, khóa học, tiến độ) và [[database-prisma-schema-exam-ai]] (kiểm tra). Đây là **thiết kế đích đầy đủ**; `backend/prisma/schema.prisma` được **tạo dần theo từng phase** (xem bảng ngay bên dưới).
 
 ```mermaid
 erDiagram
@@ -31,12 +31,9 @@ erDiagram
   ATTEMPTS ||--o{ ANSWERS : gom
   QUESTIONS ||--o{ ANSWERS : ve
   OPTIONS ||--o{ ANSWERS : chon
-  COURSES ||--o{ AI_DOCUMENTS : co
-  USERS ||--o{ AI_DOCUMENTS : tai_len
-  LESSONS |o--o| AI_DOCUMENTS : "lesson_id (tùy chọn)"
-  USERS ||--o{ AI_MESSAGES : dat
-  COURSES ||--o{ AI_MESSAGES : ve
 ```
+
+> **Từ P11/P12**: bỏ `ai_documents`, `ai_messages`, `DocStatus`; thêm `questions.created_at/retired_at`, chỉ mục `exams_one_final_per_course`/`exams_one_per_module`, `options_question_position_uq` ([[adr-022-remove-ai-rag]], [[adr-023-exam-v2-soft-retire-history]]).
 
 ## Trạng thái áp dụng thực tế & lịch migrate theo phase
 Đã áp dụng: **P01** (`users`) và **P02** (`p02_catalog`, khi đó chủ đề còn là cột cố định `courses.topic`). **P02b** (`topics`, [[adr-018-dynamic-topics]]) đang chờ migration — xem [[database-migration-topics]]. Mỗi phase khi cần model mới thì thêm vào `schema.prisma` và chạy **một migration** (`npm run prisma:migrate -- --name pXX_<slug>`, do Tech Lead chạy). Không sửa migration đã áp dụng.
@@ -48,11 +45,10 @@ erDiagram
 | P02b | model `Topic`; **đổi** `Course.topic` (String) → `Course.topicId` + quan hệ `Restrict` | `Topic.courses` ↔ `Course.topic` (không đổi `User`) | ⬜ Chờ migration `p02b_topics` |
 | P05b | *(không model mới)* thêm cột `users.last_login_at`, `users.password_changed_at` + chỉ mục `users(role)` | — | ⬜ Chờ migration `p05b_user_activity` ([[database-migration-user-activity]]) |
 | P03 | `LessonProgress` | `User.lessonProgress`, `Lesson.progress` | ⬜ |
-| P04 | enum `DocStatus`; `AiDocument` | `User.aiDocuments`, `Course.aiDocuments`, `Lesson.aiDocument` | ⬜ |
+| ~~P04/P08~~ | ~~`AiDocument`, `AiMessage`, enum `DocStatus`~~ | **Gỡ ở P11** (migration `p11_remove_ai`, [[adr-022-remove-ai-rag]]) | ⬜ |
 | P05 | `Attempt`, `Answer` | `User.attempts`, `Exam.attempts`, `Question.answers`, `Option.answers` | ⬜ |
-| P08 | `AiMessage` | `User.aiMessages`, `Course.aiMessages` | ⬜ |
 
-**Cách thêm model theo phase**: chép model từ [[database-prisma-schema]] / [[database-prisma-schema-exam-ai]]; **bỏ** mọi trường quan hệ trỏ tới model chưa tồn tại (ví dụ ở P02, `Lesson` chưa có `progress`/`aiDocument`; `Course` chưa có `aiDocuments`/`aiMessages`); ở phase sau thêm lại đúng các trường theo bảng. Trường quan hệ dạng list không tạo cột mới nhưng vẫn cần khai báo để Prisma Client truy vấn được.
+**Cách thêm model theo phase**: chép model từ [[database-prisma-schema]] / [[database-prisma-schema-exam-ai]]; **bỏ** mọi trường quan hệ trỏ tới model chưa tồn tại (ví dụ ở P02, `Lesson` chưa có `progress`); ở phase sau thêm lại đúng các trường theo bảng. Trường quan hệ dạng list không tạo cột mới nhưng vẫn cần khai báo để Prisma Client truy vấn được.
 > Nếu schema `User` thực tế khác KB (tên cột, phiên bản Prisma), Tech Lead sửa tài liệu cho khớp và ghi vào [[OPEN_QUESTIONS]] Q-15.
 
 ## 15 bảng
@@ -70,9 +66,6 @@ erDiagram
 | `options` | `id` | **+** `position` (0–3) |
 | `attempts` | `id` | `UNIQUE(exam_id, student_id, attempt_no)` |
 | `answers` | `id` | `UNIQUE(attempt_id, question_id)`; chỉ lưu câu đã trả lời |
-| `ai_documents` | `id` | **gộp** bảng `documents`; **+** `lesson_id`, `file_public_id`, `error_message` |
-| `ai_messages` | `id` | **+** `sources jsonb` |
-| *(Chroma)* | — | vector nằm ngoài Postgres |
 
 Mọi thay đổi so với Đồ án đánh dấu **+** được lý giải ở [[delta-vs-thesis]] (D-01…D-10).
 
@@ -90,8 +83,6 @@ Mọi thay đổi so với Đồ án đánh dấu **+** được lý giải ở 
 | `questions` / `options` | `(exam_id, position)` / `(question_id, position)` |
 | `attempts` | `exam_id`, `student_id`, unique ba cột |
 | `answers` | `attempt_id` |
-| `ai_documents` | `course_id`, `uploaded_by`, `lesson_id` (unique) |
-| `ai_messages` | `(user_id, course_id, created_at)` |
 
 ## Ràng buộc bổ sung (SQL thô trong migration đầu tiên)
 ```sql
@@ -112,4 +103,4 @@ CREATE UNIQUE INDEX options_one_correct_per_question ON options (question_id) WH
 
 ## Truy vấn tổng hợp quan trọng
 Xem [[concept-exam-statistics]] (thống kê bài), [[concept-enrollment-progress]] (tiến độ), [[concept-admin-users-dashboard]] (dashboard).
-- Chỉ số "hoạt động", `LearningStatus`, dòng thời gian hồ sơ SV: [[concept-course-student-monitoring]] và [[adr-021-derived-learning-activity]] — **suy ra** từ `lesson_progress`, `attempts`, `ai_messages`, `enrollments`; không có bảng sự kiện.
+- Chỉ số "hoạt động", `LearningStatus`, dòng thời gian hồ sơ SV: [[concept-course-student-monitoring]] và [[adr-021-derived-learning-activity]] — **suy ra** từ `lesson_progress`, `attempts`, `enrollments`; không có bảng sự kiện.

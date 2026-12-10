@@ -4,9 +4,9 @@ title: Frontend — Next.js App Router, state, guard, services
 type: architecture
 status: stable
 tags: [frontend, nextjs, tailwind, state, guard]
-related: [plan-phase-05b-admin-ui-sync, adr-001-nextjs-app-router, adr-017-solo-dev-workflow, coding-standards-frontend, ui-design-system, ui-screens-client, ui-screens-admin, workflow-solo-dev]
+related: [plan-phase-05b-admin-ui-sync, adr-001-nextjs-app-router, adr-017-solo-dev-workflow, coding-standards-frontend, ui-design-system, ui-screens-client, ui-screens-admin, workflow-solo-dev, adr-022-remove-ai-rag]
 source: "Đồ án §2.2.5.1"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # Frontend
 
@@ -19,11 +19,11 @@ updated: 2026-12-05
 ## Route groups
 | Group | Layout | Guard | Trang |
 |---|---|---|---|
-| `(client)` | `ClientShell` (Navbar: Khám phá · Danh mục · Khóa học của tôi · Trợ lý AI · ô tìm · avatar) | công khai / `StudentGuard` | `/`, `/courses`, `/courses/[id]`, `/my-courses`, `/my-results`, `/my-results/[attemptId]`, `/ai` |
+| `(client)` | `ClientShell` (Navbar: Khám phá · Danh mục · Khóa học của tôi · ô tìm · avatar) | công khai / `StudentGuard` | `/`, `/courses`, `/courses/[id]`, `/my-courses`, `/my-results`, `/my-results/[attemptId]` |
 | `(learn)` | header riêng (logo + tên khóa + tiến độ + Thoát) | `StudentGuard` | `/learn/[courseId]`, `/learn/[courseId]/lessons/[lessonId]`, `/exams/[examId]` |
 | `(auth)` | split-screen xanh | khách | `/login` (`?tab=register`, `?next=`) |
 | `admin/login` | nền navy | khách | `/admin/login` |
-| `admin/(panel)` | `AdminShell` (Sidebar + Topbar) | `StaffGuard` | `/admin`, `/admin/courses`, `/admin/courses/[courseId]` (+ `/students`, `/content`, `/exams`, `/ai-documents`), `/admin/lessons`, `/admin/exams`, `/admin/exam-stats`, `/admin/topics`, `/admin/ai-documents`, `/admin/staff`, `/admin/students`, `/admin/students/[studentId]` (ba route cuối: `AdminOnlyGuard`; hồ sơ SV phạm vi khóa dành cho TEACHER chủ khóa đi qua `?courseId=`) |
+| `admin/(panel)` | `AdminShell` (Sidebar + Topbar) | `StaffGuard` | `/admin`, `/admin/courses`, `/admin/courses/[courseId]` (+ `/students`, `/content`, `/exams`), `/admin/lessons`, `/admin/exams`, `/admin/exam-stats`, `/admin/topics`, `/admin/staff`, `/admin/students`, `/admin/students/[studentId]` (ba route cuối: `AdminOnlyGuard`; hồ sơ SV phạm vi khóa dành cho TEACHER chủ khóa đi qua `?courseId=`) |
 
 Chọn ngữ cảnh khóa ở admin bằng query: `?courseId=…` (và `&examId=…`). Chi tiết từng màn: [[ui-screens-client]], [[ui-screens-admin]].
 

@@ -4,15 +4,15 @@ title: API — Admin: Chi tiết khóa & Sinh viên của khóa (A13, A14, xuấ
 type: api
 status: proposed
 tags: [api, admin, course, students, csv]
-related: [api-contracts, api-admin-courses, api-admin-students, api-admin-exam-stats, concept-course-student-monitoring, concept-student-management, adr-013-exam-stats-owner-only, adr-019-tiered-student-result-visibility, adr-021-derived-learning-activity, plan-phase-06b-admin-course-detail]
+related: [api-contracts, api-admin-courses, api-admin-students, api-admin-exam-stats, concept-course-student-monitoring, concept-student-management, adr-013-exam-stats-owner-only, adr-019-tiered-student-result-visibility, adr-021-derived-learning-activity, plan-phase-06b-admin-course-detail, adr-022-remove-ai-rag]
 source: "UI ADMIN 13, 14; bổ sung KB 2026-12-05"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # API — Admin / Course detail & students
 
 Quyền: 🧑‍🏫 — TEACHER chỉ khóa của mình (👤), ADMIN mọi khóa (🌐). Dùng `assertCourseOwner` (**Admin được qua**), khác [[api-admin-exam-stats]]. Không phải chủ ⇒ `403 FORBIDDEN`; khóa không tồn tại ⇒ `404`. Định nghĩa chỉ số, trạng thái: [[concept-course-student-monitoring]].
 
-Phần tiêu đề trang (tên, trạng thái, nút Gỡ xuất bản/Sửa) dùng lại `GET /admin/courses/:id` và `PATCH …` ở [[api-admin-courses]]. Tab *Nội dung* dùng `GET /admin/courses/:id/structure` ([[api-admin-content]]); tab *Bài kiểm tra* dùng `GET /admin/courses/:id/exams` ([[api-admin-exams]]); tab *Tài liệu AI* dùng `GET /admin/ai-documents?courseId=` ([[api-admin-ai-docs]], từ P08).
+Phần tiêu đề trang (tên, trạng thái, nút Gỡ xuất bản/Sửa) dùng lại `GET /admin/courses/:id` và `PATCH …` ở [[api-admin-courses]]. Tab *Nội dung* dùng `GET /admin/courses/:id/structure` ([[api-admin-content]]); tab *Bài kiểm tra* dùng `GET /admin/courses/:id/exams` ([[api-admin-exams]]). (Tab *Tài liệu AI* đã bỏ ở P11.)
 
 ## DTO
 ```ts

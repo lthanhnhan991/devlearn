@@ -4,9 +4,9 @@ title: Quy trình Solo Dev — 3 bước (UI & Wire → Backend → Tech Lead te
 type: workflow
 status: stable
 tags: [workflow, solo-dev, no-mock]
-related: [adr-017-solo-dev-workflow, agent-rules, definition-of-done, testing-strategy, plan-00-overview, architecture-frontend, adr-016-manual-type-sync]
+related: [adr-017-solo-dev-workflow, agent-rules, definition-of-done, testing-strategy, plan-00-overview, architecture-frontend, adr-016-manual-type-sync, adr-022-remove-ai-rag]
 source: "Quyết định của Tech Lead sau Phase 01"
-updated: 2026-11-15
+updated: 2026-12-09
 ---
 # Quy trình Solo Dev (3 bước)
 
@@ -41,5 +41,4 @@ Kết quả tốt ⇒ Tech Lead (hoặc Agent theo lệnh) đổi trạng thái 
 `⬜ TODO` → `🎨 UI+Wire` (xong bước 1) → `🛠 BE done` (xong bước 2) → `✅ Đã test` (Tech Lead xác nhận bước 3). `🚧` = làm dở/một phần.
 
 ## Ngoại lệ
-- **RAG service** ([[plan-phase-07-rag-service]]): không có UI; bước 1 bỏ, chỉ code service rồi Tech Lead test bằng `curl`.
-- Tính năng thuần backend (job quét treo, callback RAG): bỏ bước 1.
+- Tính năng thuần backend (job nền, migration dọn dẹp): bỏ bước 1.

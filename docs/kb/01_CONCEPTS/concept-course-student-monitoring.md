@@ -4,13 +4,13 @@ title: Theo dõi sinh viên theo khóa — Chi tiết khóa (A13), SV đã đăn
 type: concept
 status: proposed
 tags: [admin, course, students, progress, activity, csv]
-related: [concept-enrollment-progress, concept-roles-permissions, concept-exam-statistics, concept-student-management, adr-013-exam-stats-owner-only, adr-019-tiered-student-result-visibility, adr-021-derived-learning-activity, api-admin-course-students, api-admin-courses, ui-screens-admin, plan-phase-06b-admin-course-detail, OPEN_QUESTIONS]
+related: [concept-enrollment-progress, concept-roles-permissions, concept-exam-statistics, concept-student-management, adr-013-exam-stats-owner-only, adr-019-tiered-student-result-visibility, adr-021-derived-learning-activity, api-admin-course-students, api-admin-courses, ui-screens-admin, plan-phase-06b-admin-course-detail, OPEN_QUESTIONS, adr-022-remove-ai-rag]
 source: "UI ADMIN 02 (nút Chi tiết), 13, 14; Đồ án UC08, UC12; bổ sung KB 2026-12-05"
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 # Theo dõi sinh viên theo khóa (A13 · A14)
 
-Từ **A02** bấm **Chi tiết** → trang chi tiết khóa `/admin/courses/[courseId]` gồm header + 5 tab: *Tổng quan* (A13) · *Nội dung* · *Sinh viên ([n])* (A14) · *Bài kiểm tra* · *Tài liệu AI*. Hợp đồng API: [[api-admin-course-students]].
+Từ **A02** bấm **Chi tiết** → trang chi tiết khóa `/admin/courses/[courseId]` gồm header + **4 tab**: *Tổng quan* (A13) · *Nội dung* · *Sinh viên ([n])* (A14) · *Bài kiểm tra* (tab *Tài liệu AI* đã bỏ ở P11). Hợp đồng API: [[api-admin-course-students]].
 
 ## 1. Quyền
 - **TEACHER 👤** chỉ vào khóa mình phụ trách; **ADMIN 🌐** vào mọi khóa. Dùng `assertCourseOwner` (**cho phép Admin**) — *khác* thống kê bài kiểm tra A07/A08 vốn dùng `assertCourseOwnerStrict` ([[adr-013-exam-stats-owner-only]]).
@@ -23,7 +23,7 @@ Từ **A02** bấm **Chi tiết** → trang chi tiết khóa `/admin/courses/[co
 | `totalLessonCount` | số bài `is_published = true` của khóa |
 | `completedLessonCount` | số `lesson_progress` của SV trên các bài đó |
 | `progressPercent` | `round(completed ÷ total × 100)`; khóa 0 bài xuất bản ⇒ `0` ([[concept-enrollment-progress]]) |
-| `lastActivityAt` (theo khóa) | `MAX` của: `lesson_progress.completed_at` (bài thuộc khóa), `attempts.submitted_at` (bài kiểm tra thuộc khóa), `ai_messages.created_at` (cùng `course_id`). **Không** tính ngày đăng ký, đăng nhập hay xem bài chưa hoàn thành. `null` ⇒ UI "—" |
+| `lastActivityAt` (theo khóa) | `MAX` của: `lesson_progress.completed_at` (bài thuộc khóa), `attempts.submitted_at` (bài kiểm tra thuộc khóa) — **2 nguồn** ([[adr-021-derived-learning-activity]], [[adr-022-remove-ai-rag]]). **Không** tính ngày đăng ký, đăng nhập hay xem bài chưa hoàn thành. `null` ⇒ UI "—" |
 | `averageExamScore` (SV × khóa) | trung bình **điểm cao nhất** của từng bài kiểm tra của khóa mà SV đã nộp ≥ 1 lượt; `null` nếu chưa nộp ([[concept-exam-scoring-attempts]]) |
 | Hằng số | `INACTIVE_DAYS = 14` (trạng thái), `ACTIVE_WINDOW_DAYS = 30` (KPI A15) — ở `backend/src/types/constants.ts` ([[adr-021-derived-learning-activity]]) |
 
@@ -43,7 +43,7 @@ Khớp ghi chú UI: "Không hoạt động = không có hoạt động trong 14 
 - **Thông tin khóa học**: Mô tả · Chủ đề · Cấp độ · Thời lượng · Giảng viên · Ngày tạo · Trạng thái.
 - **Phân bố tiến độ** (4 thanh, giá trị = số SV; độ dài thanh = số SV ÷ `enrolledCount`): *Chưa bắt đầu* (`progress = 0`) · *1–49%* · *50–99%* · *100%*. Xếp theo `progressPercent`, **không** theo `LearningStatus`.
 - **Cấu trúc nội dung**: bảng Module · Bài học · Bài kiểm tra · Trạng thái (+ hàng "Kiểm tra cuối khóa" nếu có) và nút **Soạn bài học**. Bảng `modules` **không có** cột trạng thái ⇒ trạng thái module **suy ra**: `PUBLISHED` nếu có ≥ 1 bài đã xuất bản, ngược lại `DRAFT` (Q-28).
-- Tab *Nội dung* · *Bài kiểm tra* · *Tài liệu AI* chưa có mockup ⇒ xem G-18…G-20 ở [[delta-vs-thesis]]: dạng xem gọn tái dùng API sẵn có + nút sang A03/A04/A05.
+- Tab *Nội dung* · *Bài kiểm tra* chưa có mockup ⇒ xem G-18…G-20 ở [[delta-vs-thesis]]: dạng xem gọn tái dùng API sẵn có + nút sang A03/A04.
 
 ## 4. A14 · Sinh viên đã đăng ký (`ADMIN · 14`)
 - Thanh công cụ: ô tìm **MSSV hoặc họ tên** · select trạng thái (Tất cả / Hoàn thành / Đang học / Không hoạt động / Chưa bắt đầu) · nút **Xuất bảng điểm (CSV)**.
@@ -59,4 +59,4 @@ Khớp ghi chú UI: "Không hoạt động = không có hoạt động trong 14 
 - Ngày giờ trong CSV: ISO-8601 UTC (UI hiển thị theo múi giờ trình duyệt).
 
 ## 6. Truy vấn (gợi ý — repository, `$queryRaw` tham số hóa)
-Một truy vấn gom theo `(enrollment)` bằng CTE: `lesson_done` (join `lesson_progress → lessons(is_published) → modules`), `exam_best` (`MAX(score)` theo `exam_id, student_id` rồi `AVG`), `last_act` (UNION ALL 3 nguồn → `MAX`). Trạng thái tính bằng `CASE` theo bảng §2 để lọc/phân trang trong SQL. Chỉ mục sẵn có đủ: `enrollments(course_id)`, `attempts(exam_id)`, `(student_id)`, `ai_messages(user_id, course_id, created_at)`, `lessons(module_id, position)`.
+Một truy vấn gom theo `(enrollment)` bằng CTE: `lesson_done` (join `lesson_progress → lessons(is_published) → modules`), `exam_best` (`MAX(score)` theo `exam_id, student_id` rồi `AVG`), `last_act` (UNION ALL 2 nguồn → `MAX`). Trạng thái tính bằng `CASE` theo bảng §2 để lọc/phân trang trong SQL. Chỉ mục sẵn có đủ: `enrollments(course_id)`, `attempts(exam_id)`, `(student_id)`, `lessons(module_id, position)`.

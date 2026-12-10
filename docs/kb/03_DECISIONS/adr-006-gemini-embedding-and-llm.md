@@ -2,13 +2,15 @@
 id: adr-006-gemini-embedding-and-llm
 title: ADR-006 — Gemini cho embedding và sinh câu trả lời
 type: decision
-status: accepted
+status: superseded
 tags: [adr, gemini, llm]
-related: [concept-rag-query, architecture-rag-service]
+related: [adr-022-remove-ai-rag, concept-rag-query, architecture-rag-service]
 source: "Đồ án §2.2.2 (6)"
-updated: 2026-11-15
+updated: 2026-12-09
 ---
 # ADR-006 — Gemini (Flash + Embedding)
+
+> ⛔ **Bị thay bởi [[adr-022-remove-ai-rag]] (2026-12-09)** — AI/RAG bị gỡ khỏi sản phẩm. Nội dung dưới đây giữ nguyên làm lịch sử quyết định.
 
 ## Quyết định
 Dùng **Gemini API** cho cả embedding và sinh câu trả lời (dòng Flash). Gọi qua API ⇒ không cần GPU; một nhà cung cấp giúp luồng đồng bộ. Tên model **cấu hình bằng env**, không hardcode.
