@@ -348,22 +348,36 @@ async function main() {
               },
             });
 
-            await prisma.option.createMany({
-              data:
-                mIdx === 0
+            const optionsData =
+              mIdx === 0 && qIdx === 8
+                ? [
+                    { questionId: question.id, content: 'Đúng (list có thể thay đổi sau khi tạo)', isCorrect: true, position: 0 },
+                    { questionId: question.id, content: 'Sai (list là kiểu bất biến)', isCorrect: false, position: 1 },
+                  ]
+                : mIdx === 0 && qIdx === 9
                   ? [
                       { questionId: question.id, content: 'list', isCorrect: true, position: 0 },
                       { questionId: question.id, content: 'tuple', isCorrect: false, position: 1 },
-                      { questionId: question.id, content: 'string', isCorrect: false, position: 2 },
+                      { questionId: question.id, content: 'str', isCorrect: false, position: 2 },
                       { questionId: question.id, content: 'frozenset', isCorrect: false, position: 3 },
+                      { questionId: question.id, content: 'bytes', isCorrect: false, position: 4 },
+                      { questionId: question.id, content: 'range', isCorrect: false, position: 5 },
                     ]
-                  : [
-                      { questionId: question.id, content: 'def', isCorrect: true, position: 0 },
-                      { questionId: question.id, content: 'function', isCorrect: false, position: 1 },
-                      { questionId: question.id, content: 'func', isCorrect: false, position: 2 },
-                      { questionId: question.id, content: 'lambda', isCorrect: false, position: 3 },
-                    ],
-            });
+                  : mIdx === 0
+                    ? [
+                        { questionId: question.id, content: 'list', isCorrect: true, position: 0 },
+                        { questionId: question.id, content: 'tuple', isCorrect: false, position: 1 },
+                        { questionId: question.id, content: 'string', isCorrect: false, position: 2 },
+                        { questionId: question.id, content: 'frozenset', isCorrect: false, position: 3 },
+                      ]
+                    : [
+                        { questionId: question.id, content: 'def', isCorrect: true, position: 0 },
+                        { questionId: question.id, content: 'function', isCorrect: false, position: 1 },
+                        { questionId: question.id, content: 'func', isCorrect: false, position: 2 },
+                        { questionId: question.id, content: 'lambda', isCorrect: false, position: 3 },
+                      ];
+
+            await prisma.option.createMany({ data: optionsData });
           }
         }
       }

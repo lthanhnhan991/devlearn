@@ -6,7 +6,7 @@ status: living
 tags: [mapping, traceability, admin]
 related: [plan-phase-05b-admin-ui-sync, plan-phase-06b-admin-course-detail, plan-phase-09b-admin-students, FILE_MAPPING, PROGRESS, ui-screens-admin, agent-rules, api-contracts, adr-016-manual-type-sync]
 source: "Tổng hợp từ ui-screens-admin + api-admin-*"
-updated: 2026-12-09
+updated: 2026-12-13
 ---
 # FILE_MAPPING — ADMIN
 
@@ -40,8 +40,8 @@ Quy ước trạng thái: `⬜ TODO` → `🎨 UI+Wire` → `🛠 BE done` → `
 | AD-17 | Hồ sơ & thống kê học tập SV (+ phạm vi khóa) | A16 | `…/students/[studentId]/page.tsx` | `AdminStudentProfileView`, `ActivityTimeline`, `StatCard` | `admin-student.http.ts` | `GET /admin/students/:id`, `GET /admin/courses/:id/students/:sid` | `A:modules/students/` | User, Enrollment, Attempt, AiMessage | P09b | ✅ Đã test |
 | AD-18 | Đặt lại mật khẩu (Nhân sự & Sinh viên) | A06, A15, A16 | (dialog dùng chung) | `ResetPasswordDialog`, `TempPasswordModal` | `admin-staff.http.ts` | `POST /admin/users/:id/reset-password` | `A:modules/users/` | User | P09 | ✅ Đã test |
 | AD-19 | Đồng bộ nền tảng Admin: sidebar theo vai trò, nút *Chi tiết* ở A02, migration `p05b_user_activity`, drawer chủ đề A10–A12 | A02, A09–A12 | `features/admin/nav.ts`, `…/courses/page.tsx`, `…/topics/page.tsx` | `AdminSidebar`, `CourseTable`, `AdminTopicsView` | — | — | `A:modules/auth/` (`last_login_at`, `password_changed_at`) | User, Topic | P05b | ✅ Đã test |
-| AD-20 | **Gỡ AI/RAG ở phía Admin**: bỏ A05, tab *Tài liệu AI* (A13), thẻ AI (A01, A16), `lastActivityAt` 2 nguồn | A01, A05, A13, A16 | `features/admin/nav.ts`, `…/courses/[courseId]/ai-documents/` (xóa) | `AiDocumentsManager`, `AiDocumentTable` (xóa) | `admin-ai-docs.http.ts` (xóa) | — | `A:modules/dashboard/`, `students/`, `course-students/` | — | P11 | ⬜ TODO |
-| AD-21 | **Bài kiểm tra v2**: trình soạn 2–8 lựa chọn, gỡ mềm, **Nhập JSON** | A04 | `…/(panel)/exams/page.tsx` | `QuestionEditor`, `ImportQuestionsModal` | `admin-exam.http.ts` | `POST/PUT/DELETE …/questions`, `POST …/questions/import` | `A:modules/exams/` | Exam, Question, Option, Attempt | P12 | ⬜ TODO |
+| AD-20 | **Gỡ AI/RAG ở phía Admin**: bỏ A05, tab *Tài liệu AI* (A13), thẻ AI (A01, A16), `lastActivityAt` 2 nguồn | A01, A05, A13, A16 | `features/admin/nav.ts`, `…/courses/[courseId]/ai-documents/` (đã xóa) | `AiDocumentsManager`, `AiDocumentTable` (đã xóa) | `admin-ai-docs.http.ts` (đã xóa) | — | `A:modules/dashboard/`, `students/`, `course-students/` | — | P11 | ✅ Đã test |
+| AD-21 | **Bài kiểm tra v2**: trình soạn 2–8 lựa chọn, gỡ mềm, **Nhập JSON** | A04 | `…/(panel)/exams/page.tsx` | `AdminExamsView`, `QuestionEditorDrawer`, `ImportQuestionsModal` | `admin-exam.http.ts` | `POST/PUT/DELETE …/questions`, `POST …/questions/import` | `A:modules/exams/` | Exam, Question, Option, Attempt | P12 | ✅ Đã test |
 
 
 ## Ghi chú
@@ -53,3 +53,4 @@ Quy ước trạng thái: `⬜ TODO` → `🎨 UI+Wire` → `🛠 BE done` → `
 - **2026-12-07** — AD-02 (A01 Dashboard), AD-11 (A06 Nhân sự) và AD-18 (đặt lại mật khẩu) → ✅ Đã test trên trình duyệt theo xác nhận của Tech Lead (P09, phần Backend + Frontend A01/A06). `W:app/admin/(panel)/AdminDashboardView.tsx`, `W:app/admin/(panel)/staff/AdminStaffView.tsx` (bọc `AdminOnlyGuard`); component dùng chung cho P09b: `ResetPasswordDialog`, `TempPasswordModal`, `ConfirmDialog`, `AdminDialog`, `AdminPager`, hook `useStaffList`. Dashboard: ADMIN `scope=ALL`, TEACHER `scope=OWN`. Mục Sinh viên (AD-16, AD-17) vẫn ⬜ TODO ở P09b.
 - **2026-12-07** — AD-10 (A05, P08) → ✅ Đã test theo xác nhận của Tech Lead. `AiDocumentsManager` dùng chung cho A05 và tab `ai-documents` của chi tiết khóa (`W:app/admin/(panel)/courses/[courseId]/ai-documents/page.tsx`); mục "Tài liệu AI" đã bật ở `features/admin/nav.ts`. Phân quyền theo guard `admin-courses`: GV chỉ thao tác trên khóa/tài liệu của mình, ADMIN thao tác tất cả. AD-05 (PDF bài học) giờ tự động ingest vào RAG; xóa/thay PDF bài học xóa vector trước (RAG lỗi ⇒ `502/504`, giữ nguyên dữ liệu).
 - **2026-12-09** — AD-10 (A05 Tài liệu AI) → **⛔ Gỡ ở P11**; AD-02 (A01) và AD-17 (A16) đổi thẻ AI sang chỉ số bài kiểm tra; AD-05 (PDF bài học) không còn ingest ([[adr-022-remove-ai-rag]]). AD-07 (A04) mở rộng ở AD-21 ([[adr-023-exam-v2-soft-retire-history]]). Các dòng AD-10 giữ làm lịch sử.
+- **2026-12-13** — **P11 & P12 ✅ Đã test**: Tech Lead nghiệm thu AD-20 (gỡ AI/RAG phía Admin: bỏ A05, bỏ tab Tài liệu AI ở A13, cập nhật A01/A16/A14) và AD-21 (Bài kiểm tra v2 ở A04: `QuestionEditorDrawer` 2–8 lựa chọn, `ImportQuestionsModal`, gỡ mềm giữ lịch sử, ràng buộc `module_id`).

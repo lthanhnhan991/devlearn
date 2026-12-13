@@ -34,6 +34,12 @@ export type ContentType = (typeof CONTENT_TYPES)[number];
 export const EXAM_STATUSES = ['DRAFT', 'OPEN', 'CLOSED'] as const;
 export type ExamStatus = (typeof EXAM_STATUSES)[number];
 
+export const QUESTION_MIN_OPTIONS = 2;
+export const QUESTION_MAX_OPTIONS = 8;
+export const QUESTION_CONTENT_MAX = 2000;
+export const OPTION_CONTENT_MAX = 1000;
+export const IMPORT_MAX_QUESTIONS = 200;
+
 export const INACTIVE_DAYS = 14;
 export const ACTIVE_WINDOW_DAYS = 30;
 

@@ -5,7 +5,11 @@ import type {
   AdminQuestionDto,
   CreateAdminExamReq,
   UpdateAdminExamReq,
-  AdminQuestionUpsertReq,
+  QuestionInput,
+  UpdateAdminQuestionRes,
+  DeleteAdminQuestionRes,
+  ImportMode,
+  ImportQuestionsRes,
   ExamStatus,
 } from '@/types';
 
@@ -44,20 +48,20 @@ export async function deleteAdminExam(examId: string): Promise<void> {
 
 export async function createAdminQuestion(
   examId: string,
-  data: AdminQuestionUpsertReq,
+  data: QuestionInput,
 ): Promise<AdminQuestionDto> {
   return apiClient.post<AdminQuestionDto>(`/admin/exams/${examId}/questions`, data);
 }
 
 export async function updateAdminQuestion(
   questionId: string,
-  data: AdminQuestionUpsertReq,
-): Promise<AdminQuestionDto> {
-  return apiClient.put<AdminQuestionDto>(`/admin/questions/${questionId}`, data);
+  data: QuestionInput,
+): Promise<UpdateAdminQuestionRes> {
+  return apiClient.put<UpdateAdminQuestionRes>(`/admin/questions/${questionId}`, data);
 }
 
-export async function deleteAdminQuestion(questionId: string): Promise<void> {
-  return apiClient.delete<void>(`/admin/questions/${questionId}`);
+export async function deleteAdminQuestion(questionId: string): Promise<DeleteAdminQuestionRes> {
+  return apiClient.delete<DeleteAdminQuestionRes>(`/admin/questions/${questionId}`);
 }
 
 export async function reorderAdminQuestions(
@@ -67,4 +71,14 @@ export async function reorderAdminQuestions(
   return apiClient.put<{ orderedIds: string[] }>(`/admin/exams/${examId}/questions/order`, {
     orderedIds,
   });
+}
+
+export async function importAdminQuestions(
+  examId: string,
+  params: { mode: ImportMode; dryRun: boolean; payload: unknown },
+): Promise<ImportQuestionsRes> {
+  return apiClient.post<ImportQuestionsRes>(
+    `/admin/exams/${examId}/questions/import?mode=${params.mode}&dryRun=${params.dryRun}`,
+    params.payload,
+  );
 }

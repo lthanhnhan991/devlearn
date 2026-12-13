@@ -81,7 +81,7 @@ async function handleResponseError(res: Response): Promise<never> {
           res.status,
           errorJson.error.code || ERROR_CODES.INTERNAL_ERROR,
           errorJson.error.message || 'Yêu cầu không hợp lệ.',
-          errorJson.error.details ?? [],
+          Array.isArray(errorJson.error.details) ? errorJson.error.details : [],
         );
       }
     } catch (e) {

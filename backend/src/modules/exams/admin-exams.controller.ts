@@ -3,8 +3,9 @@ import {
   createAdminExamReqSchema,
   updateAdminExamReqSchema,
   updateAdminExamStatusReqSchema,
-  adminQuestionUpsertReqSchema,
+  questionInputSchema,
   reorderQuestionsReqSchema,
+  importQuestionsQuerySchema,
 } from '../../types/dto/admin-exam';
 import type { Role } from '../../types/constants';
 import {
@@ -81,7 +82,7 @@ export class AdminExamsController {
   createQuestion = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const examId = req.params.examId as string;
-      const parsed = adminQuestionUpsertReqSchema.parse(req.body);
+      const parsed = questionInputSchema.parse(req.body);
       const data = await this.service.createQuestion(req.user!.id, req.user!.role as Role, examId, parsed);
       res.status(201).json({ data });
     } catch (error) {
@@ -92,7 +93,7 @@ export class AdminExamsController {
   updateQuestion = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const questionId = req.params.questionId as string;
-      const parsed = adminQuestionUpsertReqSchema.parse(req.body);
+      const parsed = questionInputSchema.parse(req.body);
       const data = await this.service.updateQuestion(req.user!.id, req.user!.role as Role, questionId, parsed);
       res.status(200).json({ data });
     } catch (error) {
@@ -103,8 +104,26 @@ export class AdminExamsController {
   deleteQuestion = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const questionId = req.params.questionId as string;
-      await this.service.deleteQuestion(req.user!.id, req.user!.role as Role, questionId);
-      res.status(204).send();
+      const data = await this.service.deleteQuestion(req.user!.id, req.user!.role as Role, questionId);
+      res.status(200).json({ data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  importQuestions = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const examId = req.params.examId as string;
+      const query = importQuestionsQuerySchema.parse(req.query);
+      const data = await this.service.importQuestions(
+        req.user!.id,
+        req.user!.role as Role,
+        examId,
+        query.mode,
+        query.dryRun,
+        req.body,
+      );
+      res.status(query.dryRun ? 200 : 201).json({ data });
     } catch (error) {
       next(error);
     }

@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { AppError, ERROR_CODES } from '../../types/errors';
-import { computeScore, isPassed } from '../../types/scoring';
+import { isPassed } from '../../types/scoring';
 import type {
   SubmitAttemptReq,
   SubmitAttemptResultDto,
@@ -36,78 +36,26 @@ export class AttemptsService {
       throw new AppError(ERROR_CODES.EXAM_NOT_OPEN, 403, 'Bài kiểm tra hiện đang đóng.');
     }
 
-    const questions = await this.repo.findQuestionsWithOptions(examId);
-    const questionMap = new Map<string, Map<string, boolean>>();
-    for (const q of questions) {
-      const optMap = new Map<string, boolean>();
-      for (const opt of q.options) {
-        optMap.set(opt.id, opt.isCorrect);
-      }
-      questionMap.set(q.id, optMap);
-    }
-
-    // Validate payload: không trùng questionId, questionId thuộc bài, optionId thuộc đúng câu
-    const seenQuestions = new Set<string>();
-    let correctCount = 0;
-
-    for (const ans of input.answers) {
-      if (seenQuestions.has(ans.questionId)) {
-        throw new AppError(
-          ERROR_CODES.VALIDATION_ERROR,
-          400,
-          'Danh sách đáp án chứa câu hỏi bị trùng lặp.',
-        );
-      }
-      seenQuestions.add(ans.questionId);
-
-      const optMap = questionMap.get(ans.questionId);
-      if (!optMap) {
-        throw new AppError(
-          ERROR_CODES.VALIDATION_ERROR,
-          400,
-          'Câu hỏi không thuộc bài kiểm tra này.',
-        );
-      }
-
-      const isCorrect = optMap.get(ans.optionId);
-      if (isCorrect === undefined) {
-        throw new AppError(
-          ERROR_CODES.VALIDATION_ERROR,
-          400,
-          'Lựa chọn không thuộc câu hỏi tương ứng.',
-        );
-      }
-
-      if (isCorrect) {
-        correctCount++;
-      }
-    }
-
-    const totalQuestions = questions.length;
-    const score = computeScore(correctCount, totalQuestions);
     const passScore = Number(exam.passScore);
-    const passed = isPassed(score, passScore);
 
     // Thử lại tối đa 3 lần nếu xảy ra xung đột UNIQUE(exam_id, student_id, attempt_no)
     for (let attempt = 0; attempt < MAX_SUBMIT_RETRIES; attempt++) {
       try {
-        const created = await this.repo.createAttemptInTransaction({
+        const created = await this.repo.submitAttemptInTransaction({
           examId,
           studentId: userId,
-          correctCount,
-          totalQuestions,
-          score,
-          answers: input.answers,
+          input,
         });
 
+        const score = Number(created.score);
         return {
           attemptId: created.id,
           attemptNo: created.attemptNo,
           correctCount: created.correctCount,
           totalQuestions: created.totalQuestions,
-          score: Number(created.score),
+          score,
           passScore,
-          passed,
+          passed: isPassed(score, passScore),
           submittedAt: created.submittedAt.toISOString(),
         };
       } catch (err) {

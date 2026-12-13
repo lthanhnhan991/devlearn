@@ -175,16 +175,19 @@ model Exam {
 }
 
 model Question {
-  id       String @id @default(uuid()) @db.Uuid
-  examId   String @map("exam_id") @db.Uuid
-  content  String @db.Text
-  position Int
+  id        String    @id @default(uuid()) @db.Uuid
+  examId    String    @map("exam_id") @db.Uuid
+  content   String    @db.Text
+  position  Int
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  retiredAt DateTime? @map("retired_at") @db.Timestamptz(6)
 
   exam    Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
   options Option[]
   answers Answer[]
 
   @@index([examId, position])
+  @@index([examId, retiredAt, position])
   @@map("questions")
 }
 
@@ -199,6 +202,7 @@ model Option {
   answers  Answer[]
 
   @@index([questionId, position])
+  @@unique([questionId, position])
   @@map("options")
 }
 

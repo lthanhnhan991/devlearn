@@ -3,6 +3,7 @@ export class AppError extends Error {
     public code: string,
     public status: number,
     message: string,
+    public details?: unknown,
   ) {
     super(message);
   }
@@ -40,10 +41,12 @@ export const ERROR_CODES = {
   UNSUPPORTED_FILE_TYPE: 'UNSUPPORTED_FILE_TYPE',
   // Mã lỗi bài kiểm tra (Phase 05 — api-exam-student)
   EXAM_NOT_OPEN: 'EXAM_NOT_OPEN',
-  // Mã lỗi quản trị bài kiểm tra (Phase 06 — api-admin-exams)
+  // Mã lỗi quản trị bài kiểm tra (Phase 06 & Phase 12 — api-admin-exams, api-exam-student)
   EXAM_DUPLICATE: 'EXAM_DUPLICATE',
   EXAM_EMPTY: 'EXAM_EMPTY',
-  EXAM_NOT_EDITABLE: 'EXAM_NOT_EDITABLE',
+  EXAM_CONTENT_CHANGED: 'EXAM_CONTENT_CHANGED',
+  QUESTION_RETIRED: 'QUESTION_RETIRED',
+  INVALID_JSON: 'INVALID_JSON',
   // Mã lỗi quản trị nhân sự (Phase 09 — api-admin-users-dashboard, ADR-020)
   CANNOT_MODIFY_SELF: 'CANNOT_MODIFY_SELF',
   ROLE_CHANGE_NOT_ALLOWED: 'ROLE_CHANGE_NOT_ALLOWED',

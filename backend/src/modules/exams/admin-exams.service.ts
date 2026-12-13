@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { AppError, ERROR_CODES } from '../../types/errors';
 import type { Role, ExamStatus } from '../../types/constants';
 import type {
@@ -6,14 +7,40 @@ import type {
   AdminQuestionDto,
   CreateAdminExamReq,
   UpdateAdminExamReq,
-  AdminQuestionUpsertReq,
+  QuestionInput,
+  UpdateAdminQuestionRes,
+  DeleteAdminQuestionRes,
+  ImportMode,
+  ImportQuestionsRes,
 } from '../../types/dto/admin-exam';
+import { validateImportPayload } from './exam-import-validator';
 import {
   AdminExamsRepository,
   adminExamsRepository as defaultRepo,
 } from './admin-exams.repository';
 
-function mapExamToDto(exam: NonNullable<Awaited<ReturnType<AdminExamsRepository['findExamByIdWithDetails']>>>): AdminExamDto {
+type ExamWithDetails = NonNullable<Awaited<ReturnType<AdminExamsRepository['findExamByIdWithDetails']>>>;
+
+function mapQuestionToDto(
+  q: ExamWithDetails['questions'][number],
+  isExposed: boolean,
+): AdminQuestionDto {
+  return {
+    id: q.id,
+    position: q.position,
+    content: q.content,
+    isExposed,
+    options: q.options.map((o) => ({
+      id: o.id,
+      position: o.position,
+      content: o.content,
+      isCorrect: o.isCorrect,
+    })),
+  };
+}
+
+function mapExamToDto(exam: ExamWithDetails): AdminExamDto {
+  const latestSubmittedAt = exam.attempts[0]?.submittedAt ?? null;
   return {
     id: exam.id,
     courseId: exam.course.id,
@@ -26,17 +53,12 @@ function mapExamToDto(exam: NonNullable<Awaited<ReturnType<AdminExamsRepository[
     passScore: Number(exam.passScore),
     questionCount: exam.questions.length,
     attemptCount: exam._count.attempts,
-    questions: exam.questions.map((q) => ({
-      id: q.id,
-      position: q.position,
-      content: q.content,
-      options: q.options.map((o) => ({
-        id: o.id,
-        position: o.position,
-        content: o.content,
-        isCorrect: o.isCorrect,
-      })),
-    })),
+    hasAttempts: exam._count.attempts > 0,
+    questions: exam.questions.map((q) => {
+      const isExposed =
+        latestSubmittedAt !== null && latestSubmittedAt.getTime() >= q.createdAt.getTime();
+      return mapQuestionToDto(q, isExposed);
+    }),
   };
 }
 
@@ -69,7 +91,6 @@ export class AdminExamsService {
     await this.assertCourseOwner(userId, userRole, courseId);
 
     const exams = await this.repo.findCourseExams(courseId);
-    // Sắp theo vị trí module tăng dần; bài cuối khóa (moduleId === null) ở cuối
     exams.sort((a, b) => {
       if (a.module === null && b.module === null) return 0;
       if (a.module === null) return 1;
@@ -116,15 +137,27 @@ export class AdminExamsService {
       );
     }
 
-    const created = await this.repo.createExam({
-      courseId,
-      moduleId: input.moduleId,
-      title: input.title.trim(),
-      durationMinutes: input.durationMinutes,
-      passScore: input.passScore,
-    });
-
-    return mapExamToDto(created);
+    try {
+      const created = await this.repo.createExam({
+        courseId,
+        moduleId: input.moduleId,
+        title: input.title.trim(),
+        durationMinutes: input.durationMinutes,
+        passScore: input.passScore,
+      });
+      return mapExamToDto(created);
+    } catch (err) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+        throw new AppError(
+          ERROR_CODES.EXAM_DUPLICATE,
+          409,
+          input.moduleId
+            ? 'Module này đã có bài kiểm tra.'
+            : 'Khóa học này đã có bài kiểm tra cuối khóa.',
+        );
+      }
+      throw err;
+    }
   }
 
   async getExam(userId: string, userRole: Role, examId: string): Promise<AdminExamDto> {
@@ -191,22 +224,15 @@ export class AdminExamsService {
     await this.repo.deleteExam(examId);
   }
 
-  // ───────────── Questions (chỉ khi bài DRAFT) ─────────────
+  // ───────────── Questions (mọi trạng thái bài; bảo toàn lịch sử theo ADR-023) ─────────────
 
   async createQuestion(
     userId: string,
     userRole: Role,
     examId: string,
-    input: AdminQuestionUpsertReq,
+    input: QuestionInput,
   ): Promise<AdminQuestionDto> {
-    const exam = await this.assertExamOwner(userId, userRole, examId);
-    if (exam.status !== 'DRAFT') {
-      throw new AppError(
-        ERROR_CODES.EXAM_NOT_EDITABLE,
-        409,
-        'Chỉ có thể thêm câu hỏi khi bài kiểm tra ở trạng thái Nháp.',
-      );
-    }
+    await this.assertExamOwner(userId, userRole, examId);
 
     const maxPos = await this.repo.findMaxQuestionPosition(examId);
     const position = maxPos !== null ? maxPos + 1 : 0;
@@ -225,6 +251,7 @@ export class AdminExamsService {
       id: created.id,
       position: created.position,
       content: created.content,
+      isExposed: false,
       options: created.options.map((o) => ({
         id: o.id,
         position: o.position,
@@ -238,8 +265,8 @@ export class AdminExamsService {
     userId: string,
     userRole: Role,
     questionId: string,
-    input: AdminQuestionUpsertReq,
-  ): Promise<AdminQuestionDto> {
+    input: QuestionInput,
+  ): Promise<UpdateAdminQuestionRes> {
     const question = await this.repo.findQuestionWithExam(questionId);
     if (!question) {
       throw new AppError(ERROR_CODES.NOT_FOUND, 404, 'Không tìm thấy câu hỏi.');
@@ -247,27 +274,56 @@ export class AdminExamsService {
     if (userRole === 'TEACHER' && question.exam.course.teacherId !== userId) {
       throw new AppError(ERROR_CODES.FORBIDDEN, 403, 'Bạn không có quyền sửa câu hỏi này.');
     }
-    if (question.exam.status !== 'DRAFT') {
+    if (question.retiredAt !== null) {
       throw new AppError(
-        ERROR_CODES.EXAM_NOT_EDITABLE,
+        ERROR_CODES.QUESTION_RETIRED,
         409,
-        'Không thể sửa câu hỏi khi bài kiểm tra đã mở hoặc đóng.',
+        'Câu hỏi này đã được gỡ khỏi phiên bản hiện hành của đề.',
       );
     }
 
-    const updated = await this.repo.replaceQuestionWithOptions(questionId, {
+    const isExposed = await this.repo.isQuestionExposed(question.examId, question.createdAt);
+    // Bài OPEN luôn tạo bản mới (đổi ID) để cơ chế expectedQuestionIds phát hiện được thay đổi
+    const mustVersion = isExposed || question.exam.status === 'OPEN';
+
+    const sanitized = {
       content: input.content.trim(),
       options: input.options.map((o) => ({
         content: o.content.trim(),
         isCorrect: o.isCorrect,
       })),
+    };
+
+    if (!mustVersion) {
+      const updated = await this.repo.replaceQuestionInPlace(questionId, sanitized);
+      return {
+        id: updated.id,
+        position: updated.position,
+        content: updated.content,
+        isExposed: false,
+        replacedQuestionId: null,
+        options: updated.options.map((o) => ({
+          id: o.id,
+          position: o.position,
+          content: o.content,
+          isCorrect: o.isCorrect,
+        })),
+      };
+    }
+
+    const created = await this.repo.versionQuestion(questionId, {
+      examId: question.examId,
+      position: question.position,
+      ...sanitized,
     });
 
     return {
-      id: updated.id,
-      position: updated.position,
-      content: updated.content,
-      options: updated.options.map((o) => ({
+      id: created.id,
+      position: created.position,
+      content: created.content,
+      isExposed: false,
+      replacedQuestionId: questionId,
+      options: created.options.map((o) => ({
         id: o.id,
         position: o.position,
         content: o.content,
@@ -276,7 +332,11 @@ export class AdminExamsService {
     };
   }
 
-  async deleteQuestion(userId: string, userRole: Role, questionId: string): Promise<void> {
+  async deleteQuestion(
+    userId: string,
+    userRole: Role,
+    questionId: string,
+  ): Promise<DeleteAdminQuestionRes> {
     const question = await this.repo.findQuestionWithExam(questionId);
     if (!question) {
       throw new AppError(ERROR_CODES.NOT_FOUND, 404, 'Không tìm thấy câu hỏi.');
@@ -284,15 +344,33 @@ export class AdminExamsService {
     if (userRole === 'TEACHER' && question.exam.course.teacherId !== userId) {
       throw new AppError(ERROR_CODES.FORBIDDEN, 403, 'Bạn không có quyền xóa câu hỏi này.');
     }
-    if (question.exam.status !== 'DRAFT') {
+    if (question.retiredAt !== null) {
       throw new AppError(
-        ERROR_CODES.EXAM_NOT_EDITABLE,
+        ERROR_CODES.QUESTION_RETIRED,
         409,
-        'Không thể xóa câu hỏi khi bài kiểm tra đã mở hoặc đóng.',
+        'Câu hỏi này đã được gỡ khỏi đề.',
       );
     }
 
+    if (question.exam.status === 'OPEN') {
+      const activeCount = await this.repo.countQuestions(question.examId);
+      if (activeCount <= 1) {
+        throw new AppError(
+          ERROR_CODES.EXAM_EMPTY,
+          409,
+          'Không thể gỡ câu hỏi cuối cùng khi bài kiểm tra đang mở.',
+        );
+      }
+    }
+
+    const isExposed = await this.repo.isQuestionExposed(question.examId, question.createdAt);
+    if (isExposed) {
+      await this.repo.retireQuestion(questionId);
+      return { outcome: 'RETIRED' };
+    }
+
     await this.repo.deleteQuestion(questionId);
+    return { outcome: 'DELETED' };
   }
 
   async reorderQuestions(
@@ -301,14 +379,7 @@ export class AdminExamsService {
     examId: string,
     orderedIds: string[],
   ): Promise<string[]> {
-    const exam = await this.assertExamOwner(userId, userRole, examId);
-    if (exam.status !== 'DRAFT') {
-      throw new AppError(
-        ERROR_CODES.EXAM_NOT_EDITABLE,
-        409,
-        'Chỉ có thể sắp xếp câu hỏi khi bài kiểm tra ở trạng thái Nháp.',
-      );
-    }
+    await this.assertExamOwner(userId, userRole, examId);
 
     const total = await this.repo.countQuestions(examId);
     const uniqueIds = new Set(orderedIds);
@@ -316,12 +387,80 @@ export class AdminExamsService {
       throw new AppError(
         ERROR_CODES.VALIDATION_ERROR,
         400,
-        'Danh sách ID phải đầy đủ và khớp tập câu hỏi của bài kiểm tra.',
+        'Danh sách ID phải đầy đủ và khớp tập câu hỏi đang hoạt động của bài kiểm tra.',
       );
     }
 
     await this.repo.reorderQuestions(orderedIds);
     return orderedIds;
+  }
+
+  async importQuestions(
+    userId: string,
+    userRole: Role,
+    examId: string,
+    mode: ImportMode,
+    dryRun: boolean,
+    rawBody: unknown,
+  ): Promise<ImportQuestionsRes> {
+    const exam = await this.assertExamOwner(userId, userRole, examId);
+    const latestSubmittedAt = exam.attempts[0]?.submittedAt ?? null;
+
+    const existingContents = exam.questions.map((q) => q.content);
+    const validation = validateImportPayload(rawBody, existingContents, mode);
+
+    if (validation.errors.length > 0) {
+      throw new AppError(
+        ERROR_CODES.VALIDATION_ERROR,
+        400,
+        `Dữ liệu có ${validation.errors.length} lỗi${validation.truncated ? ' (đã cắt tối đa 100 lỗi)' : ''}.`,
+        validation.errors,
+      );
+    }
+
+    const retireIds: string[] = [];
+    const deleteIds: string[] = [];
+
+    if (mode === 'replace') {
+      for (const q of exam.questions) {
+        const isExposed =
+          latestSubmittedAt !== null && latestSubmittedAt.getTime() >= q.createdAt.getTime();
+        if (isExposed) {
+          retireIds.push(q.id);
+        } else {
+          deleteIds.push(q.id);
+        }
+      }
+    }
+
+    if (dryRun) {
+      return {
+        valid: true,
+        questionCount: validation.questions.length,
+        wouldRetire: retireIds.length,
+        wouldDelete: deleteIds.length,
+        warnings: validation.warnings,
+      };
+    }
+
+    const maxPos = mode === 'append' ? await this.repo.findMaxQuestionPosition(examId) : null;
+    const startPosition = mode === 'replace' ? 0 : maxPos !== null ? maxPos + 1 : 0;
+
+    const created = await this.repo.importQuestions(examId, {
+      retireIds,
+      deleteIds,
+      startPosition,
+      questions: validation.questions,
+    });
+
+    return {
+      mode,
+      created: created.length,
+      retired: retireIds.length,
+      deleted: deleteIds.length,
+      questions: created.map((q) => mapQuestionToDto(q, false)),
+      ...(validation.warnings.length > 0 ? { warnings: validation.warnings } : {}),
+    };
   }
 }
 

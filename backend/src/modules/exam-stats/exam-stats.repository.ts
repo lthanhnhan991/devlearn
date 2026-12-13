@@ -49,19 +49,13 @@ export class ExamStatsRepository {
   }
 
   async findAttemptReviewWithStudent(attemptId: string) {
-    return prisma.attempt.findUnique({
+    const attempt = await prisma.attempt.findUnique({
       where: { id: attemptId },
       include: {
         student: { select: { id: true, studentCode: true, fullName: true } },
         exam: {
           include: {
             course: { select: { id: true, title: true, teacherId: true } },
-            questions: {
-              orderBy: { position: 'asc' },
-              include: {
-                options: { orderBy: { position: 'asc' } },
-              },
-            },
           },
         },
         answers: {
@@ -69,6 +63,34 @@ export class ExamStatsRepository {
         },
       },
     });
+
+    if (!attempt) return null;
+
+    const answeredIds = attempt.answers.map((a) => a.questionId);
+    const questions = await prisma.question.findMany({
+      where: {
+        examId: attempt.examId,
+        OR: [
+          {
+            createdAt: { lte: attempt.submittedAt },
+            OR: [{ retiredAt: null }, { retiredAt: { gt: attempt.submittedAt } }],
+          },
+          ...(answeredIds.length > 0 ? [{ id: { in: answeredIds } }] : []),
+        ],
+      },
+      orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
+      include: {
+        options: { orderBy: { position: 'asc' } },
+      },
+    });
+
+    return {
+      ...attempt,
+      exam: {
+        ...attempt.exam,
+        questions,
+      },
+    };
   }
 }
 

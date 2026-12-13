@@ -3,8 +3,6 @@
 import type { AttemptReviewDto } from '@/types';
 import { cn } from '@/lib/cn';
 
-const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
-
 export interface AttemptReviewProps {
   review: AttemptReviewDto;
 }
@@ -98,7 +96,7 @@ export function AttemptReview({ review }: AttemptReviewProps) {
 
               <div className="space-y-2">
                 {q.options.map((opt, oIdx) => {
-                  const letter = OPTION_LETTERS[oIdx] ?? String.fromCharCode(65 + oIdx);
+                  const letter = String.fromCharCode(65 + (opt.position ?? oIdx));
                   const isSelected = q.selectedOptionId === opt.id;
                   const isCorrectOption = opt.isCorrect;
 

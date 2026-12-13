@@ -1,6 +1,22 @@
 import { prisma } from '../../lib/prisma';
 import type { Prisma, ExamStatus } from '@prisma/client';
 
+const examDetailsInclude = {
+  course: { select: { id: true, title: true, teacherId: true } },
+  module: { select: { id: true, title: true } },
+  questions: {
+    where: { retiredAt: null },
+    orderBy: { position: 'asc' as const },
+    include: { options: { orderBy: { position: 'asc' as const } } },
+  },
+  attempts: {
+    orderBy: { submittedAt: 'desc' as const },
+    take: 1,
+    select: { submittedAt: true },
+  },
+  _count: { select: { attempts: true } },
+} satisfies Prisma.ExamInclude;
+
 export class AdminExamsRepository {
   async findCourseOwner(courseId: string) {
     return prisma.course.findUnique({
@@ -14,7 +30,12 @@ export class AdminExamsRepository {
       where: { courseId },
       include: {
         module: { select: { id: true, title: true, position: true } },
-        _count: { select: { questions: true, attempts: true } },
+        _count: {
+          select: {
+            questions: { where: { retiredAt: null } },
+            attempts: true,
+          },
+        },
       },
     });
   }
@@ -49,30 +70,14 @@ export class AdminExamsRepository {
         passScore: data.passScore,
         status: 'DRAFT',
       },
-      include: {
-        course: { select: { id: true, title: true, teacherId: true } },
-        module: { select: { id: true, title: true } },
-        questions: {
-          orderBy: { position: 'asc' },
-          include: { options: { orderBy: { position: 'asc' } } },
-        },
-        _count: { select: { attempts: true } },
-      },
+      include: examDetailsInclude,
     });
   }
 
   async findExamByIdWithDetails(examId: string) {
     return prisma.exam.findUnique({
       where: { id: examId },
-      include: {
-        course: { select: { id: true, title: true, teacherId: true } },
-        module: { select: { id: true, title: true } },
-        questions: {
-          orderBy: { position: 'asc' },
-          include: { options: { orderBy: { position: 'asc' } } },
-        },
-        _count: { select: { attempts: true } },
-      },
+      include: examDetailsInclude,
     });
   }
 
@@ -92,15 +97,7 @@ export class AdminExamsRepository {
     return prisma.exam.update({
       where: { id: examId },
       data: updateData,
-      include: {
-        course: { select: { id: true, title: true, teacherId: true } },
-        module: { select: { id: true, title: true } },
-        questions: {
-          orderBy: { position: 'asc' },
-          include: { options: { orderBy: { position: 'asc' } } },
-        },
-        _count: { select: { attempts: true } },
-      },
+      include: examDetailsInclude,
     });
   }
 
@@ -108,15 +105,7 @@ export class AdminExamsRepository {
     return prisma.exam.update({
       where: { id: examId },
       data: { status },
-      include: {
-        course: { select: { id: true, title: true, teacherId: true } },
-        module: { select: { id: true, title: true } },
-        questions: {
-          orderBy: { position: 'asc' },
-          include: { options: { orderBy: { position: 'asc' } } },
-        },
-        _count: { select: { attempts: true } },
-      },
+      include: examDetailsInclude,
     });
   }
 
@@ -137,9 +126,20 @@ export class AdminExamsRepository {
     });
   }
 
+  async isQuestionExposed(examId: string, questionCreatedAt: Date): Promise<boolean> {
+    const hit = await prisma.attempt.findFirst({
+      where: {
+        examId,
+        submittedAt: { gte: questionCreatedAt },
+      },
+      select: { id: true },
+    });
+    return hit !== null;
+  }
+
   async findMaxQuestionPosition(examId: string): Promise<number | null> {
     const maxQ = await prisma.question.findFirst({
-      where: { examId },
+      where: { examId, retiredAt: null },
       orderBy: { position: 'desc' },
       select: { position: true },
     });
@@ -171,7 +171,7 @@ export class AdminExamsRepository {
     });
   }
 
-  async replaceQuestionWithOptions(
+  async replaceQuestionInPlace(
     questionId: string,
     data: {
       content: string;
@@ -199,12 +199,56 @@ export class AdminExamsRepository {
     });
   }
 
+  async versionQuestion(
+    questionId: string,
+    data: {
+      examId: string;
+      position: number;
+      content: string;
+      options: { content: string; isCorrect: boolean }[];
+    },
+  ) {
+    const now = new Date();
+    return prisma.$transaction(async (tx) => {
+      await tx.question.update({
+        where: { id: questionId },
+        data: { retiredAt: now },
+      });
+
+      return tx.question.create({
+        data: {
+          examId: data.examId,
+          position: data.position,
+          content: data.content,
+          createdAt: now,
+          options: {
+            create: data.options.map((o, idx) => ({
+              content: o.content,
+              isCorrect: o.isCorrect,
+              position: idx,
+            })),
+          },
+        },
+        include: {
+          options: { orderBy: { position: 'asc' } },
+        },
+      });
+    });
+  }
+
+  async retireQuestion(questionId: string): Promise<void> {
+    await prisma.question.update({
+      where: { id: questionId },
+      data: { retiredAt: new Date() },
+    });
+  }
+
   async deleteQuestion(questionId: string): Promise<void> {
     await prisma.question.delete({ where: { id: questionId } });
   }
 
   async countQuestions(examId: string): Promise<number> {
-    return prisma.question.count({ where: { examId } });
+    return prisma.question.count({ where: { examId, retiredAt: null } });
   }
 
   async reorderQuestions(orderedIds: string[]): Promise<void> {
@@ -218,6 +262,57 @@ export class AdminExamsRepository {
           });
         }
       }
+    });
+  }
+
+  async importQuestions(
+    examId: string,
+    params: {
+      retireIds: string[];
+      deleteIds: string[];
+      startPosition: number;
+      questions: { content: string; options: { content: string; isCorrect: boolean }[] }[];
+    },
+  ) {
+    const now = new Date();
+    return prisma.$transaction(async (tx) => {
+      if (params.retireIds.length > 0) {
+        await tx.question.updateMany({
+          where: { id: { in: params.retireIds } },
+          data: { retiredAt: now },
+        });
+      }
+      if (params.deleteIds.length > 0) {
+        await tx.question.deleteMany({
+          where: { id: { in: params.deleteIds } },
+        });
+      }
+
+      const created = [];
+      for (let i = 0; i < params.questions.length; i++) {
+        const q = params.questions[i]!;
+        const inserted = await tx.question.create({
+          data: {
+            examId,
+            position: params.startPosition + i,
+            content: q.content,
+            createdAt: now,
+            options: {
+              create: q.options.map((o, idx) => ({
+                content: o.content,
+                isCorrect: o.isCorrect,
+                position: idx,
+              })),
+            },
+          },
+          include: {
+            options: { orderBy: { position: 'asc' } },
+          },
+        });
+        created.push(inserted);
+      }
+
+      return created;
     });
   }
 }

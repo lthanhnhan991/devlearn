@@ -6,7 +6,7 @@ status: living
 tags: [progress, log, memory]
 related: [agent-rules, FILE_MAPPING, FILE_MAPPING_ADMIN, plan-00-overview, OPEN_QUESTIONS, plan-phase-11-remove-ai, plan-phase-12-exam-v2, adr-022-remove-ai-rag, adr-023-exam-v2-soft-retire-history]
 source: "Nhật ký"
-updated: 2026-12-09
+updated: 2026-12-13
 ---
 # PROGRESS
 
@@ -30,8 +30,8 @@ Quy trình 3 bước ([[workflow-solo-dev]]): **Bước 1** DTO + UI + gọi API
 | P09 | [[plan-phase-09-admin-dashboard-users]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead test trên trình duyệt (A01 Dashboard `scope` ALL/OWN, A06 Nhân sự, `modules/dashboard` · `staff` · `users`, đặt lại mật khẩu tạm, seed nhân sự mẫu); phần Sinh viên chuyển P09b |
 | P09b | [[plan-phase-09b-admin-students]] | ✅ | ✅ | ✅ | Hoàn tất — Tech Lead kiểm thử thực tế thành công (A15 Quản lý SV, A16 Hồ sơ & Thống kê học tập `scope` ALL/COURSE, khóa/mở khóa, đặt lại mật khẩu tạm, CSV) |
 | P10 | [[plan-phase-10-hardening-release]] | ✅ | ✅ | ✅ | Hoàn thành (chốt theo hướng bàn giao/outsource) — đã gia cố bảo mật/upload/CORS-Origin/RAG config & đồng bộ KB; kiểm thử production sâu hơn (load test, E2E, hạ tầng deploy) thuộc bên tiếp nhận |
-| P11 | [[plan-phase-11-remove-ai]] | ✅ | ✅ | ⬜ | **2026-12-09**: đã gỡ phần mã AI/RAG (Backend, Frontend, schema, migration `p11_remove_ai`; `rag-service/` và các tệp AI được chuyển vào `.p11-removed/`); **chờ Tech Lead** xóa thư mục tạm, sao lưu + chạy migration, `sync-types`, `tsc`, `rg`, test tay |
-| P12 | [[plan-phase-12-exam-v2]] | ⬜ | ⬜ | ⬜ | **Mới 2026-12-09**: Bài kiểm tra v2 — 2–8 lựa chọn, sửa/gỡ giữ lịch sử (gỡ mềm), import JSON, ràng buộc `module_id`; migration `p12_exam_v2` |
+| P11 | [[plan-phase-11-remove-ai]] | ✅ | ✅ | ✅ | Hoàn thành & Đã test (2026-12-13) — Tech Lead xác nhận gỡ sạch AI/RAG (migration `p11_remove_ai`, xóa `.p11-removed/`, `sync-types`, `typecheck`, `rg`, test tay đạt 100%) |
+| P12 | [[plan-phase-12-exam-v2]] | ✅ | ✅ | ✅ | Hoàn thành & Đã test (2026-12-13) — Tech Lead chạy migration `p12_exam_v2`, `db:seed`, `typecheck` và kiểm thử tay A04/C06/C09/A08 đạt 100% |
 
 Ký hiệu: ⬜ chưa · 🟡 đang làm · ✅ xong · ⛔ bị chặn (ghi lý do ở Ghi chú).
 
@@ -41,6 +41,19 @@ Xem [[OPEN_QUESTIONS]]. Ghi nợ kỹ thuật mới theo dạng `TD-xx: <mô t�
 - TD-01: Cần xóa các file Mock và biến môi trường NEXT_PUBLIC_MOCK_FEATURES còn sót lại — ảnh hưởng: codebase dư thừa — đề xuất: chạy lệnh xóa thủ công
 
 ## Nhật ký (mới nhất trên cùng)
+
+### 2026-12-13 · Nghiệm thu & Chốt sổ Phase 11 (Gỡ AI/RAG) và Phase 12 (Bài kiểm tra v2) · Agent
+- **Tác vụ**: Ghi nhận kết quả kiểm thử tay đạt 100% từ Tech Lead cho cả **Phase 11** và **Phase 12**; đồng bộ trạng thái hoàn thành tại `00_INDEX.md`, `plan-00-overview.md`, `plan-phase-11-remove-ai.md`, `plan-phase-12-exam-v2.md`, `FILE_MAPPING.md`, `FILE_MAPPING_ADMIN.md` (`AD-20`, `AD-21` → `✅ Đã test`) và `PROGRESS.md`.
+- **Phase 11**: Đã dọn `.p11-removed/`, áp dụng migration `p11_remove_ai`, chạy `db:seed`, `sync-types`, `typecheck`, `rg` rà soát từ khóa sạch và test tay toàn bộ các màn bị ảnh hưởng (A01, A03, A13, A14, A15, A16, C01–C03).
+- **Phase 12**: Đã kiểm tra tiền điều kiện SQL, áp dụng migration `p12_exam_v2`, chạy `db:seed` và kiểm thử tay toàn bộ luồng Bài kiểm tra v2 (2–8 lựa chọn `A`–`H`, sửa/gỡ giữ lịch sử, `Import JSON` `append`/`replace`/`dryRun`, ràng buộc `module_id` `409 EXAM_DUPLICATE`, `expectedQuestionIds` & `409 EXAM_CONTENT_CHANGED` ở C06, xem lại lịch sử tại thời điểm nộp ở C09/A08).
+- **Trạng thái**: Toàn bộ lộ trình **P00 → P12** đã hoàn thành và được nghiệm thu.
+
+### 2026-12-13 · Triển khai Phase 12 — Bài kiểm tra v2 (`plan-phase-12-exam-v2.md`) · Agent
+- **Schema & Migration**: Cập nhật `backend/prisma/schema.prisma` (`Question.createdAt`, `Question.retiredAt`, `@@index([examId, retiredAt, position])`, `Option` `@@unique([questionId, position])`), tạo migration `backend/prisma/migrations/20261213000000_p12_exam_v2/migration.sql` (backfill `TIMESTAMPTZ 'epoch'`, `options_pos_chk` `0..7`, `options_question_id_position_key`, `questions_exam_active_idx`, `exams_one_final_per_course`, `exams_one_per_module`), chạy `npx prisma generate` và bổ sung câu hỏi mẫu 2 lựa chọn & 6 lựa chọn vào `backend/prisma/seed.ts`.
+- **Shared Types & Sync**: Cập nhật `constants.ts` (`QUESTION_MIN_OPTIONS=2`, `QUESTION_MAX_OPTIONS=8`, `QUESTION_CONTENT_MAX=2000`, `OPTION_CONTENT_MAX=1000`, `IMPORT_MAX_QUESTIONS=200`), `errors.ts` (bỏ `EXAM_NOT_EDITABLE`, thêm `EXAM_CONTENT_CHANGED`, `QUESTION_RETIRED`, `INVALID_JSON`, mở rộng `AppError.details`), `dto/admin-exam.ts` (`questionInputSchema` `.strict()`, `isExposed`, `hasAttempts`, `replacedQuestionId`, `outcome`, Import DTOs), `dto/exam.ts` (`expectedQuestionIds` bắt buộc); đã chạy `./sync-types.sh`.
+- **Backend**: Cập nhật `admin-exams` (sửa/gỡ mọi trạng thái, gỡ mềm khi đã phơi bày hoặc khi bài `OPEN` luôn tạo bản mới, chặn gỡ câu cuối bài `OPEN` `409 EXAM_EMPTY`, ánh xạ `P2002` → `409 EXAM_DUPLICATE`, endpoint `POST .../questions/import` với `express.json({ limit: '1mb' })` + `exam-import-validator.ts`), `exams`/`progress`/`courses` (lọc `retiredAt: null`), `attempts` (so khớp tập `expectedQuestionIds` trong transaction → `409 EXAM_CONTENT_CHANGED` nếu lệch; xem lại lượt theo thời điểm `submittedAt`), và `exam-stats` (xem lại lượt theo `submittedAt`).
+- **Frontend**: Cập nhật `admin-exam.http.ts`, `api-error.ts`/`api-client.ts`, `AdminExamsView.tsx` (tách Cuối khóa / Theo module, banner `hasAttempts`, `QuestionEditorDrawer.tsx` 2–8 lựa chọn `A`–`H`, `ImportQuestionsModal.tsx` `dryRun` + `append`/`replace`, hộp thoại `04d`), `ExamView.tsx` (2–8 lựa chọn, phím tắt `1`–`8`, `expectedQuestionIds`, xử lý `409 EXAM_CONTENT_CHANGED` giữ đáp án hợp lệ & không reset đồng hồ), và `AttemptReview.tsx` (nhãn `A`–`H`).
+- **Kiểm tra**: `npm run typecheck` pass sạch trên cả `backend/` và `frontend/`. Chờ Tech Lead chạy `prisma migrate deploy` (sau khi kiểm tra tiền điều kiện SQL), `db:seed` và test tay.
 
 ### 2026-12-09 · Triển khai Phase 11 — Gỡ hoàn toàn AI/RAG (Backend, Shared Types, Frontend, schema, migration `p11_remove_ai`) · Agent
 - **Tác vụ**: Gỡ AI/RAG theo `plan-phase-11-remove-ai.md` ([[adr-022-remove-ai-rag]], [[adr-021-derived-learning-activity]]). Không làm sang P12; không sửa `docs/kb` ngoài plan P11 và mục này.

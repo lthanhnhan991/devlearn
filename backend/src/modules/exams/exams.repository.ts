@@ -6,7 +6,7 @@ export class ExamsRepository {
       where: { id: examId },
       include: {
         course: { select: { id: true, title: true, status: true } },
-        _count: { select: { questions: true } },
+        _count: { select: { questions: { where: { retiredAt: null } } } },
       },
     });
   }
@@ -40,7 +40,7 @@ export class ExamsRepository {
    */
   async findExamQuestionsWithoutCorrect(examId: string) {
     return prisma.question.findMany({
-      where: { examId },
+      where: { examId, retiredAt: null },
       orderBy: { position: 'asc' },
       select: {
         id: true,

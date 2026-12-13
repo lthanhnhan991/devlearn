@@ -51,8 +51,25 @@ export const submitAnswerItemSchema = z.object({
 });
 
 export const submitAttemptReqSchema = z.object({
-  answers: z.array(submitAnswerItemSchema),
+  expectedQuestionIds: z
+    .array(z.string().regex(UUID_REGEX, 'ID câu hỏi không hợp lệ.'))
+    .max(500, 'Danh sách câu hỏi tối đa 500 phần tử.')
+    .refine(
+      (ids) => new Set(ids).size === ids.length,
+      'Danh sách expectedQuestionIds không được chứa phần tử trùng lặp.',
+    ),
+  answers: z
+    .array(submitAnswerItemSchema)
+    .refine(
+      (items) => new Set(items.map((item) => item.questionId)).size === items.length,
+      'Không được gửi trùng câu hỏi trong cùng một lượt nộp.',
+    ),
 });
+
+export interface ExamContentChangedDetails {
+  addedQuestionIds: string[];
+  removedQuestionIds: string[];
+}
 
 export type SubmitAttemptReq = z.infer<typeof submitAttemptReqSchema>;
 

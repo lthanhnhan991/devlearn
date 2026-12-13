@@ -3,16 +3,25 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { getExam, getExamQuestions, submitAttempt } from '@/services';
-import type { ExamInfoDto, ExamQuestionsDto, SubmitAttemptResultDto } from '@/types';
+import {
+  ERROR_CODES,
+  type ExamInfoDto,
+  type ExamQuestionsDto,
+  type SubmitAttemptResultDto,
+} from '@/types';
 import { ApiError } from '@/lib/api-error';
 import { useExamTimer } from '@/features/exam/useExamTimer';
 import { cn } from '@/lib/cn';
 
-const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
+const MAX_AUTO_RESUBMIT = 2;
 
 export function ExamView({ examId }: { examId: string }) {
   const [examInfo, setExamInfo] = useState<ExamInfoDto | null>(null);
   const [questionsData, setQuestionsData] = useState<ExamQuestionsDto | null>(null);
+  const [expectedQuestionIds, setExpectedQuestionIds] = useState<string[]>([]);
+  const [changedQuestionIds, setChangedQuestionIds] = useState<Set<string>>(new Set());
+  const [contentChangeBanner, setContentChangeBanner] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<{ code?: string; message: string } | null>(null);
 
@@ -27,6 +36,11 @@ export function ExamView({ examId }: { examId: string }) {
   useEffect(() => {
     answersRef.current = answers;
   }, [answers]);
+
+  const expectedIdsRef = useRef(expectedQuestionIds);
+  useEffect(() => {
+    expectedIdsRef.current = expectedQuestionIds;
+  }, [expectedQuestionIds]);
 
   const loadExamData = useCallback(async () => {
     try {
@@ -45,6 +59,9 @@ export function ExamView({ examId }: { examId: string }) {
 
       const qData = await getExamQuestions(examId);
       setQuestionsData(qData);
+      const ids = qData.questions.map((q) => q.id);
+      setExpectedQuestionIds(ids);
+      expectedIdsRef.current = ids;
     } catch (err: unknown) {
       if (err instanceof ApiError) {
         setLoadError({ code: err.code, message: err.message });
@@ -63,14 +80,16 @@ export function ExamView({ examId }: { examId: string }) {
   }, [loadExamData]);
 
   const performSubmit = useCallback(
-    async (isAutoSubmit = false) => {
-      if (submitting || result) return;
+    async (isAutoSubmit = false, retryAttempt = 0) => {
+      if ((submitting && retryAttempt === 0) || result) return;
       setSubmitting(true);
       setSubmitError(null);
       setShowConfirmModal(false);
 
       const currentAnswers = answersRef.current;
+      const currentExpectedIds = expectedIdsRef.current;
       const payload = {
+        expectedQuestionIds: currentExpectedIds,
         answers: Object.entries(currentAnswers).map(([questionId, optionId]) => ({
           questionId,
           optionId,
@@ -79,8 +98,60 @@ export function ExamView({ examId }: { examId: string }) {
 
       try {
         const res = await submitAttempt(examId, payload);
+        setContentChangeBanner(null);
+        setChangedQuestionIds(new Set());
         setResult(res);
+        setSubmitting(false);
       } catch (err: unknown) {
+        if (err instanceof ApiError && err.code === ERROR_CODES.EXAM_CONTENT_CHANGED) {
+          try {
+            const freshData = await getExamQuestions(examId);
+            const prevIdSet = new Set(currentExpectedIds);
+            const newIds = freshData.questions.map((q) => q.id);
+            const changedSet = new Set<string>();
+
+            const nextAnswers: Record<string, string> = {};
+            for (const q of freshData.questions) {
+              if (!prevIdSet.has(q.id)) {
+                changedSet.add(q.id);
+              }
+              const selectedOptId = currentAnswers[q.id];
+              if (selectedOptId && q.options.some((o) => o.id === selectedOptId)) {
+                nextAnswers[q.id] = selectedOptId;
+              }
+            }
+
+            setQuestionsData(freshData);
+            setExpectedQuestionIds(newIds);
+            expectedIdsRef.current = newIds;
+            setAnswers(nextAnswers);
+            answersRef.current = nextAnswers;
+            setChangedQuestionIds(changedSet);
+            setCurrentIndex((prev) =>
+              freshData.questions.length === 0
+                ? 0
+                : Math.min(prev, freshData.questions.length - 1),
+            );
+
+            if (isAutoSubmit && retryAttempt < MAX_AUTO_RESUBMIT) {
+              // Hết giờ: tự nộp lại tối đa 2 lần với expectedQuestionIds mới
+              await performSubmit(true, retryAttempt + 1);
+              return;
+            }
+
+            setContentChangeBanner(
+              changedSet.size > 0
+                ? `Đề vừa được cập nhật: có ${changedSet.size} câu mới hoặc đã thay đổi. Hãy làm các câu được đánh dấu rồi nộp lại.`
+                : 'Đề vừa được cập nhật (một số câu đã được gỡ). Vui lòng kiểm tra lại bài làm rồi nộp lại.',
+            );
+          } catch {
+            setSubmitError('Đề kiểm tra vừa thay đổi nhưng không thể tải lại đề mới. Vui lòng thử lại.');
+          } finally {
+            setSubmitting(false);
+          }
+          return;
+        }
+
         const msg =
           err instanceof Error
             ? err.message
@@ -90,7 +161,6 @@ export function ExamView({ examId }: { examId: string }) {
             ? `Hết giờ làm bài nhưng nộp bài gặp lỗi: ${msg}. Đáp án của bạn vẫn được giữ nguyên, vui lòng bấm Nộp bài lại.`
             : `${msg} Đáp án của bạn vẫn được giữ nguyên.`,
         );
-      } finally {
         setSubmitting(false);
       }
     },
@@ -102,7 +172,7 @@ export function ExamView({ examId }: { examId: string }) {
     durationMinutes: questionsData?.durationMinutes ?? examInfo?.durationMinutes ?? 15,
     enabled: timerEnabled,
     onExpire: () => {
-      void performSubmit(true);
+      void performSubmit(true, 0);
     },
   });
 
@@ -117,10 +187,45 @@ export function ExamView({ examId }: { examId: string }) {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [timerEnabled]);
 
-  function handleSelectOption(questionId: string, optionId: string) {
-    if (result) return;
-    setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
-  }
+  const handleSelectOption = useCallback(
+    (questionId: string, optionId: string) => {
+      if (result) return;
+      setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
+      setChangedQuestionIds((prev) => {
+        if (!prev.has(questionId)) return prev;
+        const next = new Set(prev);
+        next.delete(questionId);
+        return next;
+      });
+    },
+    [result],
+  );
+
+  // Phím tắt 1..8 để chọn đáp án A..H
+  useEffect(() => {
+    if (!questionsData || result) return;
+    const currentQ = questionsData.questions[currentIndex];
+    if (!currentQ) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+        if (target.tagName !== 'INPUT' || (target as HTMLInputElement).type !== 'radio') {
+          return;
+        }
+      }
+      const num = Number(e.key);
+      if (num >= 1 && num <= 8) {
+        const opt = currentQ.options[num - 1];
+        if (opt) {
+          handleSelectOption(currentQ.id, opt.id);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [questionsData, currentIndex, result, handleSelectOption]);
 
   function handleClickSubmit() {
     if (!questionsData || result || submitting) return;
@@ -128,7 +233,7 @@ export function ExamView({ examId }: { examId: string }) {
     if (unansweredCount > 0) {
       setShowConfirmModal(true);
     } else {
-      void performSubmit(false);
+      void performSubmit(false, 0);
     }
   }
 
@@ -137,7 +242,11 @@ export function ExamView({ examId }: { examId: string }) {
     setCurrentIndex(0);
     setResult(null);
     setSubmitError(null);
-    resetTimer(questionsData?.durationMinutes ?? examInfo?.durationMinutes ?? 15);
+    setContentChangeBanner(null);
+    setChangedQuestionIds(new Set());
+    void loadExamData().then(() => {
+      resetTimer(questionsData?.durationMinutes ?? examInfo?.durationMinutes ?? 15);
+    });
   }
 
   if (loading) {
@@ -230,6 +339,15 @@ export function ExamView({ examId }: { examId: string }) {
 
       {/* Main content */}
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
+        {contentChangeBanner && (
+          <div
+            role="status"
+            className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
+          >
+            {contentChangeBanner}
+          </div>
+        )}
+
         {submitError && (
           <div
             role="alert"
@@ -245,18 +363,25 @@ export function ExamView({ examId }: { examId: string }) {
             {currentQuestion ? (
               <>
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-slate-500">
-                    Câu {currentIndex + 1} / {totalQuestions}
-                  </p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs font-medium text-slate-500">
+                      Câu {currentIndex + 1} / {totalQuestions}
+                    </p>
+                    {changedQuestionIds.has(currentQuestion.id) && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                        Mới / Đã sửa
+                      </span>
+                    )}
+                  </div>
                   <h2 className="text-2xl font-bold leading-snug text-slate-900">
                     {currentQuestion.content}
                   </h2>
                 </div>
 
-                {/* 4 OptionRadio cards */}
+                {/* 2–8 OptionRadio cards */}
                 <div className="space-y-3" role="radiogroup" aria-label={`Câu hỏi ${currentIndex + 1}`}>
                   {currentQuestion.options.map((opt, oIdx) => {
-                    const letter = OPTION_LETTERS[oIdx] ?? String.fromCharCode(65 + oIdx);
+                    const letter = String.fromCharCode(65 + (opt.position ?? oIdx));
                     const isSelected = answers[currentQuestion.id] === opt.id;
 
                     return (
@@ -345,6 +470,7 @@ export function ExamView({ examId }: { examId: string }) {
                 {questions.map((q, idx) => {
                   const isCurrent = idx === currentIndex;
                   const isAnswered = Boolean(answers[q.id]);
+                  const isChanged = changedQuestionIds.has(q.id);
 
                   return (
                     <button
@@ -352,20 +478,33 @@ export function ExamView({ examId }: { examId: string }) {
                       type="button"
                       onClick={() => setCurrentIndex(idx)}
                       className={cn(
-                        'flex h-9 w-full items-center justify-center rounded-lg border text-xs font-semibold transition-colors',
+                        'relative flex h-9 w-full items-center justify-center rounded-lg border text-xs font-semibold transition-colors',
                         isCurrent
                           ? 'border-client-primary bg-client-primary text-white'
-                          : isAnswered
-                            ? 'border-emerald-300 bg-emerald-50 text-client-primary'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
+                          : isChanged
+                            ? 'border-amber-400 bg-amber-50 text-amber-900 ring-1 ring-amber-300'
+                            : isAnswered
+                              ? 'border-emerald-300 bg-emerald-50 text-client-primary'
+                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
                       )}
-                      aria-label={`Câu ${idx + 1}${isAnswered ? ' (đã trả lời)' : ''}`}
+                      aria-label={`Câu ${idx + 1}${isChanged ? ' (mới hoặc đã thay đổi)' : isAnswered ? ' (đã trả lời)' : ''}`}
                     >
                       {idx + 1}
+                      {isChanged && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -top-1 -right-1 size-2.5 rounded-full bg-amber-500 ring-2 ring-white"
+                        />
+                      )}
                     </button>
                   );
                 })}
               </div>
+              {changedQuestionIds.size > 0 && (
+                <p className="mt-3 text-[11px] text-amber-700">
+                  ● Chấm vàng: câu mới hoặc vừa cập nhật, cần làm bổ sung.
+                </p>
+              )}
             </div>
 
             {/* Kết quả sau khi nộp — chỉ hiện sau khi nộp */}
@@ -444,7 +583,7 @@ export function ExamView({ examId }: { examId: string }) {
               </button>
               <button
                 type="button"
-                onClick={() => void performSubmit(false)}
+                onClick={() => void performSubmit(false, 0)}
                 className="rounded-full bg-client-primary px-5 py-2 text-sm font-semibold text-white hover:bg-client-primary-hover"
               >
                 Nộp bài ngay

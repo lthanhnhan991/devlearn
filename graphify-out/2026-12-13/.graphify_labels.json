@@ -1,5 +1,4 @@
 {
-  "2": "cn",
   "7": "react",
   "10": "LoginView.tsx",
   "12": "dependencies",
@@ -9,7 +8,6 @@
   "24": "backend/package.json",
   "25": "compilerOptions",
   "29": "kb_lint.py",
-  "32": "AdminContentController",
   "35": "scripts",
   "40": "frontend/package.json",
   "42": "seed.ts",

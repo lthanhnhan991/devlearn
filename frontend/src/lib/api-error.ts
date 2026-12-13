@@ -1,5 +1,6 @@
 export interface ApiErrorDetail {
   path: string;
+  code?: string;
   message: string;
 }
 

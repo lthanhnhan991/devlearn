@@ -24,7 +24,7 @@ export class ProgressRepository {
             exams: {
               where: { status: { in: ['OPEN', 'CLOSED'] } },
               include: {
-                _count: { select: { questions: true } },
+                _count: { select: { questions: { where: { retiredAt: null } } } },
               },
             },
           },
@@ -32,7 +32,7 @@ export class ProgressRepository {
         exams: {
           where: { moduleId: null, status: { in: ['OPEN', 'CLOSED'] } },
           include: {
-            _count: { select: { questions: true } },
+            _count: { select: { questions: { where: { retiredAt: null } } } },
           },
         },
       },
