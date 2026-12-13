@@ -192,7 +192,6 @@ export function CourseDetailShell({
       exact: false,
     },
     { href: `/admin/courses/${courseId}/exams`, label: 'Bài kiểm tra', exact: false },
-    { href: `/admin/courses/${courseId}/ai-documents`, label: 'Tài liệu AI', exact: false },
   ];
 
   return (

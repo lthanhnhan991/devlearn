@@ -71,10 +71,6 @@ export function CourseDetailTabs({ course }: CourseDetailTabsProps) {
                 <span className="text-client-primary">✓</span>
                 <span>Làm bài kiểm tra trắc nghiệm củng cố kiến thức từng module.</span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="text-client-primary">✓</span>
-                <span>Được trợ lý AI giải đáp thắc mắc tài liệu học tập 24/7.</span>
-              </li>
             </ul>
           </div>
         </section>

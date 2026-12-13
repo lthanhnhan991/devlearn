@@ -90,7 +90,7 @@ export default function HomePage() {
             </h1>
             <p className="max-w-xl text-lg text-slate-600">
               Khóa học lập trình, cơ sở dữ liệu và công nghệ phần mềm của Khoa CNTT, học theo tốc độ
-              của bạn cùng trợ lý AI thông minh.
+              của bạn.
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
@@ -98,12 +98,6 @@ export default function HomePage() {
                 className={buttonStyles({ variant: 'client-primary', size: 'lg' })}
               >
                 Khám phá khóa học
-              </Link>
-              <Link
-                href="/ai"
-                className={buttonStyles({ variant: 'client-outline', size: 'lg' })}
-              >
-                Trợ lý AI
               </Link>
             </div>
           </div>
@@ -118,7 +112,7 @@ export default function HomePage() {
                 <span className="text-xs font-mono text-slate-400 ml-auto">devlearn.edu.vn</span>
               </div>
               <div className="mt-4 space-y-3 font-mono text-xs text-slate-700">
-                <p className="text-client-primary font-semibold">// Trợ lý AI học tập</p>
+                <p className="text-client-primary font-semibold">// Học lập trình từng bước</p>
                 <p className="rounded bg-slate-50 p-2.5 text-slate-600">
                   &gt; def solve_problem(student):<br />
                   &nbsp;&nbsp;&nbsp;&nbsp;skills = learn_by_doing()<br />
@@ -126,7 +120,7 @@ export default function HomePage() {
                 </p>
                 <div className="flex items-center gap-2 rounded-lg bg-emerald-50 p-3 text-emerald-800 font-sans">
                   <span>💡</span>
-                  <span className="text-xs font-medium">Hỏi AI về tài liệu và bài giảng 24/7!</span>
+                  <span className="text-xs font-medium">Học theo tốc độ của bạn, mọi lúc mọi nơi!</span>
                 </div>
               </div>
             </div>
@@ -206,7 +200,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-6 text-center text-sm text-slate-500">
           <p>© 2026 DevLearn — Khoa Công nghệ Thông tin.</p>
           <p className="mt-1 text-xs text-slate-400">
-            Hệ thống đào tạo trực tuyến và trợ lý AI cho sinh viên ngành CNTT.
+            Hệ thống đào tạo trực tuyến cho sinh viên ngành CNTT.
           </p>
         </div>
       </footer>

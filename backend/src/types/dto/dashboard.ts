@@ -11,7 +11,8 @@ export interface DashboardSummaryDto {
   courseCount: number;
   /** `completed_at` khác null ÷ tổng ghi danh × 100, làm tròn 1 chữ số thập phân (0 khi chưa có ghi danh). */
   completionRate: number;
-  aiQuestionCount: number;
+  /** Tổng số lượt nộp bài kiểm tra (`attempts`); TEACHER: chỉ tính bài kiểm tra thuộc khóa của mình. */
+  attemptCount: number;
 }
 
 export interface DashboardCourseCompletionDto {

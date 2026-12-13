@@ -13,7 +13,6 @@ const NAV_LINKS = [
   { href: '/', label: 'Khám phá' },
   { href: '/courses', label: 'Danh mục' },
   { href: '/my-courses', label: 'Khóa học của tôi' },
-  { href: '/ai', label: 'Trợ lý AI' },
 ] as const;
 
 function NavLinks() {

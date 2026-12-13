@@ -1,25 +1,24 @@
-# Graph Report - Devlearn  (2026-12-09)
+# Graph Report - Devlearn  (2026-12-13)
 
 ## Corpus Check
-- 333 files · ~169,414 words
+- 275 files · ~152,748 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 30 file(s) not represented in the graph (top: .drawio 11, (none) 6, .bin 4)
+- Unclassified: 10 file(s) not represented in the graph (top: (none) 5, .example 1, .toml 1)
 
 ## Summary
-- 2303 nodes · 5483 edges · 127 communities (96 shown, 31 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 121 edges (avg confidence: 0.87)
+- 1962 nodes · 4485 edges · 139 communities (97 shown, 42 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 66 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `93868593`
+- Built from commit: `d22c8cc5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - admin-content.service.ts
 - AdminCoursesView.tsx
-- cn
-- deps.py
+- AdminLessonsView
 - backend/src/types/dto/admin-topic.ts
 - auth.http.ts
 - progress.service.ts
@@ -27,37 +26,36 @@
 - guards.tsx
 - backend/src/types/dto/admin-user.ts
 - LoginView.tsx
-- backend/src/types/dto/catalog.ts
+- courses.service.ts
 - dependencies
 - AdminContentRepository
 - devDependencies
 - compilerOptions
 - courses.routes.ts
-- env.ts
+- temp-password.ts
 - ExamView.tsx
 - authenticate.ts
-- express
+- AdminStudentsView.tsx
 - frontend/src/types/dto/admin-topic.ts
 - AdminExamsRepository
 - frontend/src/types/dto/catalog.ts
 - backend/package.json
 - compilerOptions
 - frontend/src/types/dto/exam.ts
-- frontend/src/types/index.ts
+- CourseDetailShell.tsx
 - AdminExamsView.tsx
 - kb_lint.py
 - services/index.ts
-- StaffTable.tsx
-- AdminContentController
+- frontend/src/types/dto/admin-user.ts
+- admin-exam.http.ts
 - exams.service.ts
 - devDependencies
 - scripts
-- backend/src/types/constants.ts
-- ChatPanel.tsx
-- ProgressRepository
-- query.py
+- backend/src/types/dto/admin-course-detail.ts
+- AdminStaffView.tsx
+- StaffFormDialog.tsx
 - frontend/package.json
-- AiDocumentsRepository
+- backend/src/types/dto/catalog.ts
 - seed.ts
 - prisma.ts
 - LearnLessonView.tsx
@@ -68,8 +66,8 @@
 - AdminTopicsView
 - eslint.config.mjs
 - vitest.config.ts
-- ai-documents.service.ts
-- AiDocumentsManager.tsx
+- backend/src/types/dto/common.ts
+- admin-content.http.ts
 - @types/node@^20
 - prettier@^3.10.1
 - students.service.ts
@@ -79,141 +77,141 @@
 - @testing-library/jest-dom@^7.0.1
 - @testing-library/react@^16.3.3
 - auth/auth.service.ts
-- exam-stats.service.ts
+- AdminStudentProfileView.tsx
 - sync-types.sh
 - backend/src/types/dto/admin-exam.ts
 - (client)/page.tsx
 - (client)/courses/[courseId]/page.tsx
 - admin-courses.service.ts
-- MyCoursesView.tsx
+- useAuth
 - api-client.ts
 - AdminExamsController
 - tailwindcss@4.3.3
 - @tailwindcss/turbopack@4.3.3
 - @types/react-dom@^19
-- AiAssistantView.tsx
-- ingest_service.py
-- embeddings.py
-- AdminStaffView.tsx
+- AdminStudentAttemptView.tsx
+- ResetPasswordDialog.tsx
 - AttemptReviewPageClient.tsx
 - users.service.ts
 - frontend/src/types/dto/admin-user.ts
 - admin-content.service.ts
 - exam-stats.service.ts
-- ai-chat.service.ts
+- AdminLessonsView.tsx
 - auth/auth.service.ts
 - app.ts
 - AdminCoursesRepository
 - AdminCoursesView
 - dashboard.service.ts
 - upload.ts
-- frontend/src/types/constants.ts
+- frontend/src/types/dto/admin-course-detail.ts
 - backend/src/types/express.d.ts
-- CourseStudentsService
+- AdminLessonPreviewView.tsx
+- course-students.controller.ts
+- TopicsRepository
 - progress.controller.ts
+- public.service.ts
 - CourseStudentsTab.tsx
 - CourseStudentsRepository
 - (client)/courses/page.tsx
-- ExamStatsRepository
+- getCourseStructure
 - backend/src/types/dto/exam.ts
 - frontend/src/types/dto/admin-student.ts
-- admin-stats.http.ts
-- backend/src/types/dto/auth.ts
-- downloader.py
-- ExamStatsController
-- users.controller.ts
-- AttemptsRepository
+- AdminExamStatsView.tsx
+- backend/src/types/constants.ts
+- exam-stats.routes.ts
+- apiClient
+- DashboardRepository
 - nav.ts
 - StudentsRepository
-- query_service.py
-- Skeleton
-- file-validation.ts
+- TopicsController
+- CourseOverviewTab.tsx
+- [courseId]/exams/page.tsx
 - catalog.http.ts
-- AttemptsController
-- frontend/src/types/errors.ts
-- AiDocumentsController
-- csv.ts
-- TopicTile.tsx
-- frontend/src/types/seed-ids.ts
+- express
+- frontend/src/types/index.ts
+- Button.tsx
+- course-students.service.ts
+- CourseFilterSidebar.tsx
+- frontend/src/types/constants.ts
+- CoursesRepository
 - typescript@^6.0.3
 - vitest@^5.1.0
+- public.controller.ts
+- UsersRepository
+- StudentsController
 
 ## God Nodes (most connected - your core abstractions)
-1. `AppError` - 107 edges
-2. `react` - 94 edges
-3. `cn()` - 76 edges
-4. `Role` - 69 edges
-5. `next` - 48 edges
-6. `express` - 47 edges
-7. `buttonStyles()` - 38 edges
-8. `useAuth()` - 37 edges
+1. `AppError` - 87 edges
+2. `react` - 84 edges
+3. `cn()` - 66 edges
+4. `Role` - 61 edges
+5. `next` - 47 edges
+6. `express` - 39 edges
+7. `useAuth()` - 37 edges
+8. `buttonStyles()` - 36 edges
 9. `AdminLessonsView()` - 34 edges
-10. `ERROR_CODES` - 33 edges
+10. `Button()` - 29 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `DashboardActor` --references--> `Role`  [EXTRACTED]
+  backend/src/modules/dashboard/dashboard.service.ts → backend/src/types/constants.ts
+- `AuthJwtPayload` --references--> `Role`  [EXTRACTED]
+  backend/src/lib/jwt.ts → backend/src/types/constants.ts
 - `exportRateLimit()` --calls--> `AppError`  [EXTRACTED]
   backend/src/modules/course-students/course-students.routes.ts → backend/src/types/errors.ts
 - `exportRateLimit()` --calls--> `AppError`  [EXTRACTED]
   backend/src/modules/students/students.routes.ts → backend/src/types/errors.ts
-- `GeminiEmbeddings` --uses--> `Settings`  [INFERRED]
-  rag-service/app/core/embeddings.py → rag-service/app/config.py
-- `VectorStore` --uses--> `ContextHit`  [INFERRED]
-  rag-service/app/core/store.py → rag-service/app/prompts.py
-- `ServiceContainer` --uses--> `GeminiEmbeddings`  [INFERRED]
-  rag-service/app/api/deps.py → rag-service/app/core/embeddings.py
+- `loadCourses()` --calls--> `listAdminCourses()`  [EXTRACTED]
+  frontend/src/app/admin/(panel)/lessons/AdminLessonsView.tsx → frontend/src/services/http/admin-course.http.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (127 total, 31 thin omitted)
+## Communities (139 total, 42 thin omitted)
 
 ### Community 0 - "admin-content.service.ts"
-Cohesion: 0.22
-Nodes (6): destroyFromCloudinary(), resolveCloudinaryResourceType(), IngestDispatcher, VectorCleaner, AdminContentService, AdminLessonDto
+Cohesion: 0.13
+Nodes (17): CloudinaryResourceType, destroyFromCloudinary(), hasCredentials, resolveCloudinaryResourceType(), UploadResult, uploadToCloudinary(), isPdfMagic(), isVideoMagic() (+9 more)
 
 ### Community 1 - "AdminCoursesView.tsx"
 Cohesion: 0.14
-Nodes (14): AdminCourseListMeta, AdminCourseListResponse, adminCourseService, AdminCourseDto, AdminCourseListQuery, adminCourseListQuerySchema, AdminCourseRowDto, CreateCourseReq (+6 more)
+Nodes (15): AdminCourseListMeta, AdminCourseListResponse, adminCourseService, CourseLevel, AdminCourseDto, AdminCourseListQuery, adminCourseListQuerySchema, AdminCourseRowDto (+7 more)
 
-### Community 2 - "cn"
-Cohesion: 0.07
-Nodes (39): AdminCourseContentTabPage(), load(), AdminLessonsView(), handleAddLessonSubmit(), handleConfirmDelete(), handleFileUpload(), handleModuleModalSubmit(), handleMoveLesson() (+31 more)
-
-### Community 3 - "deps.py"
-Cohesion: 0.15
-Nodes (9): ServiceContainer, verify_key(), get_settings(), Settings, GeminiLlm, LlmError, CallbackClient, IngestService (+1 more)
+### Community 2 - "AdminLessonsView"
+Cohesion: 0.14
+Nodes (16): AdminLessonsView(), handleAddLessonSubmit(), handleFileUpload(), handleModuleModalSubmit(), handleRemoveFile(), handleSaveLesson(), handleSelectLesson(), loadCourses() (+8 more)
 
 ### Community 4 - "backend/src/types/dto/admin-topic.ts"
-Cohesion: 0.06
-Nodes (19): TopicsController, TopicsRepository, topicsRepository, slugify(), TopicsService, topicsService, TOPIC_COLOR_REGEX, TOPIC_ICON_KEYS (+11 more)
+Cohesion: 0.12
+Nodes (17): topicsRepository, slugify(), TopicsService, topicsService, TOPIC_COLOR_REGEX, TOPIC_ICON_KEYS, AdminTopicDto, adminTopicDtoSchema (+9 more)
 
 ### Community 5 - "auth.http.ts"
-Cohesion: 0.18
-Nodes (8): AuthContextValue, AuthState, AuthService, AuthResponseData, getMe, LoginRequestDto, RegisterRequestDto, UserDto
+Cohesion: 0.16
+Nodes (10): AuthContextValue, AuthState, AuthService, authHttp, AuthResponseData, getMe, authService, LoginRequestDto (+2 more)
 
 ### Community 6 - "progress.service.ts"
-Cohesion: 0.19
-Nodes (13): progressRepository, ProgressService, ContentType, CompleteResultDto, LearnExamDto, LearningSummaryDto, LearnLessonDto, LearnModuleDto (+5 more)
+Cohesion: 0.09
+Nodes (13): ProgressRepository, progressRepository, ProgressService, ContentType, CompleteResultDto, LearnExamDto, LearningSummaryDto, LearnLessonDto (+5 more)
 
 ### Community 7 - "react"
 Cohesion: 0.12
-Nodes (36): AdminLoginField, AdminLoginForm(), attempt(), handleChange(), handleSubmit(), LoginField, LoginForm(), attempt() (+28 more)
+Nodes (37): AdminLoginField, AdminLoginForm(), attempt(), handleChange(), handleSubmit(), LoginField, LoginForm(), attempt() (+29 more)
 
 ### Community 8 - "guards.tsx"
-Cohesion: 0.09
-Nodes (28): AdminStaffPage(), instant, AdminStudentsPage(), instant, AiAssistantPage(), instant, instant, LearnLayout() (+20 more)
+Cohesion: 0.12
+Nodes (21): AdminStaffPage(), instant, AdminStudentsPage(), instant, AuthLayout(), instant, LearnLayout(), AuthSplitLayout() (+13 more)
 
 ### Community 9 - "backend/src/types/dto/admin-user.ts"
-Cohesion: 0.11
-Nodes (21): StaffController, STAFF_ROLE_VALUES, STAFF_SELECT, StaffRecord, StaffRepository, staffRepository, StaffService, staffService (+13 more)
+Cohesion: 0.12
+Nodes (14): hashPassword(), StaffController, StaffRecord, StaffRepository, staffRepository, StaffService, staffService, toStaffRowDto() (+6 more)
 
 ### Community 10 - "LoginView.tsx"
 Cohesion: 0.13
 Nodes (23): nextConfig, AdminLoginPage(), metadata, LoginPage(), metadata, AdminLoginView(), AuthCardSkeleton(), AuthCardSkeletonTone (+15 more)
 
-### Community 11 - "backend/src/types/dto/catalog.ts"
-Cohesion: 0.05
-Nodes (32): CoursesController, coursesController, CoursesRepository, coursesRepository, ListCoursesParams, CoursesService, coursesService, PublicController (+24 more)
+### Community 11 - "courses.service.ts"
+Cohesion: 0.16
+Nodes (9): CoursesController, coursesRepository, CoursesService, coursesService, CourseCardDto, CourseDetailDto, CourseExamOutlineDto, ListCoursesQuery (+1 more)
 
 ### Community 12 - "dependencies"
 Cohesion: 0.10
@@ -228,32 +226,28 @@ Cohesion: 0.10
 Nodes (20): compilerOptions, allowJs, esModuleInterop, exactOptionalPropertyTypes, incremental, isolatedModules, jsx, lib (+12 more)
 
 ### Community 16 - "courses.routes.ts"
-Cohesion: 0.16
-Nodes (7): EnrollmentsController, enrollmentsController, EnrollmentsRepository, enrollmentsRepository, EnrollmentsService, enrollmentsService, EnrollResultDto
-
-### Community 17 - "env.ts"
-Cohesion: 0.13
-Nodes (13): env, Env, envSchema, AUTH_COOKIE_NAME, AuthJwtPayload, signToken, verifyToken, requireInternalKey() (+5 more)
+Cohesion: 0.14
+Nodes (9): EnrollmentsController, EnrollmentsRepository, enrollmentsRepository, EnrollmentsService, enrollmentsService, EnrollResultDto, ERROR_CODES, ADR-0018 (+1 more)
 
 ### Community 18 - "ExamView.tsx"
 Cohesion: 0.14
 Nodes (6): ExamView(), OPTION_LETTERS, ExamPage(), instant, useExamTimer(), UseExamTimerOptions
 
 ### Community 19 - "authenticate.ts"
-Cohesion: 0.23
-Nodes (10): verifyAuthToken(), authenticate(), extractToken(), optionalAuthenticate(), attemptsController, meAttemptsRouter, studentsController, adminStudentsRouter (+2 more)
+Cohesion: 0.13
+Nodes (18): verifyAuthToken(), authenticate(), extractToken(), optionalAuthenticate(), requireRole(), adminCoursesController, adminCoursesRouter, dashboardController (+10 more)
 
-### Community 20 - "express"
-Cohesion: 0.17
-Nodes (10): createUserRateLimiter(), UserRateLimitOptions, aiChatController, aiChatRouter, askRateLimit, DashboardController, dashboardController, adminDashboardRouter (+2 more)
+### Community 20 - "AdminStudentsView.tsx"
+Cohesion: 0.18
+Nodes (20): AdminStaffView(), applyUpdate(), handleConfirmPending(), handleSave(), handleToggleStatus(), runInline(), setBusy(), AdminStudentsView() (+12 more)
 
 ### Community 21 - "frontend/src/types/dto/admin-topic.ts"
-Cohesion: 0.13
-Nodes (11): adminTopicService, TOPIC_COLOR_REGEX, TOPIC_ICON_KEYS, AdminTopicDto, adminTopicDtoSchema, CreateTopicReq, createTopicReqSchema, ReorderTopicsReq (+3 more)
+Cohesion: 0.12
+Nodes (13): adminTopicService, TOPIC_COLOR_REGEX, TOPIC_ICON_KEYS, AdminTopicDto, adminTopicDtoSchema, CreateTopicReq, createTopicReqSchema, ReorderTopicsReq (+5 more)
 
 ### Community 23 - "frontend/src/types/dto/catalog.ts"
-Cohesion: 0.12
-Nodes (17): EnrollPanelProps, ModuleAccordionProps, courseCardDtoSchema, courseDetailDtoSchema, CourseEnrollmentStatusDto, courseEnrollmentStatusDtoSchema, CourseExamOutlineDto, courseExamOutlineDtoSchema (+9 more)
+Cohesion: 0.14
+Nodes (15): ModuleAccordionProps, courseCardDtoSchema, courseDetailDtoSchema, courseEnrollmentStatusDtoSchema, CourseExamOutlineDto, courseExamOutlineDtoSchema, CourseLessonDetailDto, courseLessonDetailDtoSchema (+7 more)
 
 ### Community 24 - "backend/package.json"
 Cohesion: 0.12
@@ -264,32 +258,36 @@ Cohesion: 0.12
 Nodes (15): compilerOptions, declaration, esModuleInterop, exactOptionalPropertyTypes, forceConsistentCasingInFileNames, module, noImplicitOverride, noUncheckedIndexedAccess (+7 more)
 
 ### Community 26 - "frontend/src/types/dto/exam.ts"
-Cohesion: 0.15
-Nodes (12): AttemptReviewOptionDto, AttemptReviewQuestionDto, ExamAttemptSummaryDto, ExamInfoDto, ExamOptionDto, ExamQuestionDto, ExamQuestionsDto, ExamResultRowDto (+4 more)
+Cohesion: 0.13
+Nodes (14): ExamStatus, AttemptReviewOptionDto, AttemptReviewQuestionDto, ExamAttemptSummaryDto, ExamInfoDto, ExamOptionDto, ExamQuestionDto, ExamQuestionsDto (+6 more)
 
-### Community 27 - "frontend/src/types/index.ts"
-Cohesion: 0.05
-Nodes (40): LEVEL_OPTIONS, CourseDetailShell(), handleConfirmStatusToggle(), handleOpenEdit(), handleSaveEdit(), formatDate(), CourseOverviewTab(), load() (+32 more)
+### Community 27 - "CourseDetailShell.tsx"
+Cohesion: 0.11
+Nodes (11): LEVEL_OPTIONS, CourseDetailShell(), handleConfirmStatusToggle(), handleOpenEdit(), handleSaveEdit(), formatDate(), AdminCourseDetailLayout(), instant (+3 more)
 
 ### Community 28 - "AdminExamsView.tsx"
-Cohesion: 0.06
-Nodes (43): AdminCourseExamsTabPage(), load(), AdminExamStatsView(), loadCourses(), loadExams(), formatDateTime(), AdminExamStatsPage(), instant (+35 more)
+Cohesion: 0.14
+Nodes (18): AdminExamsView(), handleChangeStatus(), handleCreateExam(), handleDeleteExam(), handleDeleteQuestion(), handleSaveQuestion(), handleSaveSettings(), OPTION_LETTERS (+10 more)
 
 ### Community 29 - "kb_lint.py"
 Cohesion: 0.24
 Nodes (6): build(), main(), title_of(), main(), parse_frontmatter(), strip_code()
 
 ### Community 30 - "services/index.ts"
-Cohesion: 0.13
-Nodes (17): instant, MyResultsPage(), inter, metadata, RootLayout(), formatSubmittedAt(), MyResultsView(), load() (+9 more)
+Cohesion: 0.21
+Nodes (9): inter, metadata, RootLayout(), ANONYMOUS, AuthContext, authenticated(), AuthProvider(), AuthStatus (+1 more)
 
-### Community 31 - "StaffTable.tsx"
-Cohesion: 0.11
-Nodes (28): StaffFormDialogProps, StaffChanges, StaffRow(), StaffRowProps, StaffTable(), StaffTableProps, DataStatus, LoadFailure (+20 more)
+### Community 31 - "frontend/src/types/dto/admin-user.ts"
+Cohesion: 0.15
+Nodes (23): useStaffList(), UseStaffListParams, UseStaffListResult, AdminStaffListParams, AdminStaffListResponse, adminStaffService, listAdminStaff(), StaffRole (+15 more)
+
+### Community 32 - "admin-exam.http.ts"
+Cohesion: 0.14
+Nodes (16): getAdminExam(), AdminExamDto, AdminExamRowDto, AdminOptionDto, AdminQuestionDto, adminQuestionOptionInputSchema, AdminQuestionUpsertReq, adminQuestionUpsertReqSchema (+8 more)
 
 ### Community 33 - "exams.service.ts"
-Cohesion: 0.13
-Nodes (9): ExamsController, examsController, ExamsRepository, examsRepository, examsRouter, ExamsService, examsService, ExamInfoDto (+1 more)
+Cohesion: 0.17
+Nodes (6): ExamsRepository, examsRepository, ExamsService, examsService, ExamInfoDto, ExamQuestionsDto
 
 ### Community 34 - "devDependencies"
 Cohesion: 0.18
@@ -299,41 +297,41 @@ Nodes (11): devDependencies, eslint@^9, jsdom@^31.0.1, @testing-library/user-eve
 Cohesion: 0.17
 Nodes (12): scripts, build, db:reset, db:seed, db:test:reset, dev, lint, prisma:deploy (+4 more)
 
-### Community 36 - "backend/src/types/constants.ts"
-Cohesion: 0.14
-Nodes (20): courseStudentsService, RawAdminStudentRow, studentsService, ACTIVE_WINDOW_DAYS, COURSE_LEVELS, COURSE_STATUSES, CourseLevel, CourseStatus (+12 more)
+### Community 36 - "backend/src/types/dto/admin-course-detail.ts"
+Cohesion: 0.20
+Nodes (10): CourseStudentsService, COURSE_STATUSES, CourseLevel, CourseStatus, EXAM_STATUSES, LEARNING_STATUSES, AdminCourseOverviewDto, CourseStudentRowDto (+2 more)
 
-### Community 37 - "ChatPanel.tsx"
-Cohesion: 0.13
-Nodes (22): ChatPanel(), handleKeyDown(), handleSend(), formatTime(), MessageBubble(), PendingMessageBubble(), QuestionBubble(), SourceLine() (+14 more)
-
-### Community 39 - "query.py"
+### Community 37 - "AdminStaffView.tsx"
 Cohesion: 0.16
-Nodes (12): get_container(), delete_course_vectors(), delete_document_vectors(), health(), ingest_document(), query_course(), HealthResponse, IngestRequest (+4 more)
+Nodes (13): Notice, parseRole(), parseStatus(), PendingAction, InfoBanner(), InfoBannerProps, StaffChanges, StaffRow() (+5 more)
+
+### Community 38 - "StaffFormDialog.tsx"
+Cohesion: 0.21
+Nodes (14): FIELD_NAMES, FieldErrors, FieldName, isFieldName(), StaffFormDialog(), handleSubmit(), StaffFormDialogProps, ADMIN_USER_ERROR_MESSAGES (+6 more)
 
 ### Community 40 - "frontend/package.json"
 Cohesion: 0.20
 Nodes (9): prettier@^3.10.1, vite@^8.3.8, vitest@^5.1.0, prettier, vitest, name, private, version (+1 more)
 
-### Community 41 - "AiDocumentsRepository"
-Cohesion: 0.08
-Nodes (13): startStuckDocumentSweeper(), STUCK_AFTER_MS, SWEEP_INTERVAL_MS, sweepStuckDocuments(), AiDocumentsRepository, aiDocumentsRepository, InternalController, RagStatusCallbackReq (+5 more)
+### Community 41 - "backend/src/types/dto/catalog.ts"
+Cohesion: 0.13
+Nodes (14): COURSE_LEVELS, courseCardDtoSchema, courseDetailDtoSchema, CourseEnrollmentStatusDto, courseEnrollmentStatusDtoSchema, courseExamOutlineDtoSchema, CourseLessonDetailDto, courseLessonDetailDtoSchema (+6 more)
 
 ### Community 42 - "seed.ts"
 Cohesion: 0.25
 Nodes (6): bcryptjs@^3.0.3, prisma, ADR-0018, SEED_IDS, ADR-0018, bcryptjs
 
 ### Community 43 - "prisma.ts"
-Cohesion: 0.23
-Nodes (8): prisma, ACTIVE_STATUSES, IDLE_STATUSES, CreateUserData, adminContentRepository, courseStudentsRepository, AdminCourseListFilter, @prisma/client
+Cohesion: 0.19
+Nodes (10): prisma, CreateUserData, AdminCourseListFilter, ListCoursesParams, CourseCompletionRow, STAFF_ROLE_VALUES, STAFF_SELECT, RawAdminStudentRow (+2 more)
 
 ### Community 44 - "LearnLessonView.tsx"
-Cohesion: 0.11
-Nodes (26): AdminLessonPreviewView(), fetchLesson(), AdminLessonPreviewViewProps, AdminLessonPreviewPage(), instant, PreviewPageProps, instant, LearnLessonPage() (+18 more)
+Cohesion: 0.08
+Nodes (34): instant, MyCoursesPage(), instant, LearnLessonPage(), PageProps, LearningSummaryCard(), LearningSummaryCardProps, MyCourseRow() (+26 more)
 
 ### Community 45 - "react"
-Cohesion: 0.10
-Nodes (24): AdminPanelLayout(), instant, AuthLayout(), ClientLayout(), AdminShell(), AdminShellProps, AuthSplitLayout(), ClientShell() (+16 more)
+Cohesion: 0.11
+Nodes (23): AdminPanelLayout(), instant, ClientLayout(), AdminShell(), AdminShellProps, ClientShell(), ClientShellProps, NavbarShellFallback() (+15 more)
 
 ### Community 46 - "dependencies"
 Cohesion: 0.29
@@ -355,221 +353,229 @@ Nodes (13): AdminTopicsView(), fetchTopics(), handleConfirmDelete(), handleMove(
 Cohesion: 0.40
 Nodes (3): eslintConfig, eslint-config-next@16.4.6, eslint-config-next
 
-### Community 52 - "ai-documents.service.ts"
-Cohesion: 0.11
-Nodes (22): CloudinaryResourceType, hasCredentials, UploadResult, uploadToCloudinary(), AiDocumentsService, aiDocumentsService, AiDocumentState, DocWithCourse (+14 more)
-
-### Community 53 - "AiDocumentsManager.tsx"
-Cohesion: 0.06
-Nodes (52): AdminAiDocumentsPage(), instant, AdminCourseAiDocsTabPage(), instant, AiDocumentsManager(), handleDelete(), handleReingest(), handleUpload() (+44 more)
+### Community 53 - "admin-content.http.ts"
+Cohesion: 0.15
+Nodes (17): adminContentService, ContentType, AdminLessonDto, AdminModuleDto, CreateLessonReq, createLessonReqSchema, CreateModuleReq, createModuleReqSchema (+9 more)
 
 ### Community 56 - "students.service.ts"
-Cohesion: 0.10
-Nodes (16): StudentsController, studentsRepository, StudentsService, ACTIVITY_TYPES, ActivityType, AdminStudentRowDto, AdminStudentsExportQuery, adminStudentsExportQuerySchema (+8 more)
+Cohesion: 0.12
+Nodes (17): studentsController, studentsRepository, StudentsService, studentsService, ACTIVITY_TYPES, ActivityType, AdminStudentRowDto, AdminStudentsExportQuery (+9 more)
 
 ### Community 57 - "AdminDashboardView.tsx"
 Cohesion: 0.12
-Nodes (24): AdminDashboardView(), DashboardSkeleton(), SCOPE_TEXT, AdminDashboardPage(), instant, ACTION_PREFIX, ActivityTable(), ActivityTableProps (+16 more)
+Nodes (25): AdminDashboardView(), DashboardSkeleton(), SCOPE_TEXT, AdminDashboardPage(), instant, ACTION_PREFIX, ActivityTable(), ActivityTableProps (+17 more)
 
 ### Community 58 - "backend/src/types/dto/admin-exam.ts"
 Cohesion: 0.19
 Nodes (15): adminExamsRepository, adminExamsService, ExamStatus, AdminExamRowDto, AdminOptionDto, adminQuestionOptionInputSchema, adminQuestionUpsertReqSchema, CreateAdminExamReq (+7 more)
 
 ### Community 62 - "auth/auth.service.ts"
-Cohesion: 0.13
-Nodes (13): getAuthCookieOptions(), getClearAuthCookieOptions(), AuthController, authController, loginLimiter, registerLimiter, courseStudentsController, adminCourseStudentsRouter (+5 more)
+Cohesion: 0.12
+Nodes (15): AUTH_COOKIE_NAME, AuthJwtPayload, getAuthCookieOptions(), getClearAuthCookieOptions(), signToken, verifyToken, AuthController, authController (+7 more)
 
-### Community 63 - "exam-stats.service.ts"
-Cohesion: 0.39
-Nodes (4): ExamStatsService, AdminAttemptReviewDto, AttemptReviewDto, isPassed()
+### Community 63 - "AdminStudentProfileView.tsx"
+Cohesion: 0.21
+Nodes (10): AdminStudentProfileView(), formatActivityText(), formatDate(), formatDateTime(), getInitials(), LEARNING_STATUS_STYLE, AdminStudentProfilePage(), instant (+2 more)
 
 ### Community 66 - "backend/src/types/dto/admin-exam.ts"
-Cohesion: 0.22
+Cohesion: 0.23
 Nodes (7): AdminExamsService, mapExamToDto(), Role, AdminExamDto, AdminQuestionDto, AdminQuestionUpsertReq, AppError
 
 ### Community 67 - "(client)/page.tsx"
-Cohesion: 0.29
-Nodes (11): FeaturedTopicsData(), HomePage(), StatStripData(), StatStripSkeleton(), TopicGridSkeleton(), StatStrip(), StatStripProps, TopicTile() (+3 more)
+Cohesion: 0.17
+Nodes (13): HomePage(), StatStripData(), CourseCardSkeleton(), CourseCatalogGridSkeleton(), CourseCatalogSkeleton(), CourseGridSkeleton(), StatStripSkeleton(), TopicGridSkeleton() (+5 more)
 
 ### Community 68 - "(client)/courses/[courseId]/page.tsx"
-Cohesion: 0.26
-Nodes (10): CourseDetailContent(), CourseDetailPage(), PageProps, CourseDetailTabs(), CourseDetailTabsProps, CourseInfoCard(), CourseInfoCardProps, ModuleAccordion() (+2 more)
+Cohesion: 0.20
+Nodes (12): CourseDetailContent(), CourseDetailPage(), PageProps, CourseDetailTabs(), CourseDetailTabsProps, CourseInfoCard(), CourseInfoCardProps, CourseDetailSkeleton() (+4 more)
 
 ### Community 69 - "admin-courses.service.ts"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (15): AdminCoursesController, adminCoursesRepository, AdminCoursesService, adminCoursesService, AdminCourseDto, AdminCourseListQuery, adminCourseListQuerySchema, AdminCourseRowDto (+7 more)
 
-### Community 70 - "MyCoursesView.tsx"
-Cohesion: 0.24
-Nodes (12): instant, MyCoursesPage(), LearningSummaryCard(), LearningSummaryCardProps, MyCourseRow(), MyCourseRowProps, MyCoursesView(), loadData() (+4 more)
+### Community 70 - "useAuth"
+Cohesion: 0.23
+Nodes (12): instant, MyResultsPage(), EnrollPanel(), handleEnroll(), EnrollPanelProps, formatSubmittedAt(), MyResultsView(), load() (+4 more)
 
 ### Community 71 - "api-client.ts"
-Cohesion: 0.24
-Nodes (11): apiClient, ApiEnvelope, ApiErrorEnvelope, executeFetch(), getBaseUrl(), handleResponseError(), request(), RequestOptions (+3 more)
+Cohesion: 0.22
+Nodes (13): ApiEnvelope, ApiErrorEnvelope, executeFetch(), getBaseUrl(), handleResponseError(), request(), RequestOptions, requestWithMeta() (+5 more)
 
-### Community 76 - "AiAssistantView.tsx"
-Cohesion: 0.16
-Nodes (14): AdminStudentAttemptView(), loadAttempts(), formatDateTime(), OPTION_LETTERS, AdminStudentAttemptPage(), instant, ErrorState(), ErrorStateProps (+6 more)
+### Community 76 - "AdminStudentAttemptView.tsx"
+Cohesion: 0.15
+Nodes (17): AdminStudentAttemptView(), loadAttempts(), formatDateTime(), OPTION_LETTERS, AdminStudentAttemptPage(), instant, ExamStatsMeta, ExamStatsResponse (+9 more)
 
-### Community 77 - "ingest_service.py"
-Cohesion: 0.16
-Nodes (9): chunk_pages(), split_page(), TextChunk, extract_pages(), NoTextLayerError, PageText, VectorStore, test_chunk_pages_never_crosses_page_boundary() (+1 more)
-
-### Community 78 - "embeddings.py"
+### Community 79 - "ResetPasswordDialog.tsx"
 Cohesion: 0.14
-Nodes (9): EmbeddingError, _extract_retry_delay(), _fake_vector(), _find_retry_delay(), GeminiEmbeddings, _is_rate_limited(), _is_retryable(), _short() (+1 more)
-
-### Community 79 - "AdminStaffView.tsx"
-Cohesion: 0.05
-Nodes (69): AdminStaffView(), applyUpdate(), handleConfirmPending(), handleSave(), handleToggleStatus(), runInline(), setBusy(), Notice (+61 more)
+Nodes (16): AdminDialog(), AdminDialogProps, ConfirmDialog(), ConfirmDialogProps, ResetPasswordDialog(), handleConfirm(), ResetPasswordDialogProps, ResetPasswordTarget (+8 more)
 
 ### Community 80 - "AttemptReviewPageClient.tsx"
-Cohesion: 0.31
-Nodes (8): AttemptReviewPageClient(), load(), AttemptReviewPage(), instant, AttemptReview(), formatDateTime(), OPTION_LETTERS, getMyAttempt()
+Cohesion: 0.27
+Nodes (10): AttemptReviewPageClient(), load(), AttemptReviewPage(), instant, AttemptReview(), AttemptReviewProps, formatDateTime(), OPTION_LETTERS (+2 more)
 
 ### Community 81 - "users.service.ts"
 Cohesion: 0.15
-Nodes (12): generateTemporaryPassword(), pick(), AdminUserRecord, notFound(), USER_SELECT, UsersRepository, usersRepository, toAdminUserDto() (+4 more)
+Nodes (13): isUuid(), actorOf(), UsersController, AdminUserRecord, usersRepository, toAdminUserDto(), ADR-0020, UserActor (+5 more)
 
 ### Community 82 - "frontend/src/types/dto/admin-user.ts"
-Cohesion: 0.12
-Nodes (16): ROLES, USER_STATUSES, createStaffReqSchema, fullNameSchema, ListStaffQuery, listStaffQuerySchema, updateUserReqSchema, AuthResponseDto (+8 more)
+Cohesion: 0.18
+Nodes (10): ROLES, AuthResponseDto, authResponseSchema, emailSchema, passwordSchema, registerFormSchema, RegisterFormValues, registerRequestSchema (+2 more)
 
 ### Community 83 - "admin-content.service.ts"
-Cohesion: 0.15
-Nodes (16): adminContentService, CONTENT_TYPES, AdminCourseStructureDto, AdminModuleDto, CreateLessonReq, createLessonReqSchema, CreateModuleReq, createModuleReqSchema (+8 more)
+Cohesion: 0.14
+Nodes (16): AdminContentService, adminContentService, CONTENT_TYPES, AdminCourseStructureDto, AdminModuleDto, CreateLessonReq, createLessonReqSchema, CreateModuleReq (+8 more)
 
 ### Community 84 - "exam-stats.service.ts"
-Cohesion: 0.23
-Nodes (10): examStatsController, examStatsRepository, examStatsService, ADR-0013, ExamStatsDto, ExamStatsQuery, examStatsQuerySchema, ExamStatsStudentRowDto (+2 more)
+Cohesion: 0.13
+Nodes (12): ExamStatsRepository, examStatsRepository, ExamStatsService, ADR-0013, AdminAttemptReviewDto, ExamStatsDto, ExamStatsQuery, ExamStatsStudentRowDto (+4 more)
 
-### Community 85 - "ai-chat.service.ts"
-Cohesion: 0.06
-Nodes (29): deleteWithRetry(), getBaseUrl(), internalHeaders(), ragClient, ragErrorCode(), RagHttpResult, RagIngestPayload, RagQueryPayload (+21 more)
+### Community 85 - "AdminLessonsView.tsx"
+Cohesion: 0.15
+Nodes (3): handleConfirmDelete(), deleteLesson(), deleteModule()
 
 ### Community 86 - "auth/auth.service.ts"
-Cohesion: 0.14
-Nodes (12): signAuthToken(), hashPassword(), verifyPassword(), AuthRepository, authRepository, AuthResult, AuthService, authService (+4 more)
+Cohesion: 0.16
+Nodes (10): signAuthToken(), verifyPassword(), AuthRepository, authRepository, AuthResult, AuthService, toUserDto(), LoginRequestDto (+2 more)
 
 ### Community 87 - "app.ts"
-Cohesion: 0.11
-Nodes (20): allowedOrigins, createApp(), MUTATING_METHODS, requireRole(), errorHandler(), HttpError, notFoundHandler(), authRouter (+12 more)
+Cohesion: 0.19
+Nodes (11): allowedOrigins, createApp(), MUTATING_METHODS, errorHandler(), HttpError, notFoundHandler(), meAttemptsRouter, examsRouter (+3 more)
 
 ### Community 89 - "AdminCoursesView"
 Cohesion: 0.24
 Nodes (6): AdminCoursesView(), fetchCourses(), handleConfirmDelete(), handleFormSubmit(), AdminCoursesPage(), instant
 
 ### Community 90 - "dashboard.service.ts"
-Cohesion: 0.10
-Nodes (15): computeCompletionRate(), CourseCompletionRow, DashboardRepository, dashboardRepository, DashboardActor, DashboardService, publicRepository, DASHBOARD_ACTIVITY_TYPES (+7 more)
+Cohesion: 0.14
+Nodes (13): DashboardController, dashboardRepository, DashboardActor, DashboardService, dashboardService, DASHBOARD_ACTIVITY_TYPES, DASHBOARD_SCOPES, DashboardActivityDto (+5 more)
 
 ### Community 91 - "upload.ts"
-Cohesion: 0.16
-Nodes (10): multer@^2.5.0, ALLOWED_MIME_TYPES, storage, uploadDir, uploadMiddleware, aiDocumentsController, adminAiDocumentsRouter, adminContentController (+2 more)
-
-### Community 92 - "frontend/src/types/constants.ts"
 Cohesion: 0.13
-Nodes (22): ACTIVE_WINDOW_DAYS, ContentType, COURSE_LEVELS, COURSE_STATUSES, CourseLevel, CourseStatus, ExamStatus, LEARNING_STATUSES (+14 more)
+Nodes (12): multer@^2.5.0, env, Env, envSchema, ALLOWED_MIME_TYPES, storage, uploadDir, uploadMiddleware (+4 more)
 
-### Community 95 - "CourseStudentsService"
-Cohesion: 0.21
-Nodes (3): CourseStudentsController, CourseStudentsService, slugifyFilename()
+### Community 92 - "frontend/src/types/dto/admin-course-detail.ts"
+Cohesion: 0.19
+Nodes (13): CourseStudentsMeta, CourseStudentsResponse, COURSE_STATUSES, CourseStatus, EXAM_STATUSES, LEARNING_STATUSES, AdminCourseOverviewDto, CourseStudentRowDto (+5 more)
+
+### Community 94 - "AdminLessonPreviewView.tsx"
+Cohesion: 0.24
+Nodes (11): AdminLessonPreviewView(), fetchLesson(), AdminLessonPreviewViewProps, AdminLessonPreviewPage(), instant, PreviewPageProps, extractYouTubeId(), LessonViewer() (+3 more)
+
+### Community 95 - "course-students.controller.ts"
+Cohesion: 0.15
+Nodes (8): CourseStudentsController, courseStudentsController, adminCourseStudentsRouter, exportRateLimit(), exportRateStore, courseStudentsService, courseStudentsExportQuerySchema, courseStudentsQuerySchema
 
 ### Community 97 - "progress.controller.ts"
-Cohesion: 0.16
-Nodes (6): ProgressController, progressController, lessonsRouter, meRouter, progressService, myCoursesQuerySchema
+Cohesion: 0.15
+Nodes (9): coursesController, coursesRouter, enrollmentsController, ProgressController, progressController, lessonsRouter, meRouter, progressService (+1 more)
+
+### Community 98 - "public.service.ts"
+Cohesion: 0.27
+Nodes (6): computeCompletionRate(), PublicRepository, publicRepository, PublicService, publicService, PublicStatsDto
 
 ### Community 99 - "CourseStudentsTab.tsx"
-Cohesion: 0.12
-Nodes (15): CourseStudentsTab(), handleExportCsv(), formatDate(), formatDateTime(), STATUS_STYLE, AdminCourseStudentsPage(), instant, CourseStudentsMeta (+7 more)
+Cohesion: 0.16
+Nodes (10): CourseStudentsTab(), handleExportCsv(), formatDate(), formatDateTime(), STATUS_STYLE, AdminCourseStudentsPage(), instant, exportAdminCourseStudentsCsv() (+2 more)
 
 ### Community 100 - "CourseStudentsRepository"
-Cohesion: 0.17
-Nodes (4): CourseStudentsRepository, RawCourseStudentRow, LearningStatus, StudentProfileEnrollmentDto
+Cohesion: 0.16
+Nodes (6): CourseStudentsRepository, courseStudentsRepository, RawCourseStudentRow, INACTIVE_DAYS, LearningStatus, StudentProfileEnrollmentDto
 
 ### Community 101 - "(client)/courses/page.tsx"
-Cohesion: 0.26
-Nodes (8): CoursesPage(), CoursesResults(), PageProps, PopularCoursesData(), CourseCard(), CourseFilterSidebar(), Pagination(), listCourses()
+Cohesion: 0.22
+Nodes (9): CoursesPage(), CoursesResults(), PageProps, PopularCoursesData(), CourseCard(), CourseFilterSidebar(), Pagination(), PaginationProps (+1 more)
+
+### Community 102 - "getCourseStructure"
+Cohesion: 0.22
+Nodes (8): AdminCourseContentTabPage(), load(), handleMoveLesson(), handleMoveModule(), getCourseStructure(), reorderLessons(), reorderModules(), AdminCourseStructureDto
 
 ### Community 103 - "backend/src/types/dto/exam.ts"
-Cohesion: 0.17
-Nodes (12): attemptsRepository, attemptsService, AttemptReviewOptionDto, AttemptReviewQuestionDto, ExamAttemptSummaryDto, ExamOptionDto, ExamQuestionDto, submitAnswerItemSchema (+4 more)
+Cohesion: 0.11
+Nodes (13): AttemptsRepository, attemptsRepository, AttemptsService, AttemptReviewOptionDto, AttemptReviewQuestionDto, ExamAttemptSummaryDto, ExamOptionDto, ExamQuestionDto (+5 more)
 
 ### Community 104 - "frontend/src/types/dto/admin-student.ts"
-Cohesion: 0.17
-Nodes (12): LearningStatus, ACTIVITY_TYPES, ActivityType, AdminStudentsExportQuery, adminStudentsExportQuerySchema, AdminStudentsQuery, adminStudentsQuerySchema, AdminStudentSummaryDto (+4 more)
+Cohesion: 0.16
+Nodes (15): AdminStudentListMeta, AdminStudentListResponse, LearningStatus, ACTIVITY_TYPES, ActivityType, AdminStudentRowDto, AdminStudentsExportQuery, adminStudentsExportQuerySchema (+7 more)
 
-### Community 105 - "admin-stats.http.ts"
+### Community 105 - "AdminExamStatsView.tsx"
+Cohesion: 0.26
+Nodes (8): AdminExamStatsView(), loadCourses(), formatDateTime(), AdminExamStatsPage(), instant, loadCourses(), listAdminCourses(), getAdminExamStats()
+
+### Community 106 - "backend/src/types/constants.ts"
+Cohesion: 0.14
+Nodes (19): ACTIVE_WINDOW_DAYS, ROLES, STAFF_ROLES, StaffRole, TopicIconKey, ADR-0020, USER_STATUSES, UserStatus (+11 more)
+
+### Community 108 - "exam-stats.routes.ts"
 Cohesion: 0.20
-Nodes (12): AttemptReviewProps, ExamStatsMeta, ExamStatsResponse, getAdminExamStats(), AdminAttemptReviewDto, ExamStatsDto, ExamStatsQuery, examStatsQuerySchema (+4 more)
+Nodes (6): ExamStatsController, examStatsController, adminExamStatsRouter, ADR-0013, examStatsService, examStatsQuerySchema
 
-### Community 106 - "backend/src/types/dto/auth.ts"
-Cohesion: 0.17
-Nodes (11): ROLES, AuthResponseDto, authResponseSchema, emailSchema, loginRequestSchema, passwordSchema, registerFormSchema, RegisterFormValues (+3 more)
-
-### Community 107 - "downloader.py"
-Cohesion: 0.39
-Nodes (3): _assert_safe_https_url(), download_pdf(), DownloadError
-
-### Community 110 - "users.controller.ts"
-Cohesion: 0.25
-Nodes (7): actorOf(), UsersController, usersController, adminUsersRouter, UserActor, usersService, updateUserReqSchema
+### Community 110 - "apiClient"
+Cohesion: 0.27
+Nodes (8): DataStatus, LoadFailure, toLoadFailure(), UseDashboardResult, apiClient, dashboardService, getAdminDashboard(), DashboardDto
 
 ### Community 112 - "nav.ts"
-Cohesion: 0.20
-Nodes (8): RoleGuardProps, ADMIN_NAV_GROUPS, AdminNavGroup, AdminNavItem, Role, AdminUserDto, Express, Request
+Cohesion: 0.32
+Nodes (6): RoleGuard(), RoleGuardProps, ADMIN_NAV_GROUPS, AdminNavGroup, AdminNavItem, Role
 
-### Community 114 - "query_service.py"
-Cohesion: 0.52
-Nodes (3): build_prompt(), ContextHit, _dedupe_sources()
+### Community 115 - "CourseOverviewTab.tsx"
+Cohesion: 0.43
+Nodes (6): CourseOverviewTab(), load(), formatDate(), AdminCourseDetailPage(), instant, getAdminCourseOverview()
 
-### Community 115 - "Skeleton"
-Cohesion: 0.42
-Nodes (7): CourseCardSkeleton(), CourseCatalogGridSkeleton(), CourseCatalogSkeleton(), CourseDetailSkeleton(), CourseGridSkeleton(), Skeleton(), SkeletonProps
-
-### Community 116 - "file-validation.ts"
-Cohesion: 0.36
-Nodes (7): isPdfMagic(), isVideoMagic(), MP4_FTYP, PDF_MAGIC, readHeaderBytes(), validateUploadedFile(), WEBM_MAGIC
+### Community 116 - "[courseId]/exams/page.tsx"
+Cohesion: 0.32
+Nodes (4): AdminCourseExamsTabPage(), load(), loadExams(), listAdminCourseExams()
 
 ### Community 117 - "catalog.http.ts"
-Cohesion: 0.29
+Cohesion: 0.28
 Nodes (7): CourseCardProps, catalogService, CourseListResponse, PaginationMeta, CourseCardDto, EnrollResultDto, ListCoursesQuery
 
-### Community 118 - "AttemptsController"
-Cohesion: 0.22
-Nodes (3): AttemptsController, AttemptsService, ExamResultRowDto
+### Community 118 - "express"
+Cohesion: 0.18
+Nodes (7): AttemptsController, attemptsController, attemptsService, ExamsController, examsController, submitAttemptReqSchema, express
 
-### Community 119 - "frontend/src/types/errors.ts"
-Cohesion: 0.40
-Nodes (3): AppError, ADR-0018, ADR-0020
+### Community 119 - "frontend/src/types/index.ts"
+Cohesion: 0.17
+Nodes (5): AppError, ADR-0018, ADR-0020, SEED_IDS, ADR-0018
 
-### Community 121 - "csv.ts"
-Cohesion: 0.60
-Nodes (4): buildCsvDocument(), escapeCsvCell(), formatCsvRow(), FORMULA_PREFIXES
+### Community 120 - "Button.tsx"
+Cohesion: 0.29
+Nodes (7): ButtonProps, ButtonSize, ButtonStyleOptions, ButtonVariant, SIZE_CLASSES, Spinner(), VARIANT_CLASSES
 
-### Community 122 - "TopicTile.tsx"
-Cohesion: 0.50
-Nodes (4): CourseFilterSidebarProps, ICON_MAP, TopicTileProps, TopicDto
+### Community 121 - "course-students.service.ts"
+Cohesion: 0.29
+Nodes (7): buildCsvDocument(), escapeCsvCell(), formatCsvRow(), FORMULA_PREFIXES, slugifyFilename(), CourseStudentsExportQuery, LABELS
+
+### Community 122 - "CourseFilterSidebar.tsx"
+Cohesion: 0.27
+Nodes (8): FeaturedTopicsData(), CourseFilterSidebarProps, ICON_MAP, TopicTile(), TopicTileProps, listTopics(), COURSE_LEVELS, TopicDto
+
+### Community 123 - "frontend/src/types/constants.ts"
+Cohesion: 0.25
+Nodes (6): ACTIVE_WINDOW_DAYS, CONTENT_TYPES, TopicIconKey, ADR-0020, Express, Request
+
+### Community 127 - "public.controller.ts"
+Cohesion: 0.38
+Nodes (3): PublicController, publicController, publicRouter
 
 ## Knowledge Gaps
-- **17 isolated node(s):** `ADR-0013`, `ADR-0019`, `ADR-0020`, `ADR-0013`, `ADR-0018` (+12 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 749 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **17 isolated node(s):** `ADR-0013`, `ADR-0019`, `ADR-0020`, `ADR-0018`, `ADR-0020` (+12 more)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 684 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AppError` connect `backend/src/types/dto/admin-exam.ts` to `admin-content.service.ts`, `backend/src/types/dto/admin-topic.ts`, `progress.service.ts`, `backend/src/types/dto/admin-user.ts`, `backend/src/types/dto/catalog.ts`, `courses.routes.ts`, `env.ts`, `authenticate.ts`, `express`, `exams.service.ts`, `backend/src/types/constants.ts`, `AiDocumentsRepository`, `ai-documents.service.ts`, `students.service.ts`, `backend/src/types/dto/admin-exam.ts`, `auth/auth.service.ts`, `exam-stats.service.ts`, `admin-courses.service.ts`, `users.service.ts`, `admin-content.service.ts`, `exam-stats.service.ts`, `ai-chat.service.ts`, `auth/auth.service.ts`, `app.ts`, `upload.ts`, `CourseStudentsService`, `backend/src/types/dto/exam.ts`, `file-validation.ts`, `AiDocumentsController`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+- **Why does `react` connect `guards.tsx` to `AdminLessonsView`, `react`, `LoginView.tsx`, `ExamView.tsx`, `AdminStudentsView.tsx`, `frontend/src/types/dto/catalog.ts`, `CourseDetailShell.tsx`, `AdminExamsView.tsx`, `services/index.ts`, `frontend/src/types/dto/admin-user.ts`, `AdminStaffView.tsx`, `StaffFormDialog.tsx`, `frontend/package.json`, `LearnLessonView.tsx`, `react`, `dependencies`, `AdminTopicsView`, `AdminDashboardView.tsx`, `AdminStudentProfileView.tsx`, `(client)/page.tsx`, `(client)/courses/[courseId]/page.tsx`, `useAuth`, `AdminStudentAttemptView.tsx`, `ResetPasswordDialog.tsx`, `AttemptReviewPageClient.tsx`, `AdminLessonsView.tsx`, `AdminCoursesView`, `AdminLessonPreviewView.tsx`, `CourseStudentsTab.tsx`, `(client)/courses/page.tsx`, `getCourseStructure`, `AdminExamStatsView.tsx`, `apiClient`, `nav.ts`, `CourseOverviewTab.tsx`, `[courseId]/exams/page.tsx`, `Button.tsx`, `CourseFilterSidebar.tsx`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **What connects `ADR-0013`, `ADR-0019`, `ADR-0020` to the rest of the system?**
   _17 weakly-connected nodes found - possible missing edges._
-- **Should `AdminCoursesView.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.14035087719298245 - nodes in this community are weakly interconnected._
-- **Why does `express` connect `express` to `backend/src/types/dto/admin-topic.ts`, `backend/src/types/dto/admin-user.ts`, `backend/src/types/dto/catalog.ts`, `dependencies`, `courses.routes.ts`, `env.ts`, `authenticate.ts`, `backend/package.json`, `exams.service.ts`, `backend/src/types/constants.ts`, `AiDocumentsRepository`, `ai-documents.service.ts`, `students.service.ts`, `backend/src/types/dto/admin-exam.ts`, `auth/auth.service.ts`, `admin-courses.service.ts`, `admin-content.service.ts`, `exam-stats.service.ts`, `ai-chat.service.ts`, `app.ts`, `upload.ts`, `progress.controller.ts`, `backend/src/types/dto/exam.ts`, `users.controller.ts`?**
+- **Should `admin-content.service.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.1339031339031339 - nodes in this community are weakly interconnected._
+- **Why does `express` connect `express` to `backend/src/types/dto/admin-topic.ts`, `backend/src/types/dto/admin-user.ts`, `courses.service.ts`, `dependencies`, `courses.routes.ts`, `authenticate.ts`, `backend/package.json`, `students.service.ts`, `backend/src/types/dto/admin-exam.ts`, `auth/auth.service.ts`, `admin-courses.service.ts`, `users.service.ts`, `admin-content.service.ts`, `app.ts`, `dashboard.service.ts`, `upload.ts`, `course-students.controller.ts`, `progress.controller.ts`, `exam-stats.routes.ts`, `public.controller.ts`?**
   _High betweenness centrality (0.052) - this node is a cross-community bridge._
-- **Should `cn` be split into smaller, more focused modules?**
-  _Cohesion score 0.07439613526570048 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `cn`, `react`, `guards.tsx`, `LoginView.tsx`, `ExamView.tsx`, `frontend/src/types/dto/catalog.ts`, `frontend/src/types/index.ts`, `AdminExamsView.tsx`, `services/index.ts`, `StaffTable.tsx`, `ChatPanel.tsx`, `frontend/package.json`, `LearnLessonView.tsx`, `dependencies`, `AdminTopicsView`, `AiDocumentsManager.tsx`, `AdminDashboardView.tsx`, `(client)/page.tsx`, `(client)/courses/[courseId]/page.tsx`, `MyCoursesView.tsx`, `AiAssistantView.tsx`, `AdminStaffView.tsx`, `AttemptReviewPageClient.tsx`, `AdminCoursesView`, `CourseStudentsTab.tsx`, `(client)/courses/page.tsx`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
-- **Should `deps.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.1471264367816092 - nodes in this community are weakly interconnected._
+- **Should `AdminCoursesView.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.1368421052631579 - nodes in this community are weakly interconnected._
+- **Why does `AppError` connect `backend/src/types/dto/admin-exam.ts` to `admin-content.service.ts`, `UsersRepository`, `backend/src/types/dto/admin-topic.ts`, `progress.service.ts`, `backend/src/types/dto/admin-user.ts`, `courses.service.ts`, `courses.routes.ts`, `authenticate.ts`, `exams.service.ts`, `backend/src/types/dto/admin-course-detail.ts`, `prisma.ts`, `students.service.ts`, `backend/src/types/dto/admin-exam.ts`, `auth/auth.service.ts`, `admin-courses.service.ts`, `users.service.ts`, `admin-content.service.ts`, `exam-stats.service.ts`, `auth/auth.service.ts`, `app.ts`, `upload.ts`, `course-students.controller.ts`, `backend/src/types/dto/exam.ts`, `course-students.service.ts`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+- **Should `AdminLessonsView` be split into smaller, more focused modules?**
+  _Cohesion score 0.1380952380952381 - nodes in this community are weakly interconnected._

@@ -94,9 +94,9 @@ export function AdminDashboardView() {
           hint="Ghi danh đã hoàn thành ÷ tổng ghi danh"
         />
         <StatCard
-          label="Lượt hỏi AI"
-          value={formatNumber(summary.aiQuestionCount)}
-          hint="Số câu hỏi gửi tới Trợ lý AI"
+          label="Lượt nộp bài kiểm tra"
+          value={formatNumber(summary.attemptCount)}
+          hint={isAllScope ? 'Tổng số lượt nộp bài trên toàn hệ thống' : 'Lượt nộp bài kiểm tra của khóa bạn phụ trách'}
         />
       </section>
 

@@ -30,12 +30,6 @@ enum ExamStatus {
   OPEN
   CLOSED
 }
-enum DocStatus {
-  PENDING
-  PROCESSING
-  READY
-  FAILED
-}
 
 // ───────────── Users ─────────────
 model User {
@@ -54,8 +48,6 @@ model User {
   enrollments    Enrollment[]
   lessonProgress LessonProgress[]
   attempts       Attempt[]
-  aiDocuments    AiDocument[]
-  aiMessages     AiMessage[]
 
   @@index([role])
   @@map("users")
@@ -95,8 +87,6 @@ model Course {
   modules     Module[]
   enrollments Enrollment[]
   exams       Exam[]
-  aiDocuments AiDocument[]
-  aiMessages  AiMessage[]
 
   @@index([teacherId])
   @@index([status])
@@ -131,7 +121,6 @@ model Lesson {
 
   module      Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   progress    LessonProgress[]
-  aiDocument  AiDocument?
 
   @@index([moduleId, position])
   @@map("lessons")
@@ -247,45 +236,4 @@ model Answer {
   @@unique([attemptId, questionId])
   @@index([attemptId])
   @@map("answers")
-}
-
-// ───────────── AI ─────────────
-model AiDocument {
-  id           String    @id @default(uuid()) @db.Uuid
-  courseId     String    @map("course_id") @db.Uuid
-  lessonId     String?   @unique @map("lesson_id") @db.Uuid
-  uploadedBy   String    @map("uploaded_by") @db.Uuid
-  fileName     String    @map("file_name") @db.VarChar(255)
-  fileUrl      String    @map("file_url") @db.Text
-  filePublicId String?   @map("file_public_id") @db.VarChar(255)
-  status       DocStatus @default(PENDING)
-  errorMessage String?   @map("error_message") @db.VarChar(100)
-  uploadedAt   DateTime  @default(now()) @map("uploaded_at") @db.Timestamptz(6)
-  // Mốc cập nhật gần nhất (đổi trạng thái / nạp lại) — job quét treo dựa vào cột này, không dùng uploadedAt
-  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  course   Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  lesson   Lesson? @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  uploader User    @relation(fields: [uploadedBy], references: [id])
-
-  @@index([courseId])
-  @@index([uploadedBy])
-  @@index([status, updatedAt])
-  @@map("ai_documents")
-}
-
-model AiMessage {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String   @map("user_id") @db.Uuid
-  courseId  String   @map("course_id") @db.Uuid
-  question  String   @db.Text
-  answer    String   @db.Text
-  sources   Json?
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
-
-  @@index([userId, courseId, createdAt])
-  @@map("ai_messages")
 }

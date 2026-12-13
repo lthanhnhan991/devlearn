@@ -8,7 +8,6 @@ export const ACTIVITY_TYPES = [
   'EXAM_SUBMITTED',
   'COURSE_ENROLLED',
   'COURSE_COMPLETED',
-  'AI_QUESTION',
 ] as const;
 
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
@@ -77,7 +76,8 @@ export interface StudentProfileDto {
     completedCourseCount: number;
     completedLessonCount: number;
     averageExamScore: number | null;
-    aiQuestionCount: number;
+    /** Số bài kiểm tra khác nhau đã nộp ít nhất một lượt (thay cho thẻ "Câu hỏi AI"). */
+    examAttemptedCount: number;
   };
   enrollments: StudentProfileEnrollmentDto[];
   examResults: StudentProfileExamResultDto[];

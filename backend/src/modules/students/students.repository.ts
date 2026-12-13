@@ -39,10 +39,6 @@ export class StudentsRepository {
         SELECT a.student_id AS uid
         FROM attempts a
         WHERE EXTRACT(EPOCH FROM (NOW() - a.submitted_at)) <= ${activeSeconds}
-        UNION
-        SELECT am.user_id AS uid
-        FROM ai_messages am
-        WHERE EXTRACT(EPOCH FROM (NOW() - am.created_at)) <= ${activeSeconds}
       )
       SELECT
         COUNT(*)::int AS "totalCount",
@@ -269,12 +265,6 @@ export class StudentsRepository {
         WHERE a.student_id = ${studentId}::uuid
         GROUP BY ex.course_id
       ),
-      ai_act AS (
-        SELECT am.course_id, MAX(am.created_at) AS last_at
-        FROM ai_messages am
-        WHERE am.user_id = ${studentId}::uuid
-        GROUP BY am.course_id
-      ),
       joined AS (
         SELECT
           c.id AS "courseId",
@@ -288,11 +278,10 @@ export class StudentsRepository {
             ELSE ROUND((COALESCE(ld.cnt, 0)::numeric / ct.cnt) * 100)::int
           END AS "progressPercent",
           CASE
-            WHEN ld.last_at IS NULL AND ea.last_at IS NULL AND aa.last_at IS NULL THEN NULL
+            WHEN ld.last_at IS NULL AND ea.last_at IS NULL THEN NULL
             ELSE GREATEST(
               COALESCE(ld.last_at, '-infinity'::timestamptz),
-              COALESCE(ea.last_at, '-infinity'::timestamptz),
-              COALESCE(aa.last_at, '-infinity'::timestamptz)
+              COALESCE(ea.last_at, '-infinity'::timestamptz)
             )
           END AS last_act
         FROM enrollments e
@@ -300,7 +289,6 @@ export class StudentsRepository {
         LEFT JOIN course_totals ct ON ct.course_id = e.course_id
         LEFT JOIN lesson_done ld ON ld.course_id = e.course_id
         LEFT JOIN exam_act ea ON ea.course_id = e.course_id
-        LEFT JOIN ai_act aa ON aa.course_id = e.course_id
         WHERE e.user_id = ${studentId}::uuid
         ${whereCourse}
       )
@@ -382,14 +370,6 @@ export class StudentsRepository {
     }));
   }
 
-  async countStudentAiQuestions(studentId: string, courseIdFilter?: string): Promise<number> {
-    return prisma.aiMessage.count({
-      where: courseIdFilter
-        ? { userId: studentId, courseId: courseIdFilter }
-        : { userId: studentId },
-    });
-  }
-
   async findRecentActivities(studentId: string, courseIdFilter?: string) {
     const whereLessonCourse = courseIdFilter
       ? Prisma.sql`AND m.course_id = ${courseIdFilter}::uuid`
@@ -399,9 +379,6 @@ export class StudentsRepository {
       : Prisma.empty;
     const whereEnrollCourse = courseIdFilter
       ? Prisma.sql`AND e.course_id = ${courseIdFilter}::uuid`
-      : Prisma.empty;
-    const whereAiCourse = courseIdFilter
-      ? Prisma.sql`AND am.course_id = ${courseIdFilter}::uuid`
       : Prisma.empty;
 
     const rows = await prisma.$queryRaw<
@@ -467,19 +444,6 @@ export class StudentsRepository {
         FROM enrollments e
         INNER JOIN courses c ON c.id = e.course_id
         WHERE e.user_id = ${studentId}::uuid AND e.completed_at IS NOT NULL ${whereEnrollCourse}
-
-        UNION ALL
-
-        SELECT
-          'AI_QUESTION' AS type,
-          c.id AS "courseId",
-          c.title AS "courseTitle",
-          NULL::text AS "targetName",
-          NULL::numeric AS score,
-          am.created_at AS "occurredAt"
-        FROM ai_messages am
-        INNER JOIN courses c ON c.id = am.course_id
-        WHERE am.user_id = ${studentId}::uuid ${whereAiCourse}
       ) activities
       ORDER BY "occurredAt" DESC
       LIMIT 20

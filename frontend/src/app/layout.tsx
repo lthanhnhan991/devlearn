@@ -10,7 +10,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "DevLearn",
-  description: "Học phát triển phần mềm cùng trợ lý AI.",
+  description: "Học phát triển phần mềm cùng DevLearn.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

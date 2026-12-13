@@ -78,8 +78,6 @@ function formatActivityText(act: StudentProfileActivityDto): string {
       return `Đăng ký khóa ${act.courseTitle}`;
     case 'COURSE_COMPLETED':
       return `Hoàn thành khóa ${act.courseTitle}`;
-    case 'AI_QUESTION':
-      return `Hỏi Trợ lý AI ở khóa ${act.courseTitle}`;
   }
 }
 
@@ -307,9 +305,9 @@ export function AdminStudentProfileView({ studentId }: { studentId: string }) {
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <p className="text-xs font-medium text-slate-500">Lượt hỏi Trợ lý AI</p>
+          <p className="text-xs font-medium text-slate-500">Bài kiểm tra đã làm</p>
           <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
-            {summary.aiQuestionCount}
+            {summary.examAttemptedCount}
           </p>
         </div>
       </div>

@@ -16,9 +16,6 @@ const envSchema = z.object({
   CLOUDINARY_API_SECRET: z.string().optional(),
   MAX_VIDEO_MB: z.coerce.number().default(100),
   MAX_PDF_MB: z.coerce.number().default(10),
-  RAG_BASE_URL: z.string().default('http://127.0.0.1:8000'),
-  RAG_INTERNAL_KEY: z.string().min(1),
-  RAG_TIMEOUT_MS: z.coerce.number().default(15000),
 });
 
 export const env = envSchema.parse(process.env);

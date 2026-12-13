@@ -219,12 +219,6 @@ export class CourseStudentsRepository {
         ) sub
         GROUP BY sub.student_id
       ),
-      ai_act AS (
-        SELECT am.user_id, MAX(am.created_at) AS last_at
-        FROM ai_messages am
-        WHERE am.course_id = ${params.courseId}::uuid
-        GROUP BY am.user_id
-      ),
       joined AS (
         SELECT
           u.id AS "studentId",
@@ -239,11 +233,10 @@ export class CourseStudentsRepository {
           END AS "progressPercent",
           eb.avg_score AS "averageExamScore",
           CASE
-            WHEN ld.last_at IS NULL AND eb.last_at IS NULL AND aa.last_at IS NULL THEN NULL
+            WHEN ld.last_at IS NULL AND eb.last_at IS NULL THEN NULL
             ELSE GREATEST(
               COALESCE(ld.last_at, '-infinity'::timestamptz),
-              COALESCE(eb.last_at, '-infinity'::timestamptz),
-              COALESCE(aa.last_at, '-infinity'::timestamptz)
+              COALESCE(eb.last_at, '-infinity'::timestamptz)
             )
           END AS last_act,
           e.completed_at
@@ -252,7 +245,6 @@ export class CourseStudentsRepository {
         CROSS JOIN lesson_total lt
         LEFT JOIN lesson_done ld ON ld.user_id = e.user_id
         LEFT JOIN exam_best eb ON eb.student_id = e.user_id
-        LEFT JOIN ai_act aa ON aa.user_id = e.user_id
         WHERE e.course_id = ${params.courseId}::uuid
         ${whereQ}
       ),

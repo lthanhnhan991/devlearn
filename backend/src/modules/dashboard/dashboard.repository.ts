@@ -39,8 +39,10 @@ export class DashboardRepository {
     return { total, completed };
   }
 
-  async countAiMessages(teacherId?: string): Promise<number> {
-    return prisma.aiMessage.count({ where: teacherId ? { course: { teacherId } } : {} });
+  async countAttempts(teacherId?: string): Promise<number> {
+    return prisma.attempt.count({
+      where: teacherId ? { exam: { course: { teacherId } } } : {},
+    });
   }
 
   /** Mỗi khóa một dòng (kể cả chưa có ghi danh), sắp theo số ghi danh giảm dần. */

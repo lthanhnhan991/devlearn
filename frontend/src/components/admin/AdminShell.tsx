@@ -43,7 +43,6 @@ export function AdminShell({ children }: AdminShellProps) {
     if (pathname.startsWith('/admin/lessons')) return 'Bài học';
     if (pathname.startsWith('/admin/exams')) return 'Bài kiểm tra';
     if (pathname.startsWith('/admin/exam-stats')) return 'Thống kê bài kiểm tra';
-    if (pathname.startsWith('/admin/ai-documents')) return 'Tài liệu AI';
     if (pathname.startsWith('/admin/students')) return 'Người dùng › Sinh viên';
     if (pathname.startsWith('/admin/staff')) return 'Người dùng › Nhân sự';
     return 'Dashboard';

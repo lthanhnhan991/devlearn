@@ -15,10 +15,10 @@ export function AuthSplitLayout({ children }: { children: ReactNode }) {
           <Logo tone="onDark" />
         </Link>
         <h1 className="max-w-xl text-4xl font-light leading-tight sm:text-5xl">
-          Học phát triển phần mềm cùng trợ lý AI.
+          Học phát triển phần mềm cùng DevLearn.
         </h1>
         <p className="max-w-xl text-lg text-white/90">
-          Khóa học, bài kiểm tra và hỏi đáp tài liệu cho sinh viên Khoa CNTT.
+          Khóa học, bài kiểm tra và theo dõi tiến độ học tập cho sinh viên Khoa CNTT.
         </p>
       </section>
       <main className="flex items-center justify-center bg-white px-6 py-12 sm:px-12">

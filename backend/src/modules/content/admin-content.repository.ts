@@ -1,5 +1,5 @@
 import { prisma } from '../../lib/prisma';
-import type { Prisma, ContentType, DocStatus } from '@prisma/client';
+import type { Prisma, ContentType } from '@prisma/client';
 
 export class AdminContentRepository {
   async findCourseOwner(courseId: string) {
@@ -25,7 +25,6 @@ export class AdminContentRepository {
             course: { select: { id: true, title: true, teacherId: true } },
           },
         },
-        aiDocument: true,
       },
     });
   }
@@ -39,11 +38,6 @@ export class AdminContentRepository {
           include: {
             lessons: {
               orderBy: { position: 'asc' },
-              include: {
-                aiDocument: {
-                  select: { id: true, status: true },
-                },
-              },
             },
           },
         },
@@ -64,12 +58,7 @@ export class AdminContentRepository {
     return prisma.module.create({
       data,
       include: {
-        lessons: {
-          orderBy: { position: 'asc' },
-          include: {
-            aiDocument: { select: { id: true, status: true } },
-          },
-        },
+        lessons: { orderBy: { position: 'asc' } },
       },
     });
   }
@@ -79,12 +68,7 @@ export class AdminContentRepository {
       where: { id: moduleId },
       data: { title },
       include: {
-        lessons: {
-          orderBy: { position: 'asc' },
-          include: {
-            aiDocument: { select: { id: true, status: true } },
-          },
-        },
+        lessons: { orderBy: { position: 'asc' } },
       },
     });
   }
@@ -153,18 +137,12 @@ export class AdminContentRepository {
         isPublished: data.isPublished ?? false,
         position: data.position,
       },
-      include: {
-        aiDocument: { select: { id: true, status: true } },
-      },
     });
   }
 
   async findLessonById(lessonId: string) {
     return prisma.lesson.findUnique({
       where: { id: lessonId },
-      include: {
-        aiDocument: { select: { id: true, status: true } },
-      },
     });
   }
 
@@ -190,9 +168,6 @@ export class AdminContentRepository {
     return prisma.lesson.update({
       where: { id: lessonId },
       data: updateData,
-      include: {
-        aiDocument: { select: { id: true, status: true } },
-      },
     });
   }
 
@@ -218,49 +193,6 @@ export class AdminContentRepository {
     await prisma.lesson.delete({ where: { id: lessonId } });
   }
 
-  /** Id các tài liệu AI gắn với bài học của một module (để xóa vector trước khi xóa module). */
-  async findModuleAiDocumentIds(moduleId: string): Promise<string[]> {
-    const docs = await prisma.aiDocument.findMany({
-      where: { lesson: { moduleId } },
-      select: { id: true },
-    });
-    return docs.map((d) => d.id);
-  }
-
-  async deleteAiDocument(id: string): Promise<void> {
-    await prisma.aiDocument.deleteMany({ where: { id } });
-  }
-
-  async upsertAiDocument(data: {
-    courseId: string;
-    lessonId: string;
-    userId: string;
-    fileName: string;
-    fileUrl: string;
-    filePublicId: string;
-    status: DocStatus;
-  }) {
-    return prisma.aiDocument.upsert({
-      where: { lessonId: data.lessonId },
-      create: {
-        courseId: data.courseId,
-        lessonId: data.lessonId,
-        uploadedBy: data.userId,
-        fileName: data.fileName,
-        fileUrl: data.fileUrl,
-        filePublicId: data.filePublicId,
-        status: data.status,
-      },
-      update: {
-        fileName: data.fileName,
-        fileUrl: data.fileUrl,
-        filePublicId: data.filePublicId,
-        status: data.status,
-        errorMessage: null,
-      },
-    });
-  }
-
   async updateLessonFile(
     lessonId: string,
     data: {
@@ -272,9 +204,6 @@ export class AdminContentRepository {
     return prisma.lesson.update({
       where: { id: lessonId },
       data,
-      include: {
-        aiDocument: { select: { id: true, status: true } },
-      },
     });
   }
 }

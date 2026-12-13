@@ -13,8 +13,6 @@ export * from './dto/exam';
 export * from './dto/admin-exam';
 export * from './dto/admin-stats';
 export * from './dto/admin-course-detail';
-export * from './dto/ai';
-export * from './dto/admin-ai-docs';
 export * from './dto/admin-user';
 export * from './dto/dashboard';
 export * from './dto/admin-student';

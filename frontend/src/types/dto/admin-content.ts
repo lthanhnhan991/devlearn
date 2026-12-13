@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ContentType, DocStatus } from '../constants';
+import type { ContentType } from '../constants';
 import { CONTENT_TYPES } from '../constants';
 
 export interface AdminLessonDto {
@@ -11,10 +11,6 @@ export interface AdminLessonDto {
   durationSeconds: number | null;
   position: number;
   isPublished: boolean;
-  aiDocument: {
-    id: string;
-    status: DocStatus;
-  } | null;
 }
 
 export interface AdminModuleDto {
@@ -79,15 +75,4 @@ export type ReorderLessonsReq = z.infer<typeof reorderLessonsReqSchema>;
 
 export interface UploadResultDto {
   lesson: AdminLessonDto;
-  aiDocument: {
-    id: string;
-    courseId: string;
-    courseTitle: string;
-    lessonId: string;
-    fileName: string;
-    fileUrl: string;
-    status: DocStatus;
-    errorMessage: string | null;
-    uploadedAt: string;
-  } | null;
 }

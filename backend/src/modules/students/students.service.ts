@@ -129,10 +129,9 @@ export class StudentsService {
       throw new AppError(ERROR_CODES.NOT_FOUND, 404, 'Không tìm thấy sinh viên.');
     }
 
-    const [enrollments, examResults, aiQuestionCount, recentActivities] = await Promise.all([
+    const [enrollments, examResults, recentActivities] = await Promise.all([
       this.repo.findStudentEnrollmentsWithMetrics(studentId, courseId),
       this.repo.findStudentExamResults(studentId, courseId),
-      this.repo.countStudentAiQuestions(studentId, courseId),
       this.repo.findRecentActivities(studentId, courseId),
     ]);
 
@@ -167,7 +166,8 @@ export class StudentsService {
         completedCourseCount,
         completedLessonCount,
         averageExamScore,
-        aiQuestionCount,
+        // Số bài kiểm tra khác nhau mà sinh viên đã nộp ít nhất một lượt (trong phạm vi hồ sơ)
+        examAttemptedCount: examResults.length,
       },
       enrollments: enrollments.map((e) => ({
         course: { id: e.courseId, title: e.courseTitle },

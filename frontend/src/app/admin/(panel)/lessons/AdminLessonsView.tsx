@@ -1011,7 +1011,7 @@ export function AdminLessonsView() {
                       {isUploading ? 'Đang tải tài liệu PDF lên…' : 'Kéo thả hoặc bấm để chọn tệp PDF'}
                     </p>
                     <p className="mt-1 text-[11px] text-slate-400">
-                      Dung lượng tối đa 10 MB (tự động đưa vào hàng đợi nạp AI)
+                      Dung lượng tối đa 10 MB
                     </p>
                   </div>
 

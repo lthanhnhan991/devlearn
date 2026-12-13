@@ -38,17 +38,12 @@ export const ERROR_CODES = {
   EXAM_HAS_ATTEMPTS: 'EXAM_HAS_ATTEMPTS',
   FILE_TOO_LARGE: 'FILE_TOO_LARGE',
   UNSUPPORTED_FILE_TYPE: 'UNSUPPORTED_FILE_TYPE',
-  AI_UNAVAILABLE: 'AI_UNAVAILABLE',
-  AI_TIMEOUT: 'AI_TIMEOUT',
   // Mã lỗi bài kiểm tra (Phase 05 — api-exam-student)
   EXAM_NOT_OPEN: 'EXAM_NOT_OPEN',
   // Mã lỗi quản trị bài kiểm tra (Phase 06 — api-admin-exams)
   EXAM_DUPLICATE: 'EXAM_DUPLICATE',
   EXAM_EMPTY: 'EXAM_EMPTY',
   EXAM_NOT_EDITABLE: 'EXAM_NOT_EDITABLE',
-  // Mã lỗi tài liệu AI & chat (Phase 08 — api-admin-ai-docs, api-ai-chat)
-  NO_READY_DOCUMENTS: 'NO_READY_DOCUMENTS',
-  DOCUMENT_BUSY: 'DOCUMENT_BUSY',
   // Mã lỗi quản trị nhân sự (Phase 09 — api-admin-users-dashboard, ADR-020)
   CANNOT_MODIFY_SELF: 'CANNOT_MODIFY_SELF',
   ROLE_CHANGE_NOT_ALLOWED: 'ROLE_CHANGE_NOT_ALLOWED',
